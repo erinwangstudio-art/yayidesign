@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "title": "Yayi Design",
+    "description": "Yayi Design 画布的项目管理与设计规范库。在左侧导航栏添加固定入口(排第一);可浏览工作区 designs 目录下的画布项目、打开每个项目的本地画布编辑器、管理共享的设计规范库。编辑器由画布 skill 的本地服务提供,在新浏览器标签页打开。",
+    "detail": "docs/DETAIL.zh.md"
+  },
+  "panel": "Yayi Design",
+  "workbench": {
+    "title": "Yayi Design",
+    "tabProjects": "项目",
+    "tabSystems": "设计规范",
+    "search": "搜索项目…",
+    "newProject": "新建项目",
+    "newSystem": "新建规范",
+    "openEditor": "进入编辑器",
+    "more": "更多操作",
+    "boards": "{count, plural, one {# 个画板} other {# 个画板}}",
+    "usesSystem": "规范:{name}",
+    "noSystem": "未指定规范",
+    "empty": "还没有项目。新建一个开始画布。",
+    "emptySearch": "没有匹配搜索的项目。",
+    "creating": "创建中…",
+    "openFailed": "编辑器打开失败:{message}",
+    "deleted": "项目「{name}」已删除。",
+    "confirmDelete": "删除项目「{name}」?文件仍保留在磁盘 designs/{id}/ 目录。"
+  },
+  "system": {
+    "title": "设计规范库",
+    "syncNote": "项目引用这些规范;发布修改后,引用它的项目可以同步。",
+    "colors": "色彩",
+    "type": "字号",
+    "radius": "圆角",
+    "components": "组件",
+    "usedBy": "被 {count, plural, one {# 个项目} other {# 个项目}} 引用",
+    "edited": "已保存。",
+    "saveFailed": "保存失败:{message}"
+  }
+}

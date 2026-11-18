@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "tree": [
+    {
+      "id": "f_order",
+      "type": "folder",
+      "name": "订单",
+      "open": false,
+      "children": [
+        {
+          "id": "p_order",
+          "type": "page",
+          "pageId": "b6b9d1ec-f8bb-45f4-9f1a-7bdad0faa0bd",
+          "version": "v1.3",
+          "status": "已定稿"
+        }
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "btn-primary",
+      "group": "按钮",
+      "name": "主按钮",
+      "html": "<div style=\"display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border-radius:5px;background:#18181B;color:#FFFFFF;font-size:12.5px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap\">按钮</div>"
+    },
+    {
+      "id": "btn-secondary",
+      "group": "按钮",
+      "name": "次按钮",
+      "html": "<div style=\"display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border-radius:5px;background:#FFFFFF;border:1px solid #E4E4E0;color:#18181B;font-size:12.5px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap\">按钮</div>"
+    },
+    {
+      "id": "btn-ghost",
+      "group": "按钮",
+      "name": "幽灵按钮",
+      "html": "<div style=\"display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:5px;background:transparent;color:#52525B;font-size:12.5px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap\">按钮</div>"
+    },
+    {
+      "id": "btn-danger",
+      "group": "按钮",
+      "name": "危险按钮",
+      "html": "<div style=\"display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 14px;border-radius:5px;background:#FFFFFF;border:1px solid #F0C7C2;color:#B42318;font-size:12.5px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap\">删除</div>"
+    },
+    {
+      "id": "select",
+      "group": "表单",
+      "name": "下拉框",
+      "html": "<div style=\"display:flex;align-items:center;justify-content:space-between;width:180px;height:32px;padding:0 10px;border-radius:5px;background:#FFFFFF;border:1px solid #E4E4E0;color:#18181B;font-size:12.5px;font-family:inherit;cursor:pointer\"><span>请选择</span><span style=\"color:#71717A;font-size:10px\">▾</span></div>"
+    },
+    {
+      "id": "input",
+      "group": "表单",
+      "name": "输入框",
+      "html": "<div style=\"display:flex;align-items:center;width:220px;height:32px;padding:0 10px;border-radius:5px;background:#FFFFFF;border:1px solid #E4E4E0;color:#A1A1AA;font-size:12.5px;font-family:inherit\">请输入</div>"
+    },
+    {
+      "id": "badge-warn",
+      "group": "状态",
+      "name": "徽章 · 待处理",
+      "html": "<span style=\"display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;background:#FEF3C7;color:#92400E;font-size:11px;font-weight:500;font-family:inherit\">待发货</span>"
+    },
+    {
+      "id": "badge-ok",
+      "group": "状态",
+      "name": "徽章 · 已完成",
+      "html": "<span style=\"display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;background:#DCFCE7;color:#166534;font-size:11px;font-weight:500;font-family:inherit\">已完成</span>"
+    },
+    {
+      "id": "divider",
+      "group": "布局",
+      "name": "分隔线",
+      "html": "<div style=\"width:100%;height:1px;background:#F0F0ED\"></div>"
+    }
+  ]
+}

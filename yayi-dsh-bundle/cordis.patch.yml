@@ -1,0 +1,4 @@
+- insert:
+    - id: yayi-design
+      name: '@local/yayi-design'
+      config: {}

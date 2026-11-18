@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "title": "Yayi Design",
+    "description": "Project manager and design-system library for Yayi Design canvases. Adds a fixed entry as the first item in the left navigation; from there you can browse canvas projects under the workspace designs folder, open each project's local canvas editor, and manage the shared design-system library. The editor itself opens in a new browser tab served by the canvas skill's local server.",
+    "detail": "docs/DETAIL.md"
+  },
+  "panel": "Yayi Design",
+  "workbench": {
+    "title": "Yayi Design",
+    "tabProjects": "Projects",
+    "tabSystems": "Design systems",
+    "search": "Search projects…",
+    "newProject": "New project",
+    "newSystem": "New system",
+    "openEditor": "Open editor",
+    "more": "More actions",
+    "boards": "{count, plural, one {# board} other {# boards}}",
+    "usesSystem": "Uses {name}",
+    "noSystem": "No system set",
+    "empty": "No projects yet. Create one to start a canvas.",
+    "emptySearch": "No project matches the search.",
+    "creating": "Creating…",
+    "openFailed": "The editor could not be opened: {message}",
+    "deleted": "Project \"{name}\" deleted.",
+    "confirmDelete": "Delete project \"{name}\"? Its files stay on disk in designs/{id}/."
+  },
+  "system": {
+    "title": "Design system library",
+    "syncNote": "Projects reference these systems; publish a change and every project that uses it can sync.",
+    "colors": "Colors",
+    "type": "Type",
+    "radius": "Radius",
+    "components": "Components",
+    "usedBy": "Used by {count, plural, one {# project} other {# projects}}",
+    "edited": "Saved.",
+    "saveFailed": "Saving failed: {message}"
+  }
+}

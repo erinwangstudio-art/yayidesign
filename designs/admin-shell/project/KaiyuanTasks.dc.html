@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>智能开款 · 任务管理</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+
+
+body{margin:0}*{box-sizing:border-box}a{text-decoration:none;color:inherit}button{font:inherit}
+.w{display:flex;min-height:960px;width:100%;background:#F4F4F5;color:#18181B;font-family:Inter,-apple-system,'PingFang SC',system-ui,sans-serif;font-size:13px}
+.sb{width:200px;flex:0 0 200px;background:#F7F7F8;border-right:1px solid #E4E4E7;display:flex;flex-direction:column}
+@media (max-width:1180px){.sb{width:180px;flex-basis:180px}.bd{padding:20px 20px}}
+@media (max-width:1024px){.sb{width:64px;flex-basis:64px}.sb-t,.grp,.nav span:not(.ic){display:none}}
+.sb-h{height:64px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid #E9E9EB}
+.logo{width:30px;height:30px;border-radius:9px;background:#6366F1;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px}
+.sb-t{flex:1;font-size:15px;font-weight:500;color:#18181B}
+.grp{font-size:11px;color:#A1A1AA;padding:7px 16px 3px}
+.nav{display:flex;align-items:center;gap:8px;height:32px;margin:1px 8px;padding:0 9px;border-radius:8px;font-size:13px;color:#71717A;border:1px solid transparent}
+.nav .ic{flex:0 0 auto;color:#A1A1AA}
+.nav.on{background:#4F46E5;border-color:#4F46E5;box-shadow:none;color:#fff;font-weight:500}
+.nav.on .ic{color:#fff}
+.sep{height:1px;background:#E9E9EB;margin:6px 16px}
+.sb-b{margin-top:auto;padding:0 12px 14px}
+.mn{flex:1;min-width:0;display:flex;flex-direction:column}
+.tp{height:64px;background:#fff;border-bottom:1px solid #E4E4E7;display:flex;align-items:center;gap:14px;padding:0 28px;flex:0 0 auto}
+.q{width:280px;height:36px;background:#FAFAFA;border:1px solid #E4E4E7;border-radius:8px;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:13px;color:#A1A1AA}
+.pill{height:28px;display:flex;align-items:center;gap:5px;background:#EEF2FF;border-radius:999px;padding:0 12px;font-size:12px;color:#4F46E5;font-variant-numeric:tabular-nums}
+.ib{position:relative;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#52525B}
+.dot{position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;background:#F43F5E;border:1.5px solid #fff}
+.vd{width:1px;height:20px;background:#E4E4E7}
+.usr{display:flex;align-items:center;gap:9px}
+.av{width:32px;height:32px;border-radius:50%;background:#6366F1;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500}
+.bd{flex:1;padding:24px 28px}
+.hd{display:flex;align-items:flex-end;gap:12px}
+.h1{font-size:20px;font-weight:600;letter-spacing:-.2px;margin:0;color:#18181B}
+.sub{font-size:12px;color:#71717A;margin-top:5px}
+.btn{height:36px;padding:0 15px;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.b2{background:#fff;border:1px solid #E4E4E7;color:#18181B}
+.b1{background:#6366F1;border:1px solid #6366F1;color:#fff}
+.fg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+.fam{background:#fff;border:1px solid #E4E4E7;border-radius:12px;padding:16px}
+.fh{display:flex;align-items:center;gap:10px}
+.cic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ft{font-size:14px;font-weight:500;color:#18181B}
+.ai{width:26px;height:26px;border-radius:50%;border:1px dashed #A5B4FC;color:#4F46E5;font-size:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-left:auto}
+.fsub{font-size:12px;color:#A1A1AA;margin-top:6px}
+.fdiv{height:1px;background:#F4F4F5;margin:11px 0}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chip{background:#FAFAFA;border:1px solid #F0F0F1;border-radius:8px;padding:5px 6px;font-size:12px;color:#71717A;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh{display:flex;align-items:center;gap:10px;margin-top:22px}
+.num{min-width:26px;height:24px;border-radius:6px;background:#EEF2FF;color:#4F46E5;font-size:12px;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;font-weight:500}
+.num.g{background:#F4F4F5;color:#A1A1AA;font-weight:400}
+.st{font-size:14px;font-weight:500;color:#18181B}
+.cnt{font-size:12px;color:#A1A1AA}
+.all{font-size:13px;color:#4F46E5;margin-left:auto}
+.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:12px}
+.tool{background:#fff;border:1px solid #E4E4E7;border-radius:12px;padding:14px 16px}
+.tr{display:flex;align-items:center;gap:10px}
+.ti{width:30px;height:30px;border-radius:8px;background:#EEF2FF;color:#4F46E5;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.tt{flex:1;min-width:0;font-size:13px;font-weight:500;color:#18181B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr2{display:flex;align-items:center;margin-top:10px;font-size:12px;color:#A1A1AA}
+
+
+</style>
+</helmet>
+<div class="w">
+<aside class="sb"><div class="sb-h"><div class="logo">Y</div><div class="sb-t">Yayi Design</div><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16"><path d="M9.6 3.4L5.8 8l3.8 4.6"></path><path d="M3.2 2.6v10.8"></path></svg></div><div class="grp">工作区</div><a class="nav" href="YayiHome.dc.html"><span class="ic"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.8" height="4.8" rx="1.1"></rect><rect x="8.7" y="2.5" width="4.8" height="4.8" rx="1.1"></rect><rect x="2.5" y="8.7" width="4.8" height="4.8" rx="1.1"></rect><rect x="8.7" y="8.7" width="4.8" height="4.8" rx="1.1"></rect></svg></span>工作台</a><a class="nav" href="InspirePlaza.dc.html"><span class="ic"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16"><path d="M8 2a4 4 0 00-2.2 7.3V11h4.4V9.3A4 4 0 008 2z"></path><path d="M6.3 13.2h3.4"></path></svg></span><span>灵感广场</span></a><div class="nav on"><span class="ic"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16"><path d="M8 2c2.2 1.6 3.2 3.8 3.2 6.4L9.6 11H6.4L4.8 8.4C4.8 5.8 5.8 3.6 8 2z"></path><circle cx="8" cy="6.3" r="1.1"></circle><path d="M6.4 11L5 13.8M9.6 11l1.4 2.8"></path></svg></span><span>智能开款</span></div><div class="nav"><span class="ic"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16"><rect x="2" y="3.5" width="8.5" height="7" rx="0.8"></rect><path d="M10.5 6.5h2.6L14.8 8.6v1.9h-4.3"></path><circle cx="4.8" cy="12" r="1.2"></circle><circle cx="11.8" cy="12" r="1.2"></circle></svg></span><span>智能履约</span></div><div class="nav"><span class="ic"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8"></circle><path d="M8 4.9V8l2.1 1.6"></path></svg></span>生成记录</div><div class="sep"></div><div class="grp">资产</div><div class="nav"><span class="ic"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16"><circle cx="5.3" cy="5.3" r="2.1"></circle><circle cx="10.7" cy="5.3" r="2.1"></circle><circle cx="5.3" cy="10.7" r="2.1"></circle><rect x="8.8" y="8.8" width="3.8" height="3.8" rx="0.8"></rect></svg></span><span>图案库</span></div><div class="nav"><span class="ic"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="11" rx="1.6"></rect><path d="M2 6.2h12M6.3 6.2v7.3"></path></svg></span><span>版型库</span></div><div class="sep"></div><div class="grp">运营</div><div class="nav"><span class="ic"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16"><path d="M8.8 2.2H13a1 1 0 011 1v4.2a1 1 0 01-.3.7l-5.9 5.9a1 1 0 01-1.4 0L2.9 9.5a1 1 0 010-1.4l5.6-5.6a1 1 0 01.3-.3z"></path><circle cx="10.8" cy="5.2" r="1.1"></circle></svg></span><span>智能核价</span></div><div class="nav"><span class="ic"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16"><path d="M3 6.3v3.4h1.8L11 13V3L4.8 6.3z"></path><path d="M12.6 6.2a2.7 2.7 0 010 3.6"></path></svg></span><span>活动申报</span></div><div class="nav"><span class="ic"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16"><rect x="2" y="7" width="5.2" height="7" rx="1"></rect><rect x="8.8" y="7" width="5.2" height="7" rx="1"></rect><path d="M3.6 7V4.2A1.2 1.2 0 014.8 3h6.4a1.2 1.2 0 011.2 1.2V7"></path></svg></span><span>库存同步</span></div><div class="nav"><span class="ic"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16"><path d="M8 2.5v7M5.2 6.7L8 9.5l2.8-2.8"></path><path d="M2.5 12v1a1 1 0 001 1h9a1 1 0 001-1v-1"></path></svg></span><span>商品下架</span></div><div class="sep"></div><div class="grp">经营</div>
+<div class="nav"><span class="ic"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16"><path d="M8 2.6V8h5.4A5.4 5.4 0 118 2.6z"></path></svg></span><span>货盘中心</span></div>
+<div class="nav"><span class="ic"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16"><rect x="2" y="3" width="2.2" height="2.2" rx="0.5"></rect><rect x="2" y="6.9" width="2.2" height="2.2" rx="0.5"></rect><rect x="2" y="10.8" width="2.2" height="2.2" rx="0.5"></rect><path d="M6.5 4.1h7.3M6.5 8h7.3M6.5 11.9h7.3"></path></svg></span><span>商品列表</span></div>
+<div class="nav"><span class="ic"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16"><circle cx="5.4" cy="12.6" r="1.1"></circle><circle cx="10.9" cy="12.6" r="1.1"></circle><path d="M2.4 2.8h1.9l2 8h6.1l1.7-6.3H5.2"></path></svg></span><span>订单列表</span></div>
+<div class="nav"><span class="ic"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 16 16"><path d="M2.5 13.5V6.8L3.8 2.5h8.4l1.3 4.3v6.7z"></path><path d="M2.5 7.2c0 1.2 1 2 2.2 2s2.2-.8 2.2-2c0 1.2 1 2 2.2 2s2.2-.8 2.2-2c0 1.2 1 2 2.1 2"></path><path d="M6 13.5v-3h4v3"></path></svg></span><span>店铺管理</span></div>
+<div class="sb-b" style="display: flex; flex-wrap: wrap; flex-direction: row; align-items: center; justify-content: flex-start; padding-top: 12px; gap: 2px"><div class="sep" style="margin:6px 4px 8px"></div><div class="av" style="padding-top: 2px; padding-right: 2px; padding-bottom: 2px; padding-left: 2px">王</div><div style="padding-top: 2px; padding-right: 2px; padding-bottom: 2px; padding-left: 2px">用户5628</div><div style="margin-left:auto;position:relative;width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#71717A;cursor:pointer" aria-label="消息通知" title="消息通知"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5a4 4 0 0 1 8 0c0 3 1.2 4 1.2 4H2.8S4 9.5 4 6.5z"></path><path d="M6.4 12.5a1.7 1.7 0 0 0 3.2 0"></path></svg><span style="position:absolute;top:3px;right:4px;width:6px;height:6px;border-radius:50%;background:#F43F5E;border:1.5px solid #F7F7F8"></span></div></div>
+</aside>
+<div class="mn">
+
+
+<div class="bd">
+  <div class="hd">
+    <div>
+      <h1 class="h1">智能开款</h1>
+      <div class="sub">创建开款主任务，支持定时每天执行或单次立即执行</div>
+    </div>
+    <div style="flex:1"></div>
+    <div class="btn b1"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"></path></svg><span>创建任务</span></div>
+  </div>
+
+  <div style="background:#fff;border:1px solid #E4E4E7;border-radius:12px;padding:16px 18px;margin-top:16px">
+    <div style="display:grid;grid-template-columns:repeat(5, minmax(0,1fr));gap:12px">
+      <!-- 1 搜索 -->
+      <div style="height:36px;border:1px solid #E4E4E7;border-radius:8px;display:flex;align-items:center;gap:8px;padding:0 11px;color:#A1A1AA;font-size:13px;background:#fff;box-sizing:border-box">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="flex:0 0 auto"><circle cx="7" cy="7" r="4.2"></circle><path d="M10.2 10.2l3.3 3.3"></path></svg>
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">搜索任务名称/ID</span>
+      </div>
+
+      <!-- 2 任务类型（多选） -->
+      <div style="position:relative">
+        <div onClick="{{ toggleType }}" style="height:36px;width:100%;border:1px solid {{ typeBorder }};border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 11px;color:{{ typeColor }};font-size:13px;background:#fff;cursor:pointer;box-sizing:border-box">
+          <span style="display:flex;align-items:center;gap:6px;min-width:0;flex:1">
+            <span style="color:#A1A1AA;font-size:11px;flex:0 0 auto">类型</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ typeLabel }}</span>
+            <sc-if value="{{ hasType }}" hint-placeholder-val="{{ false }}">
+              <span style="display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#6366F1;color:#fff;font-size:10px;flex:0 0 auto">{{ typeCount }}</span>
+            </sc-if>
+          </span>
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate({{ typeChevron }});transition:transform .15s;flex:0 0 auto"><path d="M4 6l4 4 4-4"></path></svg>
+        </div>
+        <sc-if value="{{ typeOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;left:0;right:0;top:40px;background:#fff;border:1px solid #E4E4E7;border-radius:8px;box-shadow:0 8px 24px rgba(24,24,27,.10);padding:4px;z-index:20">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 9px 6px">
+              <span style="font-size:11px;color:#A1A1AA">可多选</span>
+              <span onClick="{{ clearType }}" style="font-size:11px;color:#4F46E5;cursor:pointer">清空</span>
+            </div>
+            <sc-for list="{{ typeOptions }}" as="opt">
+              <div onClick="{{ opt.pick }}" style="display:flex;align-items:center;gap:9px;height:32px;padding:0 9px;border-radius:6px;font-size:13px;cursor:pointer;color:{{ opt.color }};background:{{ opt.bg }}">
+                <span style="width:14px;height:14px;border-radius:4px;border:1.5px solid {{ opt.boxBorder }};background:{{ opt.boxBg }};display:flex;align-items:center;justify-content:center;flex:0 0 auto">
+                  <sc-if value="{{ opt.on }}" hint-placeholder-val="{{ false }}">
+                    <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.4l3 3 6-6.4"></path></svg>
+                  </sc-if>
+                </span>
+                <span style="flex:1">{{ opt.label }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+
+      <!-- 3 触发方式 -->
+      <div style="position:relative">
+        <div onClick="{{ toggleTrigger }}" style="height:36px;width:100%;border:1px solid {{ triggerBorder }};border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 11px;color:{{ triggerColor }};font-size:13px;background:#fff;cursor:pointer;box-sizing:border-box">
+          <span style="display:flex;align-items:center;gap:6px;min-width:0;flex:1">
+            <span style="color:#A1A1AA;font-size:11px;flex:0 0 auto">触发</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ triggerLabel }}</span>
+          </span>
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate({{ triggerChevron }});transition:transform .15s;flex:0 0 auto"><path d="M4 6l4 4 4-4"></path></svg>
+        </div>
+        <sc-if value="{{ triggerOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;left:0;right:0;top:40px;background:#fff;border:1px solid #E4E4E7;border-radius:8px;box-shadow:0 8px 24px rgba(24,24,27,.10);padding:4px;z-index:20">
+            <sc-for list="{{ triggerOptions }}" as="opt">
+              <div onClick="{{ opt.pick }}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;height:32px;padding:0 9px;border-radius:6px;font-size:13px;cursor:pointer;color:{{ opt.color }};background:{{ opt.bg }}">
+                <span>{{ opt.label }}</span>
+                <sc-if value="{{ opt.on }}" hint-placeholder-val="{{ false }}">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#4F46E5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.4l3 3 6-6.4"></path></svg>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+
+      <!-- 4 主任务状态 -->
+      <div style="position:relative">
+        <div onClick="{{ toggleMasterStatus }}" style="height:36px;width:100%;border:1px solid {{ masterStatusBorder }};border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 11px;color:{{ masterStatusColor }};font-size:13px;background:#fff;cursor:pointer;box-sizing:border-box">
+          <span style="display:flex;align-items:center;gap:6px;min-width:0;flex:1">
+            <span style="color:#A1A1AA;font-size:11px;flex:0 0 auto">主任务</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ masterStatusLabel }}</span>
+          </span>
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate({{ masterStatusChevron }});transition:transform .15s;flex:0 0 auto"><path d="M4 6l4 4 4-4"></path></svg>
+        </div>
+        <sc-if value="{{ masterStatusOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;left:0;right:0;top:40px;background:#fff;border:1px solid #E4E4E7;border-radius:8px;box-shadow:0 8px 24px rgba(24,24,27,.10);padding:4px;z-index:20">
+            <div style="padding:6px 9px 4px;font-size:11px;color:#A1A1AA">主任务生命周期</div>
+            <sc-for list="{{ masterStatusOptions }}" as="opt">
+              <div onClick="{{ opt.pick }}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;height:32px;padding:0 9px;border-radius:6px;font-size:13px;cursor:pointer;color:{{ opt.color }};background:{{ opt.bg }}">
+                <span>{{ opt.label }}</span>
+                <sc-if value="{{ opt.on }}" hint-placeholder-val="{{ false }}">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#4F46E5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.4l3 3 6-6.4"></path></svg>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+
+      <!-- 5 子任务状态 -->
+      <div style="position:relative">
+        <div onClick="{{ toggleSubStatus }}" style="height:36px;width:100%;border:1px solid {{ subStatusBorder }};border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 11px;color:{{ subStatusColor }};font-size:13px;background:#fff;cursor:pointer;box-sizing:border-box">
+          <span style="display:flex;align-items:center;gap:6px;min-width:0;flex:1">
+            <span style="color:#A1A1AA;font-size:11px;flex:0 0 auto">子任务</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ subStatusLabel }}</span>
+          </span>
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate({{ subStatusChevron }});transition:transform .15s;flex:0 0 auto"><path d="M4 6l4 4 4-4"></path></svg>
+        </div>
+        <sc-if value="{{ subStatusOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;left:0;right:0;top:40px;background:#fff;border:1px solid #E4E4E7;border-radius:8px;box-shadow:0 8px 24px rgba(24,24,27,.10);padding:4px;z-index:20">
+            <div style="padding:6px 9px 4px;font-size:11px;color:#A1A1AA">子任务执行结果</div>
+            <sc-for list="{{ subStatusOptions }}" as="opt">
+              <div onClick="{{ opt.pick }}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;height:32px;padding:0 9px;border-radius:6px;font-size:13px;cursor:pointer;color:{{ opt.color }};background:{{ opt.bg }}">
+                <span style="display:flex;align-items:center;gap:7px"><span style="width:6px;height:6px;border-radius:50%;background:{{ opt.dot }};flex:0 0 auto"></span>{{ opt.label }}<span style="color:#A1A1AA;font-size:11px">{{ opt.count }}</span></span>
+                <sc-if value="{{ opt.on }}" hint-placeholder-val="{{ false }}">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#4F46E5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.4l3 3 6-6.4"></path></svg>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+
+      <!-- 6 创建人 -->
+      <div style="position:relative">
+        <div onClick="{{ toggleOwner }}" style="height:36px;width:100%;border:1px solid {{ ownerBorder }};border-radius:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 11px;color:{{ ownerColor }};font-size:13px;background:#fff;cursor:pointer;box-sizing:border-box">
+          <span style="display:flex;align-items:center;gap:6px;min-width:0;flex:1">
+            <span style="color:#A1A1AA;font-size:11px;flex:0 0 auto">创建人</span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ ownerLabel }}</span>
+          </span>
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate({{ ownerChevron }});transition:transform .15s;flex:0 0 auto"><path d="M4 6l4 4 4-4"></path></svg>
+        </div>
+        <sc-if value="{{ ownerOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;left:0;right:0;top:40px;background:#fff;border:1px solid #E4E4E7;border-radius:8px;box-shadow:0 8px 24px rgba(24,24,27,.10);padding:4px;z-index:20">
+            <sc-for list="{{ ownerOptions }}" as="opt">
+              <div onClick="{{ opt.pick }}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;height:32px;padding:0 9px;border-radius:6px;font-size:13px;cursor:pointer;color:{{ opt.color }};background:{{ opt.bg }}">
+                <span>{{ opt.label }}</span>
+                <sc-if value="{{ opt.on }}" hint-placeholder-val="{{ false }}">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#4F46E5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.4l3 3 6-6.4"></path></svg>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+
+      <!-- 7 创建时间 -->
+      <div style="grid-column:span 2;display:flex;align-items:center;height:36px;border:1px solid {{ dateBorder }};border-radius:8px;background:#fff;padding:0 8px;box-sizing:border-box;gap:2px">
+        <span style="color:#A1A1AA;font-size:11px;flex:0 0 auto;margin-right:2px">创建时间</span>
+        <input type="date" value="{{ dateFrom }}" onInput="{{ onFrom }}" aria-label="创建开始日期" style="height:26px;border:0;background:transparent;color:{{ dateColor }};font-size:12px;font-family:inherit;outline:none;flex:1;min-width:0;cursor:pointer">
+        <span style="color:#D4D4D8;flex:0 0 auto">—</span>
+        <input type="date" value="{{ dateTo }}" onInput="{{ onTo }}" aria-label="创建结束日期" style="height:26px;border:0;background:transparent;color:{{ dateColor }};font-size:12px;font-family:inherit;outline:none;flex:1;min-width:0;cursor:pointer">
+        <sc-if value="{{ dateActive }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ clearDate }}" title="清除日期" style="width:16px;height:16px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:#A1A1AA;cursor:pointer;flex:0 0 auto">
+            <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg>
+          </div>
+        </sc-if>
+      </div>
+
+      <!-- 8 待处理 -->
+      <div onClick="{{ pickTodo }}" style="height:36px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 13px;border-radius:8px;border:1px solid {{ todoBorder }};background:{{ todoBg }};color:{{ todoColor }};font-size:13px;cursor:pointer;white-space:nowrap;box-sizing:border-box">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><path d="M8 2.2l5.4 2.6v4.4c0 2.9-2.3 4.8-5.4 5.6-3.1-.8-5.4-2.7-5.4-5.6V4.8z"></path><path d="M8 6v2.6M8 10.6h.01"></path></svg>
+        <span>待处理</span>
+        <span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:{{ todoBadgeBg }};color:{{ todoBadgeColor }};font-size:11px;font-weight:500;font-variant-numeric:tabular-nums">{{ todoCount }}</span>
+      </div>
+
+      <!-- 9 操作按钮 -->
+      <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+        <button type="button" style="height:36px;padding:0 14px;border-radius:8px;background:#FFFFFF;border:1px solid #E4E4E7;color:#27272A;font-size:13px;cursor:pointer;white-space:nowrap">重置</button>
+        <button type="button" style="height:36px;padding:0 18px;border-radius:8px;background:#6366F1;border:1px solid #6366F1;color:#FFFFFF;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap">查询</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:#fff;border:1px solid #E4E4E7;border-radius:12px;overflow:hidden;margin-top:16px">
+    <div style="width:100%;overflow-x:auto;font-size:13px">
+    <div style="min-width:1080px">
+      <!-- 表头 -->
+      <div style="display:grid;grid-template-columns:minmax(170px,1.3fr) minmax(86px,.55fr) minmax(116px,.85fr) minmax(86px,.55fr) minmax(62px,.4fr) minmax(70px,.5fr) minmax(110px,.8fr) minmax(150px,1.5fr) minmax(156px,0.9fr);background:#FAFAFA;color:#71717A;font-size:12px">
+        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:12px 16px;border-bottom:1px solid #F4F4F5">任务名称</div>
+        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:12px 12px;border-bottom:1px solid #F4F4F5">任务类型</div>
+        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:12px 12px;border-bottom:1px solid #F4F4F5">触发方式 / 时间</div>
+        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:12px 12px;border-bottom:1px solid #F4F4F5">主任务状态</div>
+        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:12px 12px;border-bottom:1px solid #F4F4F5">子任务数</div>
+        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:12px 12px;border-bottom:1px solid #F4F4F5">创建人/审核人</div>
+        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:12px 12px;border-bottom:1px solid #F4F4F5">创建时间</div>
+        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:12px 12px;border-bottom:1px solid #F4F4F5">最近子任务 / 结果</div>
+        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:12px 16px;border-bottom:1px solid #F4F4F5">操作</div>
+      </div>
+
+      <!-- 行 -->
+      <sc-for list="{{ rows }}" as="r">
+        <div>
+          <div style="display:grid;grid-template-columns:minmax(170px,1.3fr) minmax(86px,.55fr) minmax(116px,.85fr) minmax(86px,.55fr) minmax(62px,.4fr) minmax(70px,.5fr) minmax(110px,.8fr) minmax(150px,1.5fr) minmax(156px,0.9fr);align-items:center;border-bottom:1px solid #F4F4F5;background:{{ r.masterBg }};box-shadow:inset 3px 0 0 {{ r.flagColor }};min-height:56px">
+            <div style="padding:0 16px;display:flex;align-items:center;gap:8px;min-width:0">
+              <div onClick="{{ r.toggle }}" style="width:16px;height:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#71717A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate({{ r.chevron }});transition:transform .15s"><path d="M6 4l4 4-4 4"></path></svg>
+              </div>
+              <span style="color:#18181B;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.name }}</span>
+              <sc-if value="{{ r.needsAction }}" hint-placeholder-val="{{ false }}">
+                <span style="display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;background:{{ r.badgeBg }};color:{{ r.badgeColor }};font-size:11px;font-weight:400;flex:0 0 auto">{{ r.badgeText }}</span>
+              </sc-if>
+            </div>
+            <div style="padding:0 12px;min-width:0"><span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;background:{{ r.typeBg }};color:{{ r.typeColor }};font-size:11px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis">{{ r.typeLabel }}</span></div>
+            <div style="padding:0 12px;min-width:0"><span style="display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;background:{{ r.trigBg }};color:{{ r.trigColor }};font-size:11px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis">{{ r.trigger }}</span></div>
+            <div style="padding:0 12px"><span style="display:inline-flex;align-items:center;gap:5px;color:{{ r.stColor }};font-size:12px"><span style="width:6px;height:6px;border-radius:50%;background:{{ r.stDot }};flex:0 0 auto"></span>{{ r.state }}</span></div>
+            <div style="padding:0 12px;color:{{ r.subCountColor }};font-size:12px">{{ r.subCount }}</div>
+            <div style="padding:0 12px;color:#27272A;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.owner }}</div>
+            <div style="padding:0 12px;color:#71717A;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap">{{ r.createdAt }}</div>
+            <div style="padding:0 12px;min-width:0">
+              <div onClick="{{ r.toggleResult }}" style="display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;min-width:0">
+                <span style="width:7px;height:7px;border-radius:50%;background:{{ r.lastDot }};flex:0 0 auto"></span>
+                <span style="color: {{ r.lastColor }}; font-size: 12px; width: 44px">{{ r.lastState }}</span>
+                <span style="color:#A1A1AA;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">{{ r.lastSummary }}</span>
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="#A1A1AA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate({{ r.resultChevron }});transition:transform .15s;flex:0 0 auto"><path d="M4 6l4 4 4-4"></path></svg>
+              </div>
+              <sc-if value="{{ r.resultOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="margin:8px 0;background:#FAFAFA;border:1px solid #F4F4F5;border-radius:8px;padding:9px 11px;font-size:11px;line-height:1.8;color:#71717A">
+                  <sc-for list="{{ r.resultLines }}" as="ln">
+                    <div style="display:flex;justify-content:space-between;gap:12px">
+                      <span>{{ ln.k }}</span>
+                      <span style="color:{{ ln.color }};font-weight:{{ ln.weight }};font-variant-numeric:tabular-nums">{{ ln.v }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+            <div style="padding:0 14px 0 10px;min-width:0;display:flex;align-items:center;gap:2px;flex-wrap:nowrap;overflow:visible">
+              <sc-for list="{{ r.actions }}" as="a">
+                <button type="button" onClick="{{ a.run }}" style="border:0;background:none;color:{{ a.color }};font-size:12px;cursor:pointer;padding:4px 6px;border-radius:6px;line-height:1.4;flex:0 0 auto;white-space:nowrap">{{ a.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+
+          <sc-if value="{{ r.expanded }}" hint-placeholder-val="{{ false }}">
+            <sc-for list="{{ r.subs }}" as="s">
+              <div style="display:grid;grid-template-columns:minmax(170px,1.3fr) minmax(86px,.55fr) minmax(116px,.85fr) minmax(86px,.55fr) minmax(62px,.4fr) minmax(70px,.5fr) minmax(110px,.8fr) minmax(150px,1.5fr) minmax(156px,0.9fr);align-items:center;border-bottom:1px solid #F4F4F5;background:#FAFAFA;min-height:44px">
+                <div style="padding:0 16px 0 40px;display:flex;align-items:center;gap:8px">
+                  <span style="width:1px;height:14px;background:#E4E4E7;flex:0 0 auto"></span>
+                  <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#4F46E5;font-size:11px">{{ s.id }}</span>
+                </div>
+                <div style="padding:0 12px;color:#A1A1AA;font-size:11px">—</div>
+                <div style="padding:0 12px;color:#71717A;font-size:11px;font-variant-numeric:tabular-nums">{{ s.time }}</div>
+                <div style="padding:0 12px"><span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:{{ s.bg }};color:{{ s.color }};font-size:11px">{{ s.state }}</span></div>
+                <div style="padding:0 12px;color:#A1A1AA;font-size:11px">—</div>
+                <div style="padding:0 12px;color:#71717A;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="审核人：{{ s.auditor }}">{{ s.auditor }}</div>
+                <div style="padding:0 12px;color:#A1A1AA;font-size:11px">—</div>
+                <div style="padding:0 12px;color:{{ s.resultColor }};font-size:12px;font-weight:{{ s.resultWeight }}">{{ s.result }}</div>
+                <div style="padding:0 16px 0 12px;white-space:nowrap"><button type="button" style="border:0;background:none;color:#4F46E5;font-size:12px;cursor:pointer;padding:4px 6px;border-radius:6px;line-height:1.4;flex:0 0 auto;white-space:nowrap">查看</button></div>
+              </div>
+            </sc-for>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;padding:14px 16px;border-top:1px solid #F4F4F5;color:#71717A;font-size:12px">
+      <span>{{ totalText }}</span>
+      <span style="color:#A1A1AA">·</span>
+      <span>{{ pageInfo }}</span>
+      <div style="flex:1"></div>
+      <div style="height:30px;border:1px solid #E4E4E7;border-radius:8px;display:flex;align-items:center;padding:0 10px;gap:6px;color:#71717A">20条/页<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"></path></svg></div>
+      <div onClick="{{ prevPage }}" style="width:30px;height:30px;border-radius:8px;border:1px solid #E4E4E7;display:flex;align-items:center;justify-content:center;color:#71717A;cursor:pointer;user-select:none">‹</div>
+      <span style="min-width:30px;height:30px;padding:0 8px;border-radius:8px;background:#6366F1;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-variant-numeric:tabular-nums">{{ pageNum }} / {{ pageCountNum }}</span>
+      <div onClick="{{ nextPage }}" style="width:30px;height:30px;border-radius:8px;border:1px solid #E4E4E7;display:flex;align-items:center;justify-content:center;color:#71717A;cursor:pointer;user-select:none">›</div>
+    </div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1020}}'>
+
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const expanded = st.expanded || {};
+    const resultOpen = st.resultOpen || {};
+    const triggerValue = st.trigger || 'all';
+    const masterValue = st.masterStatus || 'all';
+    const subValue = st.subStatus || 'all';
+    const todoMode = !!st.todo;
+    const typeArr = Array.isArray(st.taskTypes) ? st.taskTypes : [];
+    const ownerValue = st.owner || 'all';
+    const dateFrom = st.dateFrom || '';
+    const dateTo = st.dateTo || '';
+
+    const TRIGGERS = [
+      { v: 'all', label: '全部触发方式' },
+      { v: 'daily', label: '定时执行' },
+      { v: 'once', label: '单次立即' }
+    ];
+    const MASTER_STATUSES = [
+      { v: 'all', label: '全部' },
+      { v: 'running', label: '运行中' },
+      { v: 'done', label: '已完成' },
+      { v: 'draft', label: '草稿' }
+    ];
+    const SUB_STATUSES = [
+      { v: 'all', label: '全部' },
+      { v: 'review', label: '待审核' },
+      { v: 'doing', label: '进行中' },
+      { v: 'success', label: '成功' },
+      { v: 'fail', label: '失败' }
+    ];
+    const TASK_TYPES = [
+      { v: 'all', label: '全部任务类型' },
+      { v: 'follow-pick', label: '跟卖选品' },
+      { v: 'follow-img', label: '跟卖贴图' },
+      { v: 'split-pick', label: '裂变选品' },
+      { v: 'publish', label: '商品发布' }
+    ];
+
+    const triggerLabel = (TRIGGERS.find(x => x.v === triggerValue) || TRIGGERS[0]).label;
+    const masterStatusLabel = (MASTER_STATUSES.find(x => x.v === masterValue) || MASTER_STATUSES[0]).label;
+    const subStatusLabel = (SUB_STATUSES.find(x => x.v === subValue) || SUB_STATUSES[0]).label;
+    const typeLabel = typeArr.length === 0
+      ? '全部任务类型'
+      : (typeArr.length === 1
+          ? (TASK_TYPES.find(x => x.v === typeArr[0]) || {}).label || '全部任务类型'
+          : '已选 ' + typeArr.length + ' 项');
+
+    const triggerOptions = TRIGGERS.map(o => ({
+      label: o.label,
+      on: o.v === triggerValue,
+      color: o.v === triggerValue ? '#4F46E5' : '#27272A',
+      bg: o.v === triggerValue ? '#EEF2FF' : 'transparent',
+      pick: () => this.setState({ trigger: o.v, triggerOpen: false })
+    }));
+    const masterStatusOptions = MASTER_STATUSES.map(o => ({
+      label: o.label,
+      on: o.v === masterValue,
+      color: o.v === masterValue ? '#4F46E5' : '#27272A',
+      bg: o.v === masterValue ? '#EEF2FF' : 'transparent',
+      pick: () => this.setState({ masterStatus: o.v, masterStatusOpen: false })
+    }));
+    const typeOptions = TASK_TYPES.map(o => {
+      const on = typeArr.indexOf(o.v) >= 0;
+      return {
+        label: o.label,
+        on,
+        color: on ? '#4F46E5' : '#27272A',
+        bg: on ? '#EEF2FF' : 'transparent',
+        boxBg: on ? '#6366F1' : '#FFFFFF',
+        boxBorder: on ? '#6366F1' : '#D4D4D8',
+        pick: () => {
+          const next = on ? typeArr.filter(v => v !== o.v) : typeArr.concat([o.v]);
+          this.setState({ taskTypes: next });
+        }
+      };
+    });
+    const SUB_DOT = { all: '#A1A1AA', review: '#F59E0B', doing: '#0EA5E9', success: '#22C55E', fail: '#F43F5E' };
+
+
+    const TYPE_STYLE = {
+      'follow-pick': { bg: '#EEF2FF', color: '#4F46E5' },
+      'follow-img':  { bg: '#E0F2FE', color: '#0369A1' },
+      'split-pick':  { bg: '#F0FDF4', color: '#16A34A' },
+      'publish':     { bg: '#FEF3C7', color: '#B45309' }
+    };
+    const TYPE_LABEL = {
+      'follow-pick': '跟卖选品',
+      'follow-img': '跟卖贴图',
+      'split-pick': '裂变选品',
+      'publish': '商品发布'
+    };
+    const ST = {
+      running: { color: '#4F46E5', dot: '#6366F1' },
+      done:    { color: '#16A34A', dot: '#22C55E' },
+      draft:   { color: '#71717A', dot: '#A1A1AA' }
+    };
+    const SUB = {
+      review:  { bg: '#FFFBEB', color: '#B45309' },
+      doing:   { bg: '#E0F2FE', color: '#0369A1' },
+      success: { bg: '#F0FDF4', color: '#16A34A' },
+      fail:    { bg: '#FFF1F2', color: '#BE123C' }
+    };
+
+    const DATA = [
+      {
+        key: 'a', name: '每日裂变生图', taskType: 'split-pick', owner: '王雅一', createdAt: '2026-11-01 10:24', trigger: '每天 09:00', trigBg: '#EEF2FF', trigColor: '#4F46E5',
+        triggerType: 'daily', state: '运行中', st: 'running', subCount: 3,
+        lastState: '待审核', lastSub: 'review', lastSummary: '· 11-13 18:35 · logo去重:5',
+        result: { 子任务ID: '86868727-7ee9-4f70-bca6-34eea77fc216', 触发时间: '2026-11-13 18:35:25', 状态: '待审核', 工作流结果: 'logo去重:5', 执行耗时: '2分14秒' },
+        actions: [
+          { label: '查看', color: '#4F46E5' }, { label: '编辑', color: '#4F46E5' }, { label: '结束', color: '#F43F5E' }
+        ],
+        subs: [
+          { id: '86868727…fc216', time: '2026-11-13 18:35:25', state: '待审核', sk: 'review', result: 'logo去重:5', auditor: '李广凤' },
+          { id: '3f9a1c02…b8f47', time: '2026-11-12 09:01:08', state: '成功', sk: 'success', result: '生图 12 张', auditor: '王雅一' },
+          { id: 'a71d55e9…0c93', time: '2026-11-11 09:00:42', state: '失败', sk: 'fail', result: '接口超时', auditor: '李广凤' }
+        ]
+      },
+      {
+        key: 'b', name: '标题生成-单次', taskType: 'follow-img', owner: '李广凤', createdAt: '2026-11-14 08:50', trigger: '单次 · 立即', trigBg: '#F4F4F5', trigColor: '#52525B',
+        triggerType: 'once', state: '已完成', st: 'done', subCount: 1,
+        lastState: '成功', lastSub: 'success', lastSummary: '· 11-14 09:02 · 生图 12 张',
+        result: { 子任务ID: '5c2b9a11-3d47-4e88-9f01-22ab44cd7e13', 触发时间: '2026-11-14 09:02:33', 状态: '成功', 工作流结果: '生图 12 张', 执行耗时: '48秒' },
+        actions: [ { label: '查看', color: '#4F46E5' }, { label: '复制', color: '#4F46E5' } ],
+        subs: [ { id: '5c2b9a11…7e13', time: '2026-11-14 09:02:33', state: '成功', sk: 'success', result: '生图 12 张', auditor: '王雅一' } ]
+      },
+      {
+        key: 'c', name: 'YY自动开款每日', taskType: 'follow-pick', owner: '王雅一', createdAt: '2026-10-28 16:12', trigger: '每天 08:30', trigBg: '#EEF2FF', trigColor: '#4F46E5',
+        triggerType: 'daily', state: '运行中', st: 'running', subCount: 5,
+        lastState: '失败', lastSub: 'fail', lastSummary: '· 11-14 08:30 · 接口超时',
+        result: { 子任务ID: 'c04e8821-9a3f-4b21-8c55-7de0e5af41b8', 触发时间: '2026-11-14 08:30:11', 状态: '失败', 工作流结果: '接口超时', 失败节点: '选品接口', 执行耗时: '1分02秒' },
+        actions: [ { label: '查看', color: '#4F46E5' }, { label: '编辑', color: '#4F46E5' }, { label: '结束', color: '#F43F5E' } ],
+        subs: [
+          { id: 'c04e8821…e5af', time: '2026-11-14 08:30:11', state: '失败', sk: 'fail', result: '接口超时', auditor: '王雅一' },
+          { id: '95b30fd4…7721', time: '2026-11-13 08:30:55', state: '成功', sk: 'success', result: 'logo去重:8', auditor: '李广凤' },
+          { id: '77ac12e0…3d19', time: '2026-11-12 08:30:08', state: '成功', sk: 'success', result: 'logo去重:6', auditor: '王雅一' },
+          { id: '4b9e77c3…a021', time: '2026-11-11 08:30:31', state: '成功', sk: 'success', result: 'logo去重:7', auditor: '李广凤' },
+          { id: '1d8f60b2…9c44', time: '2026-11-10 08:30:02', state: '成功', sk: 'success', result: 'logo去重:5', auditor: '王雅一' }
+        ]
+      },
+      {
+        key: 'd', name: '裂变选品-草稿', taskType: 'publish', owner: '林炳龙', createdAt: '2026-11-15 09:33', trigger: '未设置', trigBg: '#F4F4F5', trigColor: '#A1A1AA',
+        triggerType: 'once', state: '草稿', st: 'draft', subCount: 0,
+        lastState: '', lastSub: null, lastSummary: '',
+        result: null,
+        actions: [ { label: '编辑', color: '#4F46E5' }, { label: '发布', color: '#4F46E5' }, { label: '删除', color: '#F43F5E' } ],
+        subs: []
+      }
+    ];
+
+    const DATA_ALL = DATA;
+
+    // 创建人选项：从数据里去重提取
+    const OWNERS = ['all'].concat(Array.from(new Set(DATA_ALL.map(d => d.owner))));
+    const ownerLabel = ownerValue === 'all' ? '全部创建人' : ownerValue;
+    const ownerOptions = OWNERS.map(name => ({
+      label: name === 'all' ? '全部创建人' : name,
+      on: name === ownerValue,
+      color: name === ownerValue ? '#4F46E5' : '#27272A',
+      bg: name === ownerValue ? '#EEF2FF' : 'transparent',
+      pick: () => this.setState({ owner: name, ownerOpen: false })
+    }));
+
+    const subStatusOptions = SUB_STATUSES.map(o => {
+      let count = '';
+      if (o.v === 'all') count = String(DATA_ALL.reduce((n, d) => n + d.subs.length, 0));
+      else count = String(DATA_ALL.reduce((n, d) => n + d.subs.filter(x => x.sk === o.v).length, 0));
+      return {
+        label: o.label,
+        count,
+        dot: SUB_DOT[o.v],
+        on: o.v === subValue,
+        color: o.v === subValue ? '#4F46E5' : '#27272A',
+        bg: o.v === subValue ? '#EEF2FF' : 'transparent',
+        pick: () => this.setState({ subStatus: o.v, subStatusOpen: false })
+      };
+    });
+
+    // 待处理 = 子任务里有 待审核 或 失败
+    const needsAction = (d) => d.subs.some(x => x.sk === 'review' || x.sk === 'fail');
+    const pendingCount = (d) => d.subs.filter(x => x.sk === 'review' || x.sk === 'fail').length;
+    const todoTotal = DATA.reduce((n, d) => n + pendingCount(d), 0);
+
+    // 筛选：触发方式 + 主任务状态 + 子任务状态 + 待处理
+    let list = DATA;
+    if (ownerValue !== 'all') list = list.filter(d => d.owner === ownerValue);
+    if (dateFrom) list = list.filter(d => d.createdAt.slice(0, 10) >= dateFrom);
+    if (dateTo) list = list.filter(d => d.createdAt.slice(0, 10) <= dateTo);
+    if (typeArr.length > 0) list = list.filter(d => typeArr.indexOf(d.taskType) >= 0);
+    if (triggerValue !== 'all') list = list.filter(d => d.triggerType === triggerValue);
+    if (masterValue !== 'all') list = list.filter(d => d.st === masterValue);
+    if (subValue !== 'all') list = list.filter(d => d.subs.some(x => x.sk === subValue));
+    if (todoMode) list = list.filter(needsAction);
+
+    // 分页：只对当前页的数据做渲染与"展开全部"
+    const PAGE_SIZE = Number(st.pageSize) || 20;
+    const pageCount = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    const curPage = Math.min(Math.max(1, Number(st.page) || 1), pageCount);
+    const pageStart = (curPage - 1) * PAGE_SIZE;
+    const pageItems = list.slice(pageStart, pageStart + PAGE_SIZE);
+
+    const rows = pageItems.map(d => {
+      const stInfo = ST[d.st] || ST.draft;
+      const subInfo = d.lastSub ? SUB[d.lastSub] : null;
+      const isOpen = !!expanded[d.key];
+      const rOpen = !!resultOpen[d.key];
+      const resultLines = d.result ? Object.keys(d.result).map(k => ({
+        k,
+        v: d.result[k],
+        color: k === '状态' && d.lastSub === 'fail' ? '#BE123C' : '#27272A',
+        weight: k === '工作流结果' ? '600' : '400'
+      })) : [];
+      return {
+        key: d.key,
+        name: d.name,
+        trigger: d.trigger,
+        trigBg: d.trigBg,
+        trigColor: d.trigColor,
+        typeLabel: TYPE_LABEL[d.taskType] || '—',
+        owner: d.owner,
+        createdAt: d.createdAt,
+        typeBg: (TYPE_STYLE[d.taskType] || {}).bg || '#F4F4F5',
+        typeColor: (TYPE_STYLE[d.taskType] || {}).color || '#71717A',
+        state: d.state,
+        stColor: stInfo.color,
+        stDot: stInfo.dot,
+        subCount: todoMode ? (pendingCount(d) + ' 个待处理') : (d.subCount + ' 个'),
+        subCountColor: d.subCount === 0 ? '#A1A1AA' : '#71717A',
+        lastDot: subInfo ? subInfo.color : '#E4E4E7',
+        lastColor: subInfo ? subInfo.color : '#A1A1AA',
+        lastState: d.lastState || '暂无执行记录',
+        lastSummary: d.lastSummary,
+        chevron: isOpen ? '90' : '0',
+        resultChevron: rOpen ? '180' : '0',
+        masterBg: '#FFFFFF',
+        needsAction: needsAction(d),
+        badgeText: pendingCount(d) > 0 ? ('待处理 ' + pendingCount(d)) : '',
+        badgeBg: d.subs.some(x => x.sk === 'fail') ? '#FFF1F2' : '#FFFBEB',
+        badgeColor: d.subs.some(x => x.sk === 'fail') ? '#BE123C' : '#B45309',
+        flagColor: d.subs.some(x => x.sk === 'fail') ? '#F43F5E' : (d.subs.some(x => x.sk === 'review') ? '#F59E0B' : 'transparent'),
+        expanded: isOpen,
+        resultOpen: rOpen && !!d.result,
+        resultLines,
+        toggle: () => {
+          const cur = this.state.expanded || {};
+          this.setState({ expanded: Object.assign({}, cur, { [d.key]: !cur[d.key] }) });
+        },
+        toggleResult: () => {
+          if (!d.result) return;
+          const cur = this.state.resultOpen || {};
+          this.setState({ resultOpen: Object.assign({}, cur, { [d.key]: !cur[d.key] }) });
+        },
+        subs: (todoMode ? d.subs.filter(x => x.sk === 'review' || x.sk === 'fail') : d.subs).map(s => {
+          const si = SUB[s.sk] || SUB.success;
+          return {
+            id: s.id, time: s.time, state: s.state, bg: si.bg, color: si.color,
+            result: s.result,
+            resultColor: s.sk === 'fail' ? '#BE123C' : '#18181B',
+            resultWeight: s.sk === 'fail' ? '400' : '500',
+            auditor: s.auditor || '—'
+          };
+        }),
+        actions: d.actions.map(a => Object.assign({}, a, { run: () => {} }))
+      };
+    });
+
+    const anyClosed = pageItems.some(d => !(expanded[d.key]));
+    const closeAll = () => this.setState({ triggerOpen: false, masterStatusOpen: false, subStatusOpen: false });
+    return {
+      rows,
+      triggerLabel, masterStatusLabel, subStatusLabel, typeLabel,
+      triggerOptions, masterStatusOptions, subStatusOptions, typeOptions,
+      triggerOpen: !!st.triggerOpen,
+      masterStatusOpen: !!st.masterStatusOpen,
+      subStatusOpen: !!st.subStatusOpen,
+      triggerChevron: st.triggerOpen ? '180' : '0',
+      masterStatusChevron: st.masterStatusOpen ? '180' : '0',
+      subStatusChevron: st.subStatusOpen ? '180' : '0',
+      triggerValue, masterValue, subValue,
+      typeOpen: !!st.typeOpen,
+      typeChevron: st.typeOpen ? '180' : '0',
+      typeBorder: (st.typeOpen || typeArr.length > 0) ? '#6366F1' : '#E4E4E7',
+      typeColor: typeArr.length > 0 ? '#4F46E5' : '#71717A',
+      typeCount: String(typeArr.length),
+      hasType: typeArr.length > 0,
+      clearType: () => this.setState({ taskTypes: [] }),
+      toggleType: () => this.setState({ typeOpen: !st.typeOpen, triggerOpen: false, masterStatusOpen: false, subStatusOpen: false, ownerOpen: false }),
+      ownerLabel, ownerOptions, ownerValue,
+      ownerOpen: !!st.ownerOpen,
+      ownerChevron: st.ownerOpen ? '180' : '0',
+      ownerBorder: st.ownerOpen ? '#6366F1' : '#E4E4E7',
+      ownerColor: ownerValue === 'all' ? '#71717A' : '#4F46E5',
+      toggleOwner: () => this.setState({ ownerOpen: !st.ownerOpen, triggerOpen: false, masterStatusOpen: false, subStatusOpen: false, typeOpen: false }),
+      dateFrom, dateTo,
+      dateActive: !!(dateFrom || dateTo),
+      dateBorder: (dateFrom || dateTo) ? '#6366F1' : '#E4E4E7',
+      dateColor: (dateFrom || dateTo) ? '#4F46E5' : '#A1A1AA',
+      dateFromText: dateFrom || '开始日期',
+      dateToText: dateTo || '结束日期',
+      onFrom: (e) => this.setState({ dateFrom: (e && e.target) ? e.target.value : '' }),
+      onTo: (e) => this.setState({ dateTo: (e && e.target) ? e.target.value : '' }),
+      clearDate: () => this.setState({ dateFrom: '', dateTo: '' }),
+      triggerBorder: st.triggerOpen ? '#6366F1' : '#E4E4E7',
+      triggerColor: triggerValue === 'all' ? '#71717A' : '#4F46E5',
+      masterStatusBorder: st.masterStatusOpen ? '#6366F1' : '#E4E4E7',
+      masterStatusColor: masterValue === 'all' ? '#71717A' : '#4F46E5',
+      subStatusBorder: st.subStatusOpen ? '#6366F1' : '#E4E4E7',
+      subStatusColor: subValue === 'all' ? '#71717A' : '#4F46E5',
+      todoCount: String(todoTotal),
+      todoMode,
+      todoBorder: todoMode ? '#F59E0B' : '#E4E4E7',
+      todoBg: todoMode ? '#FFFBEB' : '#fff',
+      todoColor: todoMode ? '#B45309' : '#52525B',
+      todoBadgeBg: todoMode ? '#F59E0B' : '#FFF1F2',
+      todoBadgeColor: todoMode ? '#FFFFFF' : '#BE123C',
+      pickTodo: () => {
+        const turningOn = !st.todo;
+        if (turningOn) {
+          // 进入待处理视图：自动展开当前页所有待处理任务，直接看到待审核/失败子任务
+          const next = Object.assign({}, expanded);
+          list.filter(needsAction).forEach(d => { next[d.key] = true; });
+          this.setState({ todo: true, expanded: next, triggerOpen: false, masterStatusOpen: false, subStatusOpen: false });
+        } else {
+          // 退出待处理视图：清掉这些自动展开状态，恢复干净视图
+          const next = Object.assign({}, expanded);
+          DATA.forEach(d => { delete next[d.key]; });
+          this.setState({ todo: false, expanded: next, triggerOpen: false, masterStatusOpen: false, subStatusOpen: false });
+        }
+      },
+      expandAllLabel: anyClosed ? '展开全部' : '收起全部',
+      toggleTrigger: () => this.setState({ triggerOpen: !st.triggerOpen, masterStatusOpen: false, subStatusOpen: false }),
+      toggleMasterStatus: () => this.setState({ masterStatusOpen: !st.masterStatusOpen, triggerOpen: false, subStatusOpen: false }),
+      toggleSubStatus: () => this.setState({ subStatusOpen: !st.subStatusOpen, triggerOpen: false, masterStatusOpen: false }),
+      toggleAll: () => {
+        // 只展开/收起"当前页"的行，避免跨页展开与分页条数不一致
+        if (anyClosed) {
+          const next = Object.assign({}, expanded);
+          pageItems.forEach(d => { next[d.key] = true; });
+          this.setState({ expanded: next });
+        } else {
+          const next = Object.assign({}, expanded);
+          pageItems.forEach(d => { delete next[d.key]; });
+          this.setState({ expanded: next });
+        }
+      },
+      pageInfo: '第 ' + curPage + ' / ' + pageCount + ' 页 · 本页 ' + pageItems.length + ' 条',
+      totalText: '共 ' + list.length + ' 个主任务 · ' + list.reduce((n, d) => n + d.subs.length, 0) + ' 条子任务',
+      pageNum: curPage,
+      pageCountNum: pageCount,
+      prevPage: () => this.setState({ page: Math.max(1, curPage - 1) }),
+      nextPage: () => this.setState({ page: Math.min(pageCount, curPage + 1) }),
+      goPage: (n) => () => this.setState({ page: n })
+    };
+  }
+}
+</script>
+</body>
+</html>

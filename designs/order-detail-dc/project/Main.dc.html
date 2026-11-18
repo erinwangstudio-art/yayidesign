@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>订单详情 · 待发货</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#2563EB}a:hover{color:#1D4ED8}
+*,*::before,*::after{box-sizing:border-box}
+.num{font-variant-numeric:tabular-nums}
+.row:hover{background:#FBFBF9}
+.navitem:hover{background:#F5F5F2}
+.ghost:hover{background:#F5F5F2}
+.linkbtn:hover{background:#F5F5F2}
+.copy:hover{color:#18181B}
+@media (max-width:1120px){
+  .split{grid-template-columns:minmax(0,1fr)!important}
+  .hide-sm{display:none!important}
+}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:100vh;background:#FAFAF9;color:#18181B;font-family:-apple-system,'SF Pro Text','PingFang SC','Noto Sans SC',system-ui,sans-serif;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased">
+
+  <aside style="flex:0 0 212px;min-width:0;background:#FCFCFB;border-right:1px solid #EBEBE8;display:flex;flex-direction:column;gap:1px;padding:16px 10px 20px">
+
+    <div style="display:flex;align-items:center;gap:9px;padding:2px 8px 20px">
+      <div style="width:26px;height:26px;border-radius:6px;background:#18181B;color:#FFF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:0 0 26px">栖</div>
+      <div style="display:flex;flex-direction:column;line-height:1.3;min-width:0">
+        <span style="font-size:13px;font-weight:600;letter-spacing:0.01em">栖野 QIYE</span>
+        <span style="font-size:10.5px;color:#71717A">商家中心</span>
+      </div>
+    </div>
+
+    <span style="font-size:10.5px;color:#8A8A93;padding:0 10px 6px;letter-spacing:0.04em">经营</span>
+
+    <a href="#" class="navitem" style="display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:5px;font-size:13px;color:#52525B;text-decoration:none">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"></rect><rect x="9" y="2" width="5" height="5" rx="1"></rect><rect x="2" y="9" width="5" height="5" rx="1"></rect><rect x="9" y="9" width="5" height="5" rx="1"></rect></svg>
+      <span>概览</span>
+    </a>
+
+    <a href="#" class="navitem" style="display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:5px;font-size:13px;color:#18181B;background:#F0F0ED;font-weight:500;text-decoration:none">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 3.5h11v9h-11z"></path><path d="M2.5 6.5h11"></path><path d="M5.5 9.5h2"></path></svg>
+      <span>订单</span>
+      <span style="margin-left:auto;font-size:10.5px;font-weight:500;color:#7C4A03;background:#FDFAF3;border:1px solid #EADFC8;border-radius:3px;padding:0 4px;line-height:15px">12</span>
+    </a>
+
+    <a href="#" class="navitem" style="display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:5px;font-size:13px;color:#52525B;text-decoration:none">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 2l5 2.5v7L8 14l-5-2.5v-7z"></path><path d="M3 4.5l5 2.5 5-2.5"></path><path d="M8 7v7"></path></svg>
+      <span>商品</span>
+    </a>
+
+    <a href="#" class="navitem" style="display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:5px;font-size:13px;color:#52525B;text-decoration:none">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 12.5h11"></path><path d="M4.5 12.5V6.5M7.5 12.5V3.5M10.5 12.5V8.5"></path></svg>
+      <span>库存</span>
+    </a>
+
+    <a href="#" class="navitem" style="display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:5px;font-size:13px;color:#52525B;text-decoration:none">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="5.5" r="2.5"></circle><path d="M3.5 13c0-2.2 2-3.5 4.5-3.5s4.5 1.3 4.5 3.5"></path></svg>
+      <span>客户</span>
+    </a>
+
+    <a href="#" class="navitem" style="display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:5px;font-size:13px;color:#52525B;text-decoration:none">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 13.5V2.5M2.5 13.5h11"></path><path d="M5.5 10.5l2.5-3 2.5 2 2-4"></path></svg>
+      <span>数据</span>
+    </a>
+
+    <div style="flex:1"></div>
+
+    <a href="#" class="navitem" style="display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:5px;font-size:13px;color:#52525B;text-decoration:none">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="2.2"></circle><path d="M8 1.8v1.4M8 12.8v1.4M1.8 8h1.4M12.8 8h1.4M3.7 3.7l1 1M11.3 11.3l1 1M12.3 3.7l-1 1M4.7 11.3l-1 1"></path></svg>
+      <span>设置</span>
+    </a>
+
+  </aside>
+
+  <div style="flex:999 1 620px;min-width:0;display:flex;flex-direction:column">
+
+    <header style="height:54px;flex:0 0 54px;display:flex;align-items:center;gap:12px;padding:0 22px;background:#FFF;border-bottom:1px solid #EBEBE8">
+
+      <div style="flex:1;max-width:320px;display:flex;align-items:center;gap:8px;height:31px;padding:0 10px;border:1px solid #E8E8E4;border-radius:6px;background:#FCFCFB;color:#71717A;font-size:12.5px">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.2"></circle><path d="M10.2 10.2L14 14"></path></svg>
+        <span>搜索订单号 / 商品 / 买家</span>
+        <span class="hide-sm" style="margin-left:auto;font-size:10.5px;color:#8A8A93;border:1px solid #E8E8E4;border-radius:3px;padding:0 4px;line-height:15px">⌘K</span>
+      </div>
+
+      <div style="margin-left:auto;display:flex;align-items:center;gap:2px">
+        <button type="button" class="ghost" aria-label="帮助" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:0;border-radius:5px;background:transparent;color:#52525B;cursor:pointer">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.2"></circle><path d="M6.3 6.2a1.8 1.8 0 113 1.4c-.6.5-1.3.8-1.3 1.7"></path><circle cx="8" cy="11.5" r="0.6" fill="currentColor" stroke="none"></circle></svg>
+        </button>
+        <button type="button" class="ghost" aria-label="通知" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:0;border-radius:5px;background:transparent;color:#52525B;cursor:pointer">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M8 2.2a3.6 3.6 0 00-3.6 3.6v2.6L3.2 11h9.6l-1.2-2.6V5.8A3.6 3.6 0 008 2.2z"></path><path d="M6.6 12.8a1.5 1.5 0 002.8 0"></path></svg>
+        </button>
+        <div class="hide-sm" style="width:1px;height:18px;background:#EBEBE8;margin:0 8px"></div>
+        <div style="display:flex;align-items:center;gap:7px">
+          <div style="width:25px;height:25px;border-radius:50%;background:#F0F0ED;color:#52525B;font-size:11px;display:flex;align-items:center;justify-content:center;flex:0 0 25px">嘉</div>
+          <span class="hide-sm" style="font-size:12.5px;color:#3F3F46">陈嘉禾</span>
+        </div>
+      </div>
+
+    </header>
+
+    <main style="padding:20px 26px 54px">
+
+      <div style="max-width:1300px;margin:0 auto">
+
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#71717A;margin-bottom:12px">
+          <a href="#" style="color:#71717A;text-decoration:none">订单管理</a>
+          <span style="color:#C4C4C0">/</span>
+          <a href="#" style="color:#71717A;text-decoration:none">全部订单</a>
+          <span style="color:#C4C4C0">/</span>
+          <span class="num" style="color:#18181B">SO20261113004521</span>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-start;margin-bottom:18px">
+
+          <div style="display:flex;flex-direction:column;gap:7px;min-width:0">
+            <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">
+              <h1 class="num" style="margin:0;font-size:20px;font-weight:600;letter-spacing:-0.015em;line-height:1.3">SO20261113004521</h1>
+              <span style="display:inline-flex;align-items:center;gap:5px;height:21px;padding:0 7px;border:1px solid #EADFC8;border-radius:4px;background:#FDFAF3;font-size:11.5px;font-weight:500;color:#7C4A03">
+                <span style="width:5px;height:5px;border-radius:50%;background:#D97706;flex:0 0 5px"></span>待发货
+              </span>
+              <button type="button" class="copy" aria-label="复制订单号" style="border:0;background:transparent;padding:2px;color:#8A8A93;cursor:pointer;display:flex;align-items:center">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.4"></rect><path d="M10.5 5.5v-1a1.4 1.4 0 00-1.4-1.4H3.9A1.4 1.4 0 002.5 4.5v5.2a1.4 1.4 0 001.4 1.4h1"></path></svg>
+              </button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:12px;color:#71717A">
+              <span>下单 2026-11-13 14:32</span>
+              <span style="color:#DCDCD8">·</span>
+              <span>共 3 种 7 件</span>
+              <span style="color:#DCDCD8">·</span>
+              <span>小程序商城</span>
+              <span style="color:#DCDCD8">·</span>
+              <span style="color:#7C4A03">需在 11-14 14:32 前发出</span>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <button type="button" class="ghost" style="height:32px;padding:0 11px;border:1px solid #E4E4E0;border-radius:5px;background:#FFF;color:#3F3F46;font-size:12.5px;font-family:inherit;cursor:pointer">打印面单</button>
+            <button type="button" class="ghost" style="height:32px;padding:0 11px;border:1px solid #E4E4E0;border-radius:5px;background:#FFF;color:#3F3F46;font-size:12.5px;font-family:inherit;cursor:pointer">添加备注</button>
+            <button type="button" style="height:32px;padding:0 14px;border:1px solid {{accent}};border-radius:5px;background:{{accent}};color:#FFF;font-size:12.5px;font-weight:500;font-family:inherit;cursor:pointer">立即发货</button>
+          </div>
+
+        </div>
+
+        <div style="display:flex;align-items:center;padding:15px 18px;border:1px solid #EBEBE8;border-radius:7px;background:#FFF;margin-bottom:16px;overflow-x:auto;gap:0">
+
+          <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto">
+            <span style="width:8px;height:8px;border-radius:50%;background:#18181B;flex:0 0 8px"></span>
+            <div style="display:flex;flex-direction:column;line-height:1.35">
+              <span style="font-size:12.5px;color:#18181B;white-space:nowrap">提交订单</span>
+              <span class="num" style="font-size:10.5px;color:#71717A;white-space:nowrap">14:32</span>
+            </div>
+          </div>
+
+          <div style="flex:1 1 22px;height:1px;background:#18181B;min-width:22px;margin:0 14px"></div>
+
+          <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto">
+            <span style="width:8px;height:8px;border-radius:50%;background:#18181B;flex:0 0 8px"></span>
+            <div style="display:flex;flex-direction:column;line-height:1.35">
+              <span style="font-size:12.5px;color:#18181B;white-space:nowrap">支付成功</span>
+              <span class="num" style="font-size:10.5px;color:#71717A;white-space:nowrap">14:33</span>
+            </div>
+          </div>
+
+          <div style="flex:1 1 22px;height:1px;background:#18181B;min-width:22px;margin:0 14px"></div>
+
+          <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto">
+            <span style="width:8px;height:8px;border-radius:50%;border:2px solid #18181B;background:#FFF;box-sizing:border-box;flex:0 0 8px"></span>
+            <div style="display:flex;flex-direction:column;line-height:1.35">
+              <span style="font-size:12.5px;color:#18181B;font-weight:500;white-space:nowrap">商家确认</span>
+              <span class="num" style="font-size:10.5px;color:#71717A;white-space:nowrap">进行中</span>
+            </div>
+          </div>
+
+          <div style="flex:1 1 22px;height:1px;background:#E4E4E0;min-width:22px;margin:0 14px"></div>
+
+          <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto">
+            <span style="width:8px;height:8px;border-radius:50%;background:#DCDCD8;flex:0 0 8px"></span>
+            <div style="display:flex;flex-direction:column;line-height:1.35">
+              <span style="font-size:12.5px;color:#71717A;white-space:nowrap">已发货</span>
+              <span class="num" style="font-size:10.5px;color:#A1A1AA;white-space:nowrap">—</span>
+            </div>
+          </div>
+
+          <div style="flex:1 1 22px;height:1px;background:#E4E4E0;min-width:22px;margin:0 14px"></div>
+
+          <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto">
+            <span style="width:8px;height:8px;border-radius:50%;background:#DCDCD8;flex:0 0 8px"></span>
+            <div style="display:flex;flex-direction:column;line-height:1.35">
+              <span style="font-size:12.5px;color:#71717A;white-space:nowrap">已签收</span>
+              <span class="num" style="font-size:10.5px;color:#A1A1AA;white-space:nowrap">—</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="split" style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start">
+
+          <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+
+            <section style="border:1px solid #EBEBE8;border-radius:7px;background:#FFF;overflow:hidden">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid #F0F0ED">
+                <h2 style="margin:0;font-size:13px;font-weight:600">商品明细</h2>
+                <span style="font-size:11.5px;color:#71717A">3 种商品 · 合计 7 件</span>
+              </div>
+
+              <div style="overflow-x:auto">
+                <table style="width:100%;border-collapse:collapse;min-width:540px">
+                  <thead>
+                    <tr>
+                      <th scope="col" style="text-align:left;padding:8px 16px;font-size:11px;font-weight:500;color:#71717A;background:#FCFCFB;border-bottom:1px solid #F0F0ED;white-space:nowrap">商品</th>
+                      <th scope="col" style="text-align:right;padding:8px 16px;font-size:11px;font-weight:500;color:#71717A;background:#FCFCFB;border-bottom:1px solid #F0F0ED;white-space:nowrap;width:92px">单价</th>
+                      <th scope="col" style="text-align:center;padding:8px 16px;font-size:11px;font-weight:500;color:#71717A;background:#FCFCFB;border-bottom:1px solid #F0F0ED;white-space:nowrap;width:64px">数量</th>
+                      <th scope="col" style="text-align:right;padding:8px 16px;font-size:11px;font-weight:500;color:#71717A;background:#FCFCFB;border-bottom:1px solid #F0F0ED;white-space:nowrap;width:96px">小计</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    
+                    <tr class="row">
+                      <td style="padding:12px 16px;border-bottom:1px solid #F4F4F1;vertical-align:middle">
+                        <div style="display:flex;align-items:center;gap:11px">
+                          <div style="width:44px;height:44px;border-radius:4px;background:#F5F5F2;border:1px solid #EDEDE9;flex:0 0 44px;display:flex;align-items:center;justify-content:center;color:#C4C4C0">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1.5"></rect><path d="M2 10l3.2-3 2.6 2.4L10.4 6l3.6 4"></path></svg>
+                          </div>
+                          <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                            <span style="font-size:13px;color:#18181B;line-height:1.45">赤陶手作马克杯 · 双只装</span>
+                            <span class="num" style="font-size:11px;color:#71717A">陶土棕 / 320ml · CERA-MUG-2P</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="num" style="padding:12px 16px;border-bottom:1px solid #F4F4F1;text-align:right;font-size:12.5px;color:#52525B;vertical-align:middle">¥168.00</td>
+                      <td class="num" style="padding:12px 16px;border-bottom:1px solid #F4F4F1;text-align:center;font-size:12.5px;color:#52525B;vertical-align:middle">×3</td>
+                      <td class="num" style="padding:12px 16px;border-bottom:1px solid #F4F4F1;text-align:right;font-size:12.5px;color:#18181B;vertical-align:middle">¥504.00</td>
+                    </tr>
+                    <tr class="row">
+                      <td style="padding:12px 16px;border-bottom:1px solid #F4F4F1;vertical-align:middle">
+                        <div style="display:flex;align-items:center;gap:11px">
+                          <div style="width:44px;height:44px;border-radius:4px;background:#F5F5F2;border:1px solid #EDEDE9;flex:0 0 44px;display:flex;align-items:center;justify-content:center;color:#C4C4C0">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1.5"></rect><path d="M2 10l3.2-3 2.6 2.4L10.4 6l3.6 4"></path></svg>
+                          </div>
+                          <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                            <span style="font-size:13px;color:#18181B;line-height:1.45">「云栖」亚麻混纺衬衫</span>
+                            <span class="num" style="font-size:11px;color:#71717A">雾灰 / S · LINEN-SHIRT-GY-S</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="num" style="padding:12px 16px;border-bottom:1px solid #F4F4F1;text-align:right;font-size:12.5px;color:#52525B;vertical-align:middle">¥399.00</td>
+                      <td class="num" style="padding:12px 16px;border-bottom:1px solid #F4F4F1;text-align:center;font-size:12.5px;color:#52525B;vertical-align:middle">×1</td>
+                      <td class="num" style="padding:12px 16px;border-bottom:1px solid #F4F4F1;text-align:right;font-size:12.5px;color:#18181B;vertical-align:middle">¥399.00</td>
+                    </tr><tr class="row">
+                      <td style="padding:12px 16px;vertical-align:middle">
+                        <div style="display:flex;align-items:center;gap:11px">
+                          <div style="width:44px;height:44px;border-radius:4px;background:#F5F5F2;border:1px solid #EDEDE9;flex:0 0 44px;display:flex;align-items:center;justify-content:center;color:#C4C4C0">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1.5"></rect><path d="M2 10l3.2-3 2.6 2.4L10.4 6l3.6 4"></path></svg>
+                          </div>
+                          <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                            <span style="font-size:13px;color:#18181B;line-height:1.45">野薄荷冷制手工皂 · 120g</span>
+                            <span class="num" style="font-size:11px;color:#71717A">薄荷绿 / 单块 · SOAP-MINT-120</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="num" style="padding:12px 16px;text-align:right;font-size:12.5px;color:#52525B;vertical-align:middle">¥127.00</td>
+                      <td class="num" style="padding:12px 16px;text-align:center;font-size:12.5px;color:#52525B;vertical-align:middle">×3</td>
+                      <td class="num" style="padding:12px 16px;text-align:right;font-size:12.5px;color:#18181B;vertical-align:middle">¥381.00</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div style="padding:10px 16px;background:#FCFCFB;border-top:1px solid #F0F0ED;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+                <span style="font-size:11.5px;color:#71717A">库存已锁定 · 门店「栖野 · 田林店」</span>
+                <button type="button" class="ghost" style="height:26px;padding:0 9px;border:1px solid #E4E4E0;border-radius:4px;background:#FFF;color:#3F3F46;font-size:11.5px;font-family:inherit;cursor:pointer">调整价格</button>
+              </div>
+            </section>
+
+            <section style="border:1px solid #EBEBE8;border-radius:7px;background:#FFF;overflow:hidden">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid #F0F0ED">
+                <h2 style="margin:0;font-size:13px;font-weight:600">收货信息</h2>
+                <button type="button" class="ghost" style="height:24px;padding:0 8px;border:1px solid #E4E4E0;border-radius:4px;background:#FFF;color:#3F3F46;font-size:11.5px;font-family:inherit;cursor:pointer">修改地址</button>
+              </div>
+
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 24px;padding:15px 16px">
+                <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+                  <span style="font-size:11px;color:#71717A">收件人</span>
+                  <span style="font-size:13px;color:#18181B">陈嘉禾</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+                  <span style="font-size:11px;color:#71717A">联系电话</span>
+                  <span class="num" style="font-size:13px;color:#18181B">138****6621</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:3px;grid-column:1/-1;min-width:0">
+                  <span style="font-size:11px;color:#71717A">收货地址</span>
+                  <span style="font-size:13px;color:#18181B;line-height:1.6">上海市徐汇区田林路 388 号 3 号楼 502 室</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+                  <span style="font-size:11px;color:#71717A">配送方式</span>
+                  <span style="font-size:13px;color:#18181B">顺丰标准快递</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
+                  <span style="font-size:11px;color:#71717A">要求送达</span>
+                  <span style="font-size:13px;color:#18181B">11-15 下午</span>
+                </div>
+              </div>
+
+              <div style="margin:0 16px 15px;padding:9px 11px;border:1px solid #F0F0ED;border-radius:5px;background:#FBFBF9">
+                <span style="font-size:11px;color:#71717A">买家留言</span>
+                <span style="font-size:12.5px;color:#52525B">希望周五下午送到，家里有人。麻烦不要放丰巢。</span>
+              </div>
+            </section>
+
+            <section style="border:1px solid #EBEBE8;border-radius:7px;background:#FFF;overflow:hidden">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid #F0F0ED">
+                <h2 style="margin:0;font-size:13px;font-weight:600">操作记录</h2>
+                <span style="font-size:11.5px;color:#71717A">近 30 天</span>
+              </div>
+
+              <div style="display:flex;flex-direction:column">
+
+                <div style="display:grid;grid-template-columns:96px 1fr;gap:12px;padding:11px 16px;border-bottom:1px solid #F6F6F3">
+                  <span class="num" style="font-size:11.5px;color:#71717A">11-13 14:45</span>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;min-width:0">
+                    <span style="color:#52525B">系统</span>
+                    <span style="color:#18181B">订单转入待发货，库存已锁定</span>
+                  </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:96px 1fr;gap:12px;padding:11px 16px;border-bottom:1px solid #F6F6F3">
+                  <span class="num" style="font-size:11.5px;color:#71717A">11-13 14:33</span>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;min-width:0">
+                    <span style="color:#52525B">微信支付</span>
+                    <span style="color:#18181B">支付成功 <span class="num">¥1,246.00</span></span>
+                  </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:96px 1fr;gap:12px;padding:11px 16px">
+                  <span class="num" style="font-size:11.5px;color:#71717A">11-13 14:32</span>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;min-width:0">
+                    <span style="color:#52525B">陈嘉禾</span>
+                    <span style="color:#18181B">通过小程序商城提交订单</span>
+                  </div>
+                </div>
+
+              </div>
+            </section>
+
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+
+            <section style="border:1px solid #EBEBE8;border-radius:7px;background:#FFF;overflow:hidden">
+              <div style="padding:13px 16px;border-bottom:1px solid #F0F0ED">
+                <h2 style="margin:0;font-size:13px;font-weight:600">订单金额</h2>
+              </div>
+
+              <div style="padding:13px 16px;display:flex;flex-direction:column;gap:8px;font-size:12.5px">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+                  <span style="color:#52525B">商品总额</span>
+                  <span class="num" style="color:#18181B">¥1,284.00</span>
+                </div>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+                  <span style="color:#52525B">运费</span>
+                  <span class="num" style="color:#18181B">¥12.00</span>
+                </div>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+                  <span style="color:#52525B">优惠</span>
+                  <span class="num" style="color:#15803D">−¥50.00</span>
+                </div>
+                <div style="height:1px;background:#F0F0ED;margin:3px 0"></div>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+                  <span style="font-size:12.5px;color:#52525B">实付金额</span>
+                  <span class="num" style="font-size:19px;font-weight:600;letter-spacing:-0.02em;color:#18181B">¥1,246.00</span>
+                </div>
+              </div>
+
+              <div style="padding:9px 16px;background:#FCFCFB;border-top:1px solid #F0F0ED;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px">
+                <span style="font-size:11px;color:#71717A">微信支付</span>
+                <span class="num" style="font-size:11px;color:#71717A">11-13 14:33</span>
+              </div>
+            </section>
+
+            <section style="border:1px solid #EBEBE8;border-radius:7px;background:#FFF;overflow:hidden">
+              <div style="padding:13px 16px;border-bottom:1px solid #F0F0ED">
+                <h2 style="margin:0;font-size:13px;font-weight:600">订单信息</h2>
+              </div>
+
+              <div style="padding:13px 16px;display:flex;flex-direction:column;gap:9px;font-size:12.5px">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+                  <span style="color:#71717A;white-space:nowrap">订单来源</span>
+                  <span style="color:#18181B;text-align:right">小程序商城</span>
+                </div>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+                  <span style="color:#71717A;white-space:nowrap">支付方式</span>
+                  <span style="color:#18181B;text-align:right">微信支付</span>
+                </div>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+                  <span style="color:#71717A;white-space:nowrap">下单时间</span>
+                  <span class="num" style="color:#18181B;text-align:right">11-13 14:32</span>
+                </div>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+                  <span style="color:#71717A;white-space:nowrap">付款时间</span>
+                  <span class="num" style="color:#18181B;text-align:right">11-13 14:33</span>
+                </div>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+                  <span style="color:#71717A;white-space:nowrap">发票</span>
+                  <span style="color:#71717A;text-align:right">未开具</span>
+                </div>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+                  <span style="color:#71717A;white-space:nowrap">商家备注</span>
+                  <span style="color:#A1A1AA;text-align:right">无</span>
+                </div>
+              </div>
+
+            </section>
+
+            <div style="padding:2px 4px">
+              <a href="#" style="font-size:12px;text-decoration:none">查看完整订单日志</a>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+
+
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#18181B","options":["#18181B","#1E3A8A","#0F766E"]},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#18181B' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Kit.dc.html": {
+      "h": 920,
+      "page": "b6b9d1ec-f8bb-45f4-9f1a-7bdad0faa0bd",
+      "title": "组件素材 Kit",
+      "w": 1440,
+      "x": 3000,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "page": "b6b9d1ec-f8bb-45f4-9f1a-7bdad0faa0bd",
+      "title": "订单详情 · 待发货",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "OrderList.dc.html": {
+      "h": 1100,
+      "page": "b6b9d1ec-f8bb-45f4-9f1a-7bdad0faa0bd",
+      "title": "订单列表",
+      "w": 1440,
+      "x": 1500,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-13T09:07:00Z",
+    "v": 1
+  },
+  "designSystems": [
+    {
+      "title": "Yayi Design · B 端设计规范（靛紫科技）",
+      "namespace": "yayi-default",
+      "artifact": "/Users/w/Desktop/PM works/designs/.systems/yayi-default",
+      "version": null,
+      "copiedAt": "2026-11-17T07:34:28.720Z"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {},
+  "order": [
+    "Main.dc.html",
+    "OrderList.dc.html",
+    "Kit.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "b6b9d1ec-f8bb-45f4-9f1a-7bdad0faa0bd",
+      "name": "订单"
+    }
+  ],
+  "title": "订单详情 · 商家后台"
+}

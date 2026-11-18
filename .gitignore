@@ -1,8 +1,21 @@
-# 运行时文件（本地服务状态、锁文件）
-.artifact-server.json
-*.lock
-comments.json.lock
-
 # 系统杂项
 .DS_Store
+
+# 运行时状态与锁文件
+.artifact-server.json
+.artifact-server.log
+*.lock
+comments.json.lock
+.sharing.json
+.yayi-workbench.json
+history/
+
+# 临时验证产物
+.chrome-yayi-verify/
+_wfout/
+
+# 依赖
 node_modules/
+
+# 嵌套/子仓库（并入上层统一管理，避免嵌套）
+designs/admin-shell/.git/

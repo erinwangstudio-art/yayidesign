@@ -1,0 +1,35 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-13T09:07:00Z"
+  },
+  "title": "订单详情 · 商家后台",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1100,
+      "title": "订单详情 · 待发货",
+      "expand": "fill"
+    },
+    "OrderList.dc.html": {
+      "x": 1500,
+      "y": 0,
+      "w": 1440,
+      "h": 1100,
+      "title": "订单列表"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "OrderList.dc.html"
+  ],
+  "notes": {},
+  "designSystems": []
+}

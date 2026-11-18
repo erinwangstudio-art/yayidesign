@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
+  <rect width="640" height="300" rx="20" fill="#F6F7FB"/>
+  <!-- left navigation -->
+  <rect x="40" y="36" width="150" height="228" rx="12" fill="#FFFFFF" stroke="#E4E4E7"/>
+  <rect x="52" y="52" width="126" height="30" rx="8" fill="#6366F1"/>
+  <path d="M64 62.5 70.5 56 77 62.5 70.5 69Z M70.5 59.8 73.2 62.5 70.5 65.2 67.8 62.5Z" fill="#FFFFFF"/>
+  <rect x="84" y="60" width="56" height="8" rx="4" fill="#FFFFFF"/>
+  <rect x="52" y="92" width="126" height="24" rx="8" fill="#F4F4F5"/>
+  <rect x="84" y="100" width="48" height="8" rx="4" fill="#A1A1AA"/>
+  <rect x="52" y="124" width="126" height="24" rx="8" fill="#F4F4F5"/>
+  <rect x="84" y="132" width="56" height="8" rx="4" fill="#A1A1AA"/>
+  <!-- workbench header -->
+  <rect x="206" y="36" width="394" height="228" rx="12" fill="#FFFFFF" stroke="#E4E4E7"/>
+  <rect x="226" y="54" width="110" height="14" rx="6" fill="#18181B"/>
+  <rect x="226" y="84" width="72" height="22" rx="7" fill="#6366F1"/>
+  <rect x="246" y="92" width="32" height="6" rx="3" fill="#FFFFFF"/>
+  <rect x="306" y="84" width="72" height="22" rx="7" fill="#F4F4F5"/>
+  <rect x="324" y="92" width="36" height="6" rx="3" fill="#71717A"/>
+  <!-- project rows -->
+  <rect x="226" y="122" width="354" height="40" rx="10" fill="#FAFAFA" stroke="#E4E4E7"/>
+  <rect x="238" y="130" width="24" height="24" rx="6" fill="#6366F1"/>
+  <rect x="272" y="131" width="90" height="8" rx="4" fill="#18181B"/>
+  <rect x="272" y="145" width="130" height="6" rx="3" fill="#A1A1AA"/>
+  <rect x="452" y="132" width="80" height="20" rx="8" fill="#6366F1"/>
+  <rect x="468" y="139" width="48" height="6" rx="3" fill="#FFFFFF"/>
+  <rect x="226" y="170" width="354" height="40" rx="10" fill="#FAFAFA" stroke="#E4E4E7"/>
+  <rect x="238" y="178" width="24" height="24" rx="6" fill="#F59E0B"/>
+  <rect x="272" y="179" width="76" height="8" rx="4" fill="#18181B"/>
+  <rect x="272" y="193" width="110" height="6" rx="3" fill="#A1A1AA"/>
+  <rect x="452" y="180" width="80" height="20" rx="8" fill="#6366F1"/>
+  <rect x="468" y="187" width="48" height="6" rx="3" fill="#FFFFFF"/>
+  <rect x="226" y="218" width="354" height="28" rx="8" fill="#EEF2FF"/>
+  <rect x="238" y="229" width="180" height="6" rx="3" fill="#4F46E5"/>
+  <!-- swatches on second row -->
+  <rect x="238" y="252" width="26" height="0" fill="none"/>
+</svg>

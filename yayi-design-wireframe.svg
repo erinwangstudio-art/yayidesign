@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1980" viewBox="0 0 1240 1980">
+<rect x="0" y="0" width="1240" height="1980" rx="0" fill="#F6F7FB"/>
+<text x="60" y="60" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="25" fill="#1F2330" font-weight="bold" text-anchor="start">Yayi Design · DSH 常驻入口 — 页面图 v3(项目 / 设计规范 关系重构)</text>
+<text x="60" y="92" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#6B7280" font-weight="normal" text-anchor="start">核心结论:设计规范 = 全局唯一的「库/源头」,项目 = 引用库的「消费者」(对齐 Figma / MasterGo / Ant Design)。</text>
+<rect x="60" y="124" width="30" height="30" rx="8" fill="#8B5CF6"/>
+<text x="75" y="145" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="15" fill="#FFFFFF" font-weight="bold" text-anchor="middle">★</text>
+<text x="102" y="145" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="19" fill="#1F2330" font-weight="bold" text-anchor="start">关系模型</text>
+<rect x="60" y="168" width="1120" height="250" rx="14" fill="#FFFFFF" stroke="#E3E6F0" stroke-width="1"/>
+<rect x="88" y="196" width="430" height="200" rx="12" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+<text x="108" y="224" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="16" fill="#4F46E5" font-weight="bold" text-anchor="start">设计规范库(全局,唯一)</text>
+<text x="108" y="254" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#1F2330" font-weight="bold" text-anchor="start">色彩</text>
+<text x="196" y="254" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#6B7280" font-weight="normal" text-anchor="start">#6366F1 / #4F46E5 / #EEF2FF</text>
+<text x="108" y="282" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#1F2330" font-weight="bold" text-anchor="start">字号</text>
+<text x="196" y="282" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#6B7280" font-weight="normal" text-anchor="start">12 / 14 / 16 / 24 / 56</text>
+<text x="108" y="310" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#1F2330" font-weight="bold" text-anchor="start">圆角</text>
+<text x="196" y="310" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#6B7280" font-weight="normal" text-anchor="start">8px / 12px</text>
+<text x="108" y="338" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#1F2330" font-weight="bold" text-anchor="start">组件</text>
+<text x="196" y="338" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#6B7280" font-weight="normal" text-anchor="start">Badge · Button · Input · Select · Table</text>
+<rect x="560" y="286" width="110" height="40" rx="8" fill="#F1F2F7"/>
+<text x="615" y="312" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#4F46E5" font-weight="bold" text-anchor="middle">▲ 引用</text>
+<text x="615" y="344" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="12" fill="#6B7280" font-weight="normal" text-anchor="middle">一处修改,所有项目同步</text>
+<rect x="710" y="200" width="146" height="194" rx="10" fill="#FCFCFE" stroke="#E3E6F0" stroke-width="1"/>
+<rect x="728" y="218" width="110" height="40" rx="8" fill="#6366F1"/>
+<text x="783" y="244" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#FFFFFF" font-weight="bold" text-anchor="middle">画板</text>
+<text x="783" y="286" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="12" fill="#1F2330" font-weight="bold" text-anchor="middle">项目 A · B端组件库</text>
+<text x="783" y="308" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#4F46E5" font-weight="normal" text-anchor="middle">→ Yayi 靛紫规范</text>
+<text x="783" y="348" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#6B7280" font-weight="normal" text-anchor="middle">打开编辑器</text>
+<rect x="868" y="200" width="146" height="194" rx="10" fill="#FCFCFE" stroke="#E3E6F0" stroke-width="1"/>
+<rect x="886" y="218" width="110" height="40" rx="8" fill="#6366F1"/>
+<text x="941" y="244" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#FFFFFF" font-weight="bold" text-anchor="middle">画板</text>
+<text x="941" y="286" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="12" fill="#1F2330" font-weight="bold" text-anchor="middle">项目 B · 灵感广场</text>
+<text x="941" y="308" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#4F46E5" font-weight="normal" text-anchor="middle">→ Yayi 靛紫规范</text>
+<text x="941" y="348" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#6B7280" font-weight="normal" text-anchor="middle">打开编辑器</text>
+<rect x="1026" y="200" width="146" height="194" rx="10" fill="#FCFCFE" stroke="#E3E6F0" stroke-width="1"/>
+<rect x="1044" y="218" width="110" height="40" rx="8" fill="#CBD5E1"/>
+<text x="1099" y="244" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#FFFFFF" font-weight="bold" text-anchor="middle">+</text>
+<text x="1099" y="286" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="12" fill="#1F2330" font-weight="bold" text-anchor="middle">项目 C · 新项目</text>
+<text x="1099" y="308" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#6B7280" font-weight="normal" text-anchor="middle">点选规范</text>
+<text x="1099" y="348" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#6B7280" font-weight="normal" text-anchor="middle">打开编辑器</text>
+<text x="60" y="452" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#6B7280" font-weight="normal" text-anchor="start">↳ 项目里只存「引用哪套规范」的指针,不存规范副本;改规范 → 引用项目提示同步。</text>
+<rect x="60" y="492" width="30" height="30" rx="8" fill="#6366F1"/>
+<text x="75" y="513" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="15" fill="#FFFFFF" font-weight="bold" text-anchor="middle">A</text>
+<text x="102" y="513" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="19" fill="#1F2330" font-weight="bold" text-anchor="start">左侧导航栏 · 固定常驻入口(第一项)</text>
+<rect x="60" y="538" width="1120" height="96" rx="12" fill="#FFFFFF" stroke="#E3E6F0" stroke-width="1"/>
+<rect x="60" y="538" width="300" height="96" rx="12" fill="#F3F4F9"/>
+<rect x="346" y="538" width="2" height="96" rx="0" fill="#E3E6F0"/>
+<text x="80" y="566" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#1F2330" font-weight="bold" text-anchor="start">深海 Harness</text>
+<rect x="76" y="578" width="268" height="34" rx="9" fill="#6366F1"/>
+<text x="96" y="601" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#FFFFFF" font-weight="bold" text-anchor="start">◆  Yayi Design</text>
+<text x="380" y="580" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#6B7280" font-weight="normal" text-anchor="start">点左侧第一项 → 主区切换到下方「Yayi Design」工作台</text>
+<text x="380" y="606" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="12" fill="#6B7280" font-weight="normal" text-anchor="start">(全局面板,order=-100 排最前;Plugins 固定项仍在底部)</text>
+<rect x="60" y="662" width="30" height="30" rx="8" fill="#6366F1"/>
+<text x="75" y="683" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="15" fill="#FFFFFF" font-weight="bold" text-anchor="middle">B</text>
+<text x="102" y="683" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="19" fill="#1F2330" font-weight="bold" text-anchor="start">工作台 · Tab 1「项目」</text>
+<rect x="60" y="708" width="1120" height="500" rx="14" fill="#FFFFFF" stroke="#E3E6F0" stroke-width="1"/>
+<text x="88" y="746" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="20" fill="#1F2330" font-weight="bold" text-anchor="start">Yayi Design</text>
+<rect x="88" y="768" width="56" height="32" rx="8" fill="#6366F1"/>
+<text x="116" y="790" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#FFFFFF" font-weight="bold" text-anchor="middle">项目</text>
+<rect x="152" y="768" width="96" height="32" rx="8" fill="#F1F2F7"/>
+<text x="200" y="790" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#6B7280" font-weight="normal" text-anchor="middle">设计规范</text>
+<rect x="1060" y="768" width="92" height="32" rx="8" fill="#EEF2FF"/>
+<text x="1106" y="790" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#4F46E5" font-weight="bold" text-anchor="middle">+ 新建</text>
+<rect x="88" y="808" width="1064" height="1" rx="0" fill="#E3E6F0"/>
+<rect x="88" y="826" width="300" height="34" rx="9" fill="#F6F7FB" stroke="#E3E6F0" stroke-width="1"/>
+<text x="104" y="849" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#6B7280" font-weight="normal" text-anchor="start">🔍  搜索项目…</text>
+<rect x="88" y="880" width="1064" height="98" rx="10" fill="#FCFCFE" stroke="#E3E6F0" stroke-width="1"/>
+<rect x="108" y="900" width="56" height="56" rx="12" fill="#6366F1"/>
+<text x="136" y="936" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="20" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Y</text>
+<text x="184" y="920" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="16" fill="#1F2330" font-weight="bold" text-anchor="start">Yayi B端组件库</text>
+<text x="184" y="948" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="12" fill="#6B7280" font-weight="normal" text-anchor="start">12 画板 · 今天更新</text>
+<rect x="470" y="912" width="200" height="34" rx="8" fill="#EEF2FF"/>
+<text x="570" y="935" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="12" fill="#4F46E5" font-weight="normal" text-anchor="middle">▣  规范: Yayi 靛紫规范</text>
+<rect x="876" y="910" width="152" height="38" rx="9" fill="#6366F1"/>
+<text x="952" y="935" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#FFFFFF" font-weight="bold" text-anchor="middle">进入编辑器</text>
+<rect x="1040" y="910" width="86" height="38" rx="9" fill="#F1F2F7"/>
+<text x="1083" y="935" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="16" fill="#6B7280" font-weight="normal" text-anchor="middle">···</text>
+<rect x="88" y="990" width="1064" height="98" rx="10" fill="#FCFCFE" stroke="#E3E6F0" stroke-width="1"/>
+<rect x="108" y="1010" width="56" height="56" rx="12" fill="#F59E0B"/>
+<text x="136" y="1046" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="20" fill="#FFFFFF" font-weight="bold" text-anchor="middle">Y</text>
+<text x="184" y="1030" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="16" fill="#1F2330" font-weight="bold" text-anchor="start">灵感广场改版</text>
+<text x="184" y="1058" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="12" fill="#6B7280" font-weight="normal" text-anchor="start">8 画板 · 昨天更新</text>
+<rect x="470" y="1022" width="200" height="34" rx="8" fill="#EEF2FF"/>
+<text x="570" y="1045" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="12" fill="#4F46E5" font-weight="normal" text-anchor="middle">▣  规范: Yayi 靛紫规范</text>
+<rect x="876" y="1020" width="152" height="38" rx="9" fill="#6366F1"/>
+<text x="952" y="1045" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#FFFFFF" font-weight="bold" text-anchor="middle">进入编辑器</text>
+<rect x="1040" y="1020" width="86" height="38" rx="9" fill="#F1F2F7"/>
+<text x="1083" y="1045" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="16" fill="#6B7280" font-weight="normal" text-anchor="middle">···</text>
+<rect x="88" y="1100" width="1064" height="98" rx="10" fill="#FCFCFE" stroke="#E3E6F0" stroke-width="1"/>
+<rect x="108" y="1120" width="56" height="56" rx="12" fill="#10B981"/>
+<text x="136" y="1156" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="20" fill="#FFFFFF" font-weight="bold" text-anchor="middle">+</text>
+<text x="184" y="1140" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="16" fill="#1F2330" font-weight="bold" text-anchor="start">新项目</text>
+<text x="184" y="1168" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="12" fill="#6B7280" font-weight="normal" text-anchor="start">0 画板 · 刚创建</text>
+<rect x="470" y="1132" width="200" height="34" rx="8" fill="#F1F2F7"/>
+<text x="570" y="1155" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="12" fill="#6B7280" font-weight="normal" text-anchor="middle">▣  规范: 未指定规范</text>
+<rect x="876" y="1130" width="152" height="38" rx="9" fill="#6366F1"/>
+<text x="952" y="1155" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#FFFFFF" font-weight="bold" text-anchor="middle">进入编辑器</text>
+<rect x="1040" y="1130" width="86" height="38" rx="9" fill="#F1F2F7"/>
+<text x="1083" y="1155" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="16" fill="#6B7280" font-weight="normal" text-anchor="middle">···</text>
+<rect x="60" y="1238" width="30" height="30" rx="8" fill="#6366F1"/>
+<text x="75" y="1259" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="15" fill="#FFFFFF" font-weight="bold" text-anchor="middle">C</text>
+<text x="102" y="1259" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="19" fill="#1F2330" font-weight="bold" text-anchor="start">工作台 · Tab 2「设计规范」(全局库管理)</text>
+<rect x="60" y="1284" width="1120" height="520" rx="14" fill="#FFFFFF" stroke="#E3E6F0" stroke-width="1"/>
+<text x="88" y="1322" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="19" fill="#1F2330" font-weight="bold" text-anchor="start">设计规范库</text>
+<rect x="300" y="1300" width="360" height="34" rx="8" fill="#EEF2FF"/>
+<text x="480" y="1323" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#4F46E5" font-weight="bold" text-anchor="middle">▼  Yayi Design 靛紫规范(全局唯一)</text>
+<rect x="1016" y="1300" width="136" height="34" rx="9" fill="#6366F1"/>
+<text x="1084" y="1323" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#FFFFFF" font-weight="bold" text-anchor="middle">+ 新建规范库</text>
+<rect x="88" y="1344" width="1064" height="1" rx="0" fill="#E3E6F0"/>
+<rect x="88" y="1360" width="1064" height="42" rx="8" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+<text x="104" y="1387" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#92400E" font-weight="normal" text-anchor="start">⟳  修改规范后,3 个引用项目将提示「规范已更新,可同步」——对齐 Figma 发布库机制</text>
+<text x="88" y="1438" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="15" fill="#1F2330" font-weight="bold" text-anchor="start">色彩 Color</text>
+<rect x="88" y="1452" width="96" height="48" rx="8" fill="#6366F1" stroke="#E3E6F0" stroke-width="1"/>
+<text x="136" y="1504" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#6B7280" font-weight="normal" text-anchor="middle">#6366F1</text>
+<text x="136" y="1520" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#6B7280" font-weight="normal" text-anchor="middle">primary</text>
+<rect x="198" y="1452" width="96" height="48" rx="8" fill="#4F46E5" stroke="#E3E6F0" stroke-width="1"/>
+<text x="246" y="1504" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#6B7280" font-weight="normal" text-anchor="middle">#4F46E5</text>
+<text x="246" y="1520" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#6B7280" font-weight="normal" text-anchor="middle">hover</text>
+<rect x="308" y="1452" width="96" height="48" rx="8" fill="#4338CA" stroke="#E3E6F0" stroke-width="1"/>
+<text x="356" y="1504" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#6B7280" font-weight="normal" text-anchor="middle">#4338CA</text>
+<text x="356" y="1520" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#6B7280" font-weight="normal" text-anchor="middle">active</text>
+<rect x="418" y="1452" width="96" height="48" rx="8" fill="#EEF2FF" stroke="#E3E6F0" stroke-width="1"/>
+<text x="466" y="1504" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#6B7280" font-weight="normal" text-anchor="middle">#EEF2FF</text>
+<text x="466" y="1520" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#6B7280" font-weight="normal" text-anchor="middle">浅底</text>
+<rect x="528" y="1452" width="96" height="48" rx="8" fill="#E0E7FF" stroke="#E3E6F0" stroke-width="1"/>
+<text x="576" y="1504" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#6B7280" font-weight="normal" text-anchor="middle">#E0E7FF</text>
+<text x="576" y="1520" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#6B7280" font-weight="normal" text-anchor="middle">浅边</text>
+<rect x="638" y="1452" width="96" height="48" rx="8" fill="#A5B4FC" stroke="#E3E6F0" stroke-width="1"/>
+<text x="686" y="1504" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#6B7280" font-weight="normal" text-anchor="middle">#A5B4FC</text>
+<text x="686" y="1520" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="11" fill="#6B7280" font-weight="normal" text-anchor="middle">禁用</text>
+<text x="88" y="1556" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="15" fill="#1F2330" font-weight="bold" text-anchor="start">字号 Type</text>
+<rect x="88" y="1570" width="84" height="34" rx="8" fill="#F6F7FB" stroke="#E3E6F0" stroke-width="1"/>
+<text x="130" y="1593" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#1F2330" font-weight="normal" text-anchor="middle">12</text>
+<rect x="184" y="1570" width="84" height="34" rx="8" fill="#F6F7FB" stroke="#E3E6F0" stroke-width="1"/>
+<text x="226" y="1593" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#1F2330" font-weight="normal" text-anchor="middle">14</text>
+<rect x="280" y="1570" width="84" height="34" rx="8" fill="#F6F7FB" stroke="#E3E6F0" stroke-width="1"/>
+<text x="322" y="1593" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#1F2330" font-weight="normal" text-anchor="middle">16</text>
+<rect x="376" y="1570" width="84" height="34" rx="8" fill="#F6F7FB" stroke="#E3E6F0" stroke-width="1"/>
+<text x="418" y="1593" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#1F2330" font-weight="normal" text-anchor="middle">24</text>
+<rect x="472" y="1570" width="84" height="34" rx="8" fill="#F6F7FB" stroke="#E3E6F0" stroke-width="1"/>
+<text x="514" y="1593" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#1F2330" font-weight="normal" text-anchor="middle">56</text>
+<text x="620" y="1556" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="15" fill="#1F2330" font-weight="bold" text-anchor="start">圆角 Radius</text>
+<rect x="620" y="1570" width="110" height="34" rx="8" fill="#F6F7FB" stroke="#E3E6F0" stroke-width="1"/>
+<text x="675" y="1593" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#1F2330" font-weight="normal" text-anchor="middle">4px</text>
+<rect x="750" y="1570" width="110" height="34" rx="8" fill="#F6F7FB" stroke="#E3E6F0" stroke-width="1"/>
+<text x="805" y="1593" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#1F2330" font-weight="normal" text-anchor="middle">8px</text>
+<rect x="880" y="1570" width="110" height="34" rx="8" fill="#F6F7FB" stroke="#E3E6F0" stroke-width="1"/>
+<text x="935" y="1593" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#1F2330" font-weight="normal" text-anchor="middle">12px</text>
+<rect x="1010" y="1570" width="110" height="34" rx="8" fill="#F6F7FB" stroke="#E3E6F0" stroke-width="1"/>
+<text x="1065" y="1593" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#1F2330" font-weight="normal" text-anchor="middle">999px</text>
+<text x="88" y="1644" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="15" fill="#1F2330" font-weight="bold" text-anchor="start">组件 Components</text>
+<rect x="88" y="1658" width="132" height="34" rx="17" fill="#EEF2FF"/>
+<text x="154" y="1681" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#4F46E5" font-weight="normal" text-anchor="middle">Badge</text>
+<rect x="236" y="1658" width="132" height="34" rx="17" fill="#EEF2FF"/>
+<text x="302" y="1681" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#4F46E5" font-weight="normal" text-anchor="middle">Button</text>
+<rect x="384" y="1658" width="132" height="34" rx="17" fill="#EEF2FF"/>
+<text x="450" y="1681" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#4F46E5" font-weight="normal" text-anchor="middle">Input</text>
+<rect x="532" y="1658" width="132" height="34" rx="17" fill="#EEF2FF"/>
+<text x="598" y="1681" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#4F46E5" font-weight="normal" text-anchor="middle">Select</text>
+<rect x="680" y="1658" width="132" height="34" rx="17" fill="#EEF2FF"/>
+<text x="746" y="1681" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#4F46E5" font-weight="normal" text-anchor="middle">Table</text>
+<rect x="828" y="1658" width="132" height="34" rx="17" fill="#EEF2FF"/>
+<text x="894" y="1681" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#4F46E5" font-weight="normal" text-anchor="middle">Tabs</text>
+<rect x="976" y="1658" width="132" height="34" rx="17" fill="#EEF2FF"/>
+<text x="1042" y="1681" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#4F46E5" font-weight="normal" text-anchor="middle">Toggle</text>
+<text x="88" y="1732" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="13" fill="#6B7280" font-weight="normal" text-anchor="start">说明:全局只有一份规范库;项目里只有「引用指针」;改规范 → 引用项目可同步(不是每项目各存一份)。</text>
+<text x="60" y="1952" font-family="PingFang SC, -apple-system, Helvetica, sans-serif" font-size="14" fill="#4F46E5" font-weight="bold" text-anchor="start">— 确认这个「规范是全局库、项目引用它」的关系与页面结构后,我开始写插件代码。</text>
+</svg>
