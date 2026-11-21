@@ -6,7 +6,6 @@ window.__ModuleLoader__.load({
     const PANEL_ID = 'yayi-design'
     const WORKBENCH_URL = 'http://127.0.0.1:4780/'
     const WORKBENCH_ORIGIN = 'http://127.0.0.1:4780'
-    const PM_WORKSPACE_PATH = '/Users/w/Desktop/PM works'
     const SESSION_LINKS_KEY = 'yayi-design.project-sessions.v1'
 
     function Icon({ size = 18, active = false }) {
@@ -62,11 +61,14 @@ window.__ModuleLoader__.load({
       localStorage.setItem(SESSION_LINKS_KEY, JSON.stringify(links))
     }
 
-    async function ensurePmWorkspace(ctx) {
+    async function ensureWorkspace(ctx, project) {
+      // Use the project's own directory as the DSH workspace so this works for
+      // any user, without a hardcoded machine path.
+      const path = project.dir
       const snapshot = ctx.workspaces.list.getSnapshot()
-      const existing = snapshot.items?.find(item => item.path === PM_WORKSPACE_PATH)
+      const existing = snapshot.items?.find(item => item.path === path)
       if (existing) return existing
-      return ctx.workspaces.create({ path: PM_WORKSPACE_PATH, title: 'PM works' })
+      return ctx.workspaces.create({ path, title: project.title || 'Yayi Design' })
     }
 
     function waitForNewSession(ctx, workspaceId, beforeIds, timeoutMs = 5000) {
@@ -106,7 +108,7 @@ window.__ModuleLoader__.load({
 
     async function openProject(ctx, project) {
       if (!project || typeof project.dir !== 'string' || typeof project.title !== 'string') throw new Error('项目数据无效')
-      const workspace = await ensurePmWorkspace(ctx)
+      const workspace = await ensureWorkspace(ctx, project)
       const sessions = ctx.sessions.list.getSnapshot()
       let sessionId = linkedSession(project, workspace, sessions)
       if (sessionId) {

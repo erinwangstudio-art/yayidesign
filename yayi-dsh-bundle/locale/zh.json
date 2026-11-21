@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Yayi Design",
-    "description": "Yayi Design 画布的项目管理与设计规范库。在左侧导航栏添加固定入口(排第一);可浏览工作区 designs 目录下的画布项目、打开每个项目的本地画布编辑器、管理共享的设计规范库。编辑器由画布 skill 的本地服务提供,在新浏览器标签页打开。",
+    "description": "Yayi Design 画布工作台：在左侧导航固定入口浏览工作区 designs 目录下的画布项目、打开本地画布编辑器、管理设计规范库。编辑器运行文件随插件一起安装，无需另装 skill；默认使用插件所在目录的上一级作为工作区，可通过插件配置 workspaceRoot 或环境变量 YAYI_WORKSPACE_ROOT 指定。",
     "detail": "docs/DETAIL.zh.md"
   },
   "panel": "Yayi Design",

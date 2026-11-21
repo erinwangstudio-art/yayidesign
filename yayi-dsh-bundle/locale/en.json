@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Yayi Design",
-    "description": "Project manager and design-system library for Yayi Design canvases. Adds a fixed entry as the first item in the left navigation; from there you can browse canvas projects under the workspace designs folder, open each project's local canvas editor, and manage the shared design-system library. The editor itself opens in a new browser tab served by the canvas skill's local server.",
+    "description": "Workbench for Yayi Design canvases: a fixed sidebar entry to browse canvas projects under the workspace designs folder, open the local canvas editor, and manage the shared design-system library. The editor runtime ships with this bundle, so no separate skill install is needed. It uses the parent of the bundle as the workspace by default; set bundle config workspaceRoot or YAYI_WORKSPACE_ROOT to override.",
     "detail": "docs/DETAIL.md"
   },
   "panel": "Yayi Design",

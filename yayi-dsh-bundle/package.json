@@ -16,7 +16,8 @@
     "locale/*.json",
     "docs",
     "icon.svg",
-    "workbench"
+    "workbench",
+    "editor"
   ],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },

@@ -6,13 +6,18 @@ import { basename, dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const FIXED_WORKSPACE = '/Users/w/Desktop/PM works'
-const configuredRoot = process.env.YAYI_WORKSPACE_ROOT || resolve(here, '..')
-const workspace = configuredRoot.includes(`${sep}.dsh${sep}profiles${sep}`) ? FIXED_WORKSPACE : resolve(configuredRoot)
+// Self-contained editor runtime: shipped with this bundle, no global skill required.
+const bundleRoot = resolve(here, '..')
+const editorRoot = join(bundleRoot, 'editor')
+const editorScript = join(editorRoot, 'artifact.mjs')
+// The workbench stores canvas projects under <workspace>/designs. The plugin host
+// passes the user's workspace through YAYI_WORKSPACE_ROOT; fall back to the
+// directory above the bundle so a manual `node server.mjs` still works.
+const configuredRoot = process.env.YAYI_WORKSPACE_ROOT || resolve(bundleRoot, '..')
+const workspace = resolve(configuredRoot)
 const workspaceDesigns = join(workspace, 'designs')
 const librariesRoot = join(workspaceDesigns, '.libraries')
 const workBuddy = join(homedir(), 'WorkBuddy')
-const skillScript = join(homedir(), '.dsh', 'skills', 'claude-design-yayi', 'scripts', 'artifact.mjs')
 const port = Number(process.env.YAYI_WORKBENCH_PORT || 4780)
 const host = '127.0.0.1'
 
@@ -326,7 +331,7 @@ async function openEditor(body) {
     return { url: typeof workbench?.editorUrl === 'string' ? workbench.editorUrl : existing.url }
   }
 
-  const child = spawn(process.execPath, [skillScript, 'open', dir], {
+  const child = spawn(process.execPath, [editorScript, 'open', dir], {
     cwd: dir,
     detached: true,
     stdio: ['ignore', 'ignore', 'ignore'],
