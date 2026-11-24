@@ -17,6 +17,8 @@ const configuredRoot = process.env.YAYI_WORKSPACE_ROOT || resolve(bundleRoot, '.
 const workspace = resolve(configuredRoot)
 const workspaceDesigns = join(workspace, 'designs')
 const librariesRoot = join(workspaceDesigns, '.libraries')
+const workbenchConfigDir = join(workspaceDesigns, '.workbench')
+const shortcutsPath = join(workbenchConfigDir, 'shortcuts.json')
 const workBuddy = join(homedir(), 'WorkBuddy')
 const port = Number(process.env.YAYI_WORKBENCH_PORT || 4780)
 const host = '127.0.0.1'
@@ -86,6 +88,7 @@ async function canvasFromDir(dir, source) {
     dir,
     source,
     title: typeof canvas.title === 'string' && canvas.title ? canvas.title : basename(dir),
+    icon: typeof workbench?.icon === 'string' && workbench.icon ? workbench.icon : '',
     boards: Object.keys(canvas.boards || {}).length,
     systemId: systems[0]?.namespace || '',
     system: systems[0]?.title || systems[0]?.namespace || '',
@@ -121,6 +124,45 @@ async function listProjects() {
   projects.push(...bySlug.values())
   projects.sort((a, b) => b.boards - a.boards || a.title.localeCompare(b.title, 'zh-CN'))
   return projects
+}
+
+async function listShortcuts() {
+  const data = await readJson(shortcutsPath)
+  if (Array.isArray(data?.shortcuts)) return data.shortcuts.map(item => item?.action === 'open-editor' ? { ...item, projectDir: '' } : item)
+  return [
+    { id: 'review-comments', label: '根据评论修改', icon: '📝', action: 'prompt', prompt: '根据待解决评论修改，有不明确的向我提问后再修改；复杂改动先说思路', enabled: true },
+    { id: 'open-editor', label: '打开编辑器', icon: '🖥', action: 'open-editor', enabled: true },
+    { id: 'git', label: '推Git', icon: '⚡', action: 'fill-prompt', prompt: '把现在的更新推到Git，只推功能，不包含个人业务数据', enabled: true },
+    { id: 'shortcut-1795511063506', label: '继续', icon: '🏃‍♀️', action: 'prompt', prompt: '继续', enabled: true },
+    { id: 'confirm-plan', label: 'OK', icon: '👌', action: 'prompt', prompt: 'OK', enabled: true },
+  ]
+}
+
+async function saveShortcuts(body) {
+  if (!Array.isArray(body.shortcuts)) throw new Error('shortcuts 必须是数组')
+  if (body.shortcuts.length > 12) throw new Error('快捷入口最多 12 个')
+  const ids = new Set()
+  const shortcuts = await Promise.all(body.shortcuts.map(async (item, index) => {
+    const id = String(item.id || '').trim()
+    const label = String(item.label || '').trim()
+    const icon = String(item.icon || '').trim()
+    const action = String(item.action || '')
+    if (!/^[a-z0-9-]{1,48}$/u.test(id)) throw new Error(`第 ${index + 1} 项 id 无效`)
+    if (ids.has(id)) throw new Error(`快捷入口 id 重复：${id}`)
+    ids.add(id)
+    if (!label || label.length > 40) throw new Error(`第 ${index + 1} 项名称需为 1–40 字`)
+    if ([...icon].length > 8) throw new Error(`第 ${index + 1} 项图标过长`)
+    if (!['prompt', 'fill-prompt', 'open-editor'].includes(action)) throw new Error(`第 ${index + 1} 项动作无效`)
+    const prompt = String(item.prompt || '')
+    if (['prompt', 'fill-prompt'].includes(action) && !prompt.trim()) throw new Error(`「${label}」的提示词不能为空`)
+    if (prompt.length > 8000) throw new Error(`「${label}」的提示词过长`)
+    const projectDir = action === 'open-editor' ? String(item.projectDir || '').trim() : ''
+    if (action === 'open-editor' && projectDir) await findProject(projectDir)
+    return { id, label, icon, action, ...(['prompt', 'fill-prompt'].includes(action) ? { prompt } : {}), enabled: item.enabled !== false }
+  }))
+  await mkdir(workbenchConfigDir, { recursive: true })
+  await writeFile(shortcutsPath, JSON.stringify({ version: 1, shortcuts }, null, 2) + '\n')
+  return { shortcuts }
 }
 
 async function ensureDefaults() {
@@ -353,6 +395,31 @@ async function deleteProject(body) {
   return { deleted: true }
 }
 
+async function renameProject(body) {
+  const dir = await findProject(body.dir)
+  const title = String(body.title || '').trim()
+  if (!title) throw new Error('项目名称不能为空')
+  if (title.length > 120) throw new Error('项目名称不能超过 120 个字符')
+  const canvasPath = join(dir, 'project', 'canvas.json')
+  const canvas = await readJson(canvasPath)
+  if (!canvas) throw new Error('项目画布配置不存在')
+  canvas.title = title
+  await writeFile(canvasPath, JSON.stringify(canvas, null, 2) + '\n')
+  return { title }
+}
+
+async function setProjectIcon(body) {
+  const dir = await findProject(body.dir)
+  const icon = String(body.icon || '').trim()
+  // Accept an empty value to reset to the initial letter, or a short emoji/grapheme.
+  if ([...icon].length > 8) throw new Error('图标太长，请用一个 emoji')
+  const metaPath = join(dir, '.yayi-workbench.json')
+  const meta = (await readJson(metaPath)) || {}
+  meta.icon = icon
+  await writeFile(metaPath, JSON.stringify(meta, null, 2) + '\n')
+  return { icon }
+}
+
 async function jsonBody(req) {
   const chunks = []
   for await (const chunk of req) chunks.push(chunk)
@@ -362,9 +429,23 @@ async function jsonBody(req) {
   return JSON.parse(raw)
 }
 
-function sendJson(res, status, value) {
+function corsHeaders(req) {
+  const origin = req.headers?.origin
+  // The DSH Web GUI calls these APIs from a different localhost port.
+  if (typeof origin === 'string' && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/u.test(origin)) {
+    return {
+      'access-control-allow-origin': origin,
+      'access-control-allow-methods': 'GET, POST, OPTIONS',
+      'access-control-allow-headers': 'content-type',
+      vary: 'Origin',
+    }
+  }
+  return {}
+}
+
+function sendJson(res, status, value, req) {
   const body = JSON.stringify(value)
-  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...corsHeaders(req) })
   res.end(body)
 }
 
@@ -372,20 +453,29 @@ const api = {
   '/api/projects': async () => ({ projects: await listProjects() }),
   '/api/systems': async () => ({ systems: await listSystems() }),
   '/api/libraries': async () => ({ libraries: await listLibraries() }),
+  '/api/shortcuts': async () => ({ shortcuts: await listShortcuts() }),
+  '/api/shortcuts/save': async req => saveShortcuts(await jsonBody(req)),
   '/api/library/create': async req => createLibrary(await jsonBody(req)),
   '/api/system/save': async req => saveSystem(await jsonBody(req)),
   '/api/project/create': async req => createProject(await jsonBody(req)),
   '/api/project/system': async req => setProjectSystem(await jsonBody(req)),
   '/api/project/open': async req => openEditor(await jsonBody(req)),
   '/api/project/delete': async req => deleteProject(await jsonBody(req)),
+  '/api/project/rename': async req => renameProject(await jsonBody(req)),
+  '/api/project/icon': async req => setProjectIcon(await jsonBody(req)),
 }
 
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', `http://${host}:${port}`)
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, corsHeaders(req))
+      res.end()
+      return
+    }
     if (url.pathname in api) {
       const result = await api[url.pathname](req)
-      sendJson(res, 200, result)
+      sendJson(res, 200, result, req)
       return
     }
     if (url.pathname === '/' || url.pathname === '/index.html') {
@@ -394,9 +484,31 @@ const server = createServer(async (req, res) => {
       res.end(html)
       return
     }
+    if (url.pathname === '/proxy.html') {
+      const proxy = `<!doctype html><meta charset="utf-8"><script>
+window.addEventListener('message', async (event) => {
+  const d = event.data;
+  if (!d || d.source !== 'yayi-design-plugin' || d.type !== 'api') return;
+  const id = d.id;
+  try {
+    const init = d.method === 'POST'
+      ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d.body || {}) }
+      : { method: 'GET' };
+    const res = await fetch(d.path, init);
+    const body = await res.json();
+    parent.postMessage({ source: 'yayi-workbench-proxy', id, ok: res.ok, body }, '*');
+  } catch (e) {
+    parent.postMessage({ source: 'yayi-workbench-proxy', id, ok: false, body: { error: String(e) } }, '*');
+  }
+});
+<\/script>ok`
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' })
+      res.end(proxy)
+      return
+    }
     res.writeHead(404).end('Not found')
   } catch (error) {
-    sendJson(res, 500, { error: error instanceof Error ? error.message : String(error) })
+    sendJson(res, 500, { error: error instanceof Error ? error.message : String(error) }, req)
   }
 })
 
