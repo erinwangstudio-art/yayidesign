@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Yayi Design 功能示意</title>
+<style>
+  *{box-sizing:border-box}body{margin:0;background:#FAFAFA;color:#18181B;font-family:Inter,-apple-system,"PingFang SC",system-ui,sans-serif}
+  .page{width:1800px;height:1320px;padding:52px 60px;background:#FAFAFA}
+  .title{font-size:36px;font-weight:600;letter-spacing:0;margin:0 0 8px}.subtitle{font-size:15px;color:#71717A;margin:0 0 30px}
+  .flow{display:grid;grid-template-columns:360px 56px 500px 56px 690px;align-items:stretch;gap:0;margin-bottom:28px}
+  .arrow{display:flex;align-items:center;justify-content:center;color:#A1A1AA;font-size:30px}
+  .card{background:#fff;border:1px solid #E4E4E7;border-radius:14px;padding:16px 18px;position:relative;overflow:hidden}
+  .card h2{font-size:16px;margin:0 0 4px;font-weight:600}.card p{font-size:12px;color:#71717A;margin:0 0 12px}
+  .tag{position:absolute;right:16px;top:15px;height:22px;padding:0 9px;border-radius:999px;background:#EEF2FF;color:#4F46E5;font-size:10px;display:flex;align-items:center}
+  .mini{border:1px solid #E4E4E7;border-radius:10px;background:#FAFAFA;padding:10px;height:132px;overflow:hidden}
+  .side{display:flex;gap:10px;height:100%}.sidebar{width:116px;background:#fff;border:1px solid #E4E4E7;border-radius:8px;padding:8px}.brand{font-size:11px;font-weight:600;margin-bottom:8px}.navrow{height:24px;border-radius:6px;display:flex;align-items:center;padding:0 7px;color:#71717A;font-size:10px;margin-bottom:4px}.navrow.on{background:#EEF2FF;color:#4F46E5;font-weight:600}.mainmini{flex:1;background:#fff;border:1px solid #E4E4E7;border-radius:8px;padding:9px}.tabs{display:flex;gap:5px;margin-bottom:8px}.tab{height:20px;border-radius:6px;background:#F4F4F5;color:#71717A;font-size:9px;padding:4px 7px}.tab.on{background:#EEF2FF;color:#4F46E5}.projline{height:28px;border:1px solid #E4E4E7;border-radius:7px;margin-bottom:6px;display:flex;align-items:center;padding:0 8px;gap:7px;font-size:9px}.dot{width:18px;height:18px;border-radius:5px;background:#F4F4F5;display:grid;place-items:center;color:#71717A}
+  .chatbox{height:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}.chat,.rightpane{border:1px solid #E4E4E7;border-radius:8px;background:#fff;padding:9px}.bubble{height:22px;border-radius:7px;background:#EEF2FF;color:#4F46E5;font-size:9px;display:flex;align-items:center;padding:0 8px;margin-bottom:7px}.shortcutbar{height:24px;border:1px solid #E4E4E7;border-radius:999px;display:flex;align-items:center;gap:5px;padding:0 8px;font-size:9px;color:#52525B;margin-top:12px}.panehead{font-size:10px;color:#71717A;margin-bottom:7px}.art{height:71px;border:1px solid #E4E4E7;border-radius:7px;background:#fff;display:grid;place-items:center;font-size:10px;color:#71717A}
+  .section{font-size:19px;font-weight:600;margin:8px 0 14px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,430px);gap:20px}
+  .fcard{background:#fff;border:1px solid #E4E4E7;border-radius:14px;padding:18px}
+  .fcard h3{font-size:17px;margin:0 0 4px}.desc{font-size:12px;color:#71717A;margin:0 0 12px;min-height:18px}
+  .shot{height:250px;border:1px solid #E4E4E7;border-radius:10px;background:#FAFAFA;padding:12px;overflow:hidden}
+  .solve{margin-top:12px;padding:10px 12px;border-radius:9px;background:#EEF2FF;color:#3730A3;font-size:12px;line-height:1.55}
+  .note{margin-top:8px;font-size:10px;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:7px 9px}
+  .projectrow{height:38px;border:1px solid #E4E4E7;border-radius:9px;background:#fff;display:flex;align-items:center;gap:9px;padding:0 10px;margin-bottom:8px;font-size:10px}.avatar{width:26px;height:26px;border:1px solid #E4E4E7;border-radius:7px;background:#F4F4F5;display:grid;place-items:center;color:#71717A}.grow{flex:1}.pill{height:18px;border-radius:999px;background:#EEF2FF;color:#4F46E5;font-size:9px;padding:2px 7px}.btn{height:22px;border-radius:6px;background:#6366F1;color:#fff;font-size:9px;display:grid;place-items:center;padding:0 9px}
+  .searchbar{height:28px;border:1px solid #E4E4E7;border-radius:8px;background:#fff;margin-bottom:9px;display:flex;align-items:center;padding:0 10px;color:#A1A1AA;font-size:10px}
+  .colors{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:12px}.swatch{height:56px;border-radius:8px;border:1px solid #E4E4E7}.tokens{display:flex;gap:6px;flex-wrap:wrap}.token{height:24px;border-radius:7px;background:#F4F4F5;color:#52525B;font-size:9px;display:flex;align-items:center;padding:0 8px}
+  .components{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.component{height:54px;border:1px solid #E4E4E7;border-radius:8px;background:#fff;display:grid;place-items:center;font-size:10px;color:#3F3F46}.component span{font-size:9px;color:#A1A1AA}
+  .shortrow{height:34px;border:1px solid #E4E4E7;border-radius:8px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 10px;margin-bottom:8px;font-size:10px}.toggle{width:26px;height:15px;border-radius:999px;background:#E4E4E7;position:relative;margin-left:auto}.toggle:after{content:"";position:absolute;width:11px;height:11px;background:#fff;border-radius:50%;left:2px;top:2px}.toggle.on{background:#6366F1}.toggle.on:after{left:13px}
+  .editor{height:100%;display:grid;grid-template-columns:64px 1fr 130px;gap:8px}.tools{border:1px solid #E4E4E7;border-radius:8px;background:#fff;padding:8px 5px}.tool{height:24px;border-radius:6px;background:#F4F4F5;margin-bottom:6px;color:#71717A;font-size:8px;display:grid;place-items:center}.board{border:1px solid #E4E4E7;border-radius:8px;background:#fff;padding:10px}.line{height:10px;border-radius:5px;background:#F4F4F5;margin-bottom:8px}.line.w1{width:70%}.line.w2{width:45%}.line.w3{width:85%}.kit{border:1px solid #E4E4E7;border-radius:8px;background:#fff;padding:8px}.kititem{height:30px;border:1px solid #E4E4E7;border-radius:6px;background:#FAFAFA;margin-bottom:6px;font-size:9px;display:flex;align-items:center;padding:0 7px;color:#52525B}
+  .split{height:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}.pane{border:1px solid #E4E4E7;border-radius:8px;background:#fff;padding:10px}.pane h4{font-size:11px;margin:0 0 8px}.databox{height:54px;border-radius:8px;border:1px dashed #D4D4D8;background:#FAFAFA;padding:8px;font-size:9px;color:#71717A;line-height:1.5;margin-bottom:8px}.arrowline{text-align:center;color:#A1A1AA;font-size:11px}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1 class="title">Yayi Design｜从入口到交付的设计工作台</h1>
+  <p class="subtitle">用一张图看清：常驻入口、项目管理、规范与组件、AI 协作快捷指令，以及内置画布编辑器各自解决什么问题。</p>
+
+  <div class="flow">
+    <div class="card">
+      <div class="tag">入口</div><h2>固定入口</h2><p>左侧导航第一项，主区直接嵌入工作台</p>
+      <div class="mini"><div class="side"><div class="sidebar"><div class="brand">Yayi Design</div><div class="navrow on">◆ Yayi Design</div><div class="navrow">◇ 会话</div><div class="navrow">◇ 设置</div><div class="navrow">◇ 插件</div></div><div class="mainmini"><div class="tabs"><div class="tab on">项目</div><div class="tab">规范</div><div class="tab">组件</div></div><div class="projline"><div class="dot">Y</div><div class="grow">Yayi Design</div><div class="btn">进入</div></div><div class="projline"><div class="dot">订</div><div class="grow">订单详情</div><div class="btn">进入</div></div></div></div></div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card">
+      <div class="tag">工作台</div><h2>本地工作台</h2><p>项目、规范、组件、快捷入口集中管理</p>
+      <div class="mini"><div class="tabs"><div class="tab on">项目</div><div class="tab">设计规范</div><div class="tab">组件库</div><div class="tab">快捷入口</div></div><div class="searchbar">搜索项目…</div><div class="projectrow"><div class="avatar">Y</div><div class="grow"><b>Yayi Design</b><br>16 个画板</div><div class="pill">靛紫规范</div><div class="btn">编辑</div></div><div class="projectrow"><div class="avatar">简</div><div class="grow"><b>简历 · 职业主页</b><br>6 个画板</div><div class="pill">规范</div><div class="btn">编辑</div></div></div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card">
+      <div class="tag">协作</div><h2>对话与画板联动</h2><p>项目对话保留上下文，右侧直接打开项目画板</p>
+      <div class="mini"><div class="chatbox"><div class="chat"><div class="bubble">项目对话：Yayi Design 项目开发</div><div style="font-size:9px;color:#71717A;line-height:1.6">读取 canvas.json 与画板<br>根据评论修改设计<br>保存后编辑器热更新</div><div class="shortcutbar">📝 根据评论修改　👌 确认方案　🖥 打开编辑器</div></div><div class="rightpane"><div class="panehead">右侧浏览器 · 项目画板</div><div class="art">工作台首页 / 靛紫规范</div></div></div></div>
+    </div>
+  </div>
+
+  <div class="section">核心能力：每个功能对应的界面示意与它解决的问题</div>
+  <div class="grid">
+    <div class="fcard">
+      <h3>项目管理</h3><p class="desc">统一入口管理所有画布项目</p>
+      <div class="shot"><div class="searchbar">搜索项目…</div><div class="projectrow"><div class="avatar">Y</div><div class="grow"><b>Yayi Design</b><br>16 个画板 · 当前工作区</div><div class="pill">靛紫规范</div><div class="btn">进入编辑器</div></div><div class="projectrow"><div class="avatar">订</div><div class="grow"><b>订单详情 · 商家后台</b><br>3 个画板</div><div class="pill">已绑定规范</div><div class="btn">进入编辑器</div></div><div class="projectrow"><div class="avatar">简</div><div class="grow"><b>个人主页</b><br>6 个画板</div><div class="pill">未绑定</div><div class="btn">进入编辑器</div></div></div>
+      <div class="solve">解决：项目散落在不同目录、找项目靠记忆；现在可以统一搜索、重命名、设图标、绑规范并一键进入。</div>
+    </div>
+
+    <div class="fcard">
+      <h3>设计规范库</h3><p class="desc">全局 token 集中维护，项目引用</p>
+      <div class="shot"><div style="font-size:11px;font-weight:600;margin-bottom:8px">Yayi Design · B 端设计规范（靛紫科技）</div><div class="colors"><div class="swatch" style="background:#6366F1"></div><div class="swatch" style="background:#4F46E5"></div><div class="swatch" style="background:#4338CA"></div><div class="swatch" style="background:#EEF2FF"></div><div class="swatch" style="background:#22C55E"></div><div class="swatch" style="background:#F43F5E"></div></div><div style="font-size:10px;color:#71717A;margin-bottom:7px">字号 / 圆角 / 间距</div><div class="tokens"><div class="token">页面标题 20/600</div><div class="token">正文 13/400</div><div class="token">控件圆角 8px</div><div class="token">卡片圆角 12px</div><div class="token">页面边距 24px</div></div></div>
+      <div class="solve">解决：多个项目颜色、字号、圆角各自漂移；现在全局维护一份规范，项目绑定后把 token 安装进画布。</div>
+    </div>
+
+    <div class="fcard">
+      <h3>组件库</h3><p class="desc">工作台直接读取画板组件页，与编辑器同源</p>
+      <div class="shot"><div style="font-size:11px;font-weight:600;margin-bottom:9px">Yayi Design · 00 组件库 ▸ 取用</div><div class="components"><div class="component">Button<span>84×32</span></div><div class="component">Input<span>320×36</span></div><div class="component">Select<span>220×36</span></div><div class="component">Table<span>680×240</span></div><div class="component">Badge<span>60×22</span></div><div class="component">Tabs<span>280×40</span></div></div></div>
+      <div class="solve">解决：工作台组件清单和编辑器组件面板脱节；现在只从画布「组件」页读取，看到的组件就是能取用的组件。</div>
+    </div>
+
+    <div class="fcard">
+      <h3>快捷指令配置</h3><p class="desc">在对话上方放什么按钮，由工作台配置</p>
+      <div class="shot"><div style="font-size:11px;font-weight:600;margin-bottom:9px">对话快捷入口</div><div class="shortrow">📝 根据评论修改<span class="toggle on"></span></div><div class="shortrow">👌 确认方案<span class="toggle on"></span></div><div class="shortrow">🖥 打开编辑器<span class="toggle on"></span></div><div class="shortrow">＋ 新增入口<span class="toggle"></span></div><div style="font-size:9px;color:#71717A;margin-top:7px">支持编辑名称 / 图标 / 提示词 / 打开项目 / 排序</div></div>
+      <div class="solve">解决：高频提示词每次手输、增删按钮就要改代码发版；现在在工作台配置即可，保存后所有对话生效。</div>
+    </div>
+
+    <div class="fcard">
+      <h3>画布编辑器</h3><p class="desc">画板编辑 + 组件速取 + 独立副本就地修改</p>
+      <div class="shot"><div class="editor"><div class="tools"><div class="tool">选择</div><div class="tool">文本</div><div class="tool">画板</div><div class="tool">组件</div><div class="tool">评论</div></div><div class="board"><div class="line w1"></div><div class="line w3"></div><div class="line w2"></div><div class="art" style="margin-top:12px">当前画板内容</div></div><div class="kit"><div style="font-size:10px;color:#71717A;margin-bottom:6px">组件速取</div><div class="kititem">▭ Button</div><div class="kititem">▤ Input</div><div class="kititem">▥ Table</div><div class="kititem">◫ Tabs</div></div></div></div>
+      <div class="solve">解决：重复画组件、局部改动影响全局；组件以独立副本落地，文字和选项可直接在画板里改。</div>
+    </div>
+
+    <div class="fcard">
+      <h3>评论与说明分离</h3><p class="desc">评论给 AI 下任务，说明给开发者看</p>
+      <div class="shot"><div class="split"><div class="pane"><h4>comments.json · 给 AI</h4><div class="databox">“这一块需要突出一点”<br>→ AI 读取后整理修改方案</div><div class="arrowline">↓ 修改画板</div></div><div class="pane"><h4>notes.json · 给开发者</h4><div class="databox">“这个模块对接订单接口”<br>→ 持续迭代的开发说明</div><div class="arrowline">↓ 说明与数据分离</div></div></div></div>
+      <div class="solve">解决：AI 修改指令和开发注意事项混在一起；评论供 AI 执行，说明供开发者维护。</div>
+      <div class="note">状态：说明数据接口已可用；画板内“说明按钮贴近评论按钮”的交互仍在调整。</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

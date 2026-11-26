@@ -1,67 +1,118 @@
-# Yayi Design · DSH 插件包
+# Yayi Design · DSH Bundle
 
-一个自包含的 [DeepSeek Harness](https://github.com/DeepSeek-AI/DeepSeek-Harness) 插件：在 DSH 左侧导航加入固定入口，提供 Yayi Design 画布工作台——浏览/新建 `designs/` 下的画布项目、打开本地画布编辑器、管理靛紫设计规范库。
+Yayi Design 是本仓库中的 DeepSeek Harness（DSH）插件包。安装后，DSH 左侧导航第一项出现固定入口；点击后，主区域直接嵌入本地工作台。工作台负责管理 Yayi 画布项目、设计规范、组件库和对话快捷入口，并调用随包分发的本地画布编辑器。
 
-编辑器运行文件随本插件一起安装，**无需另外安装 `claude-design-yayi` skill**。
+![Yayi Design 功能与问题一览](../yayi-feature-map.png)
 
 ## 功能
 
-- 左侧导航「Yayi Design」入口，打开工作台面板
-- 工作台「项目」页：列出 `工作区/designs/` 下的画布项目，显示画板数量，新建/删除项目，一键打开画布编辑器
-- 工作台「设计规范」页：查看/新建设计规范，同步到项目
-- 画布编辑器：画板增删改、组件速取面板、全局模板（如导航）一处修改全站同步、弹窗/Toast 本体画板与业务交互同步
+### 工作台
+
+本地工作台监听 `127.0.0.1:4780`，包含四个 Tab：
+
+- **项目**：搜索、新建、重命名、删除项目；自定义 emoji 图标；指定设计规范；设为当前项目；进入项目编辑器。
+- **设计规范**：查看和保存全局 `tokens.json`，默认规范来自 `claude-design-yayi/yayi/DESIGN-SPEC.md`。
+- **组件库**：直接读取画布项目「组件」页中的 `.dc.html` 画板，与编辑器组件速取面板同源。
+- **快捷入口**：配置 DSH 对话输入框上方的按钮，可新增、编辑、启停、排序；支持“发送提示词”和“打开指定项目画板”。
+
+配置保存在工作区：
+
+```text
+designs/.workbench/shortcuts.json
+```
+
+### 对话快捷入口
+
+插件在 `conversation.input.dock` 注册快捷按钮。按钮配置从工作台读取，无需重新安装插件即可增删改。
+
+- 提示词类按钮：把配置内容发送到当前对话。
+- 打开编辑器类按钮：按配置的项目目录打开右侧画板。
+
+### 项目与编辑器
+
+点击项目「进入编辑器」会：
+
+1. 优先复用该项目的 DSH 对话；没有则新建。
+2. 项目目录作为对话工作区。
+3. 右侧打开画布编辑器。
+
+工作台服务通过同源 iframe 代理调用本地 API，避免 DSH Web 页面 CSP 拦截跨源 fetch。
+
+### 设计规范
+
+设计规范存储为：
+
+```text
+<工作区>/designs/.systems/<id>/tokens.json
+```
+
+项目指定规范时：
+
+- 复制 `tokens.json` 到 `project/ds/<namespace>/tokens.json`
+- 在 `project/canvas.json.designSystems` 写入符合画布编辑器格式的记录
+
+项目不保存独立规范副本，只保存安装记录和 token 副本。
+
+### 内置编辑器
+
+编辑器运行文件随本 bundle 一起安装，无需另行安装 `claude-design-yayi` skill。
+
+包含：
+
+- 画板增删改与页面管理
+- 组件速取面板
+- 线性 SVG 图标
+- 设计规范 token 读取
+- 评论数据（`comments.json`）供 AI 读取和处理
 
 ## 安装
 
-### 方式一：从 GitHub 仓库安装（推荐）
+在 DSH 中打开 **Plugins → Add plugin**，选择本目录：
 
-1. 克隆本仓库到你电脑任意目录（例如 `~/yayidesign`）：
+```text
+<仓库目录>/yayi-dsh-bundle
+```
 
-   ```bash
-   git clone https://github.com/erinwangstudio-art/yayidesign.git ~/yayidesign
-   ```
+启用 `Yayi Design` 插件后刷新 DSH 页面。左侧导航第一项出现「Yayi Design」入口即安装成功。
 
-2. 在 DSH 里打开 **插件（Plugins）→ 添加插件（Add plugin）**，选择目录：
-
-   ```
-   ~/yayidesign/yayi-dsh-bundle
-   ```
-
-3. 启用 `Yayi Design` 插件。刷新 DSH 页面后，左侧导航出现「Yayi Design」固定入口。
-
-### 方式二：直接指定本地目录
-
-如果你已经把仓库放在本地，直接在 **插件 → 添加插件** 选择 `<仓库目录>/yayi-dsh-bundle` 即可。
+不要选择仓库根目录；DSH bundle 位于 `yayi-dsh-bundle/`。
 
 ## 工作区配置
 
-插件默认把「插件目录的上一级」当作工作区，项目放在该工作区的 `designs/` 下。例如插件在 `~/yayidesign/yayi-dsh-bundle`，工作区就是 `~/yayidesign`，项目目录 `~/yayidesign/designs/<项目>/`。
+插件按以下顺序确定工作区：
 
-两种覆盖方式：
+1. 插件配置 `workspaceRoot`
+2. 环境变量 `YAYI_WORKSPACE_ROOT`
+3. 插件目录的上一级
 
-- **插件配置**：安装后在插件详情/设置里设置 `workspaceRoot` 为你想要的工作区绝对路径。
-- **环境变量**：启动 DSH 前设置 `YAYI_WORKSPACE_ROOT=/你的/工作区`。
+工作台默认地址：
 
-工作台服务固定监听 `127.0.0.1:4780`（可用 `YAYI_WORKBENCH_PORT` 覆盖）。
-
-## 画布项目结构
-
-```
-<工作区>/designs/<项目>/
-├── canvas.json          # 画板索引（页面、位置、尺寸、设计系统引用）
-└── project/
-    ├── *.dc.html        # 每个画板一个文件
-    └── images/          # 项目内图片资源
+```text
+http://127.0.0.1:4780
 ```
 
-## 许可与第三方声明
+可用 `YAYI_WORKBENCH_PORT` 覆盖端口。
 
-本插件的本地工具代码按 MIT 许可提供；随包分发的画布编辑器包含从 claude.ai Artifact 类型改编的代码与第三方依赖。发布者已确认具有公开再分发当前编辑器及其派生资源的授权。第三方依赖的原始许可证与版权声明完整保留在 `editor/THIRD-PARTY-LICENSES.txt`，请一并遵守。
+## 目录结构
 
-详见仓库根目录 `LICENSE` 与 `NOTICE.md`（如存在）。
+```text
+.
+├── client.js                 # DSH Web UI：侧栏、主面板、对话快捷按钮
+├── index.js                  # Host 插件：启动本地工作台
+├── workbench/
+│   ├── index.html
+│   └── server.mjs
+├── editor/                   # 自包含画布编辑器
+├── locale/
+├── docs/
+└── package.json
+```
 
-## 常见问题
+## 许可
 
-- **打开编辑器失败**：确认工作区目录可写，`designs/<项目>/project/canvas.json` 存在；查看工作台服务日志或插件控制台。
-- **端口被占用**：设置 `YAYI_WORKBENCH_PORT` 后重启 DSH。
-- **左侧没有入口**：确认插件已启用并刷新页面；新插件可能需要重启 DSH 才加载新的 Client 模块。
+本 bundle 自有代码按仓库 `LICENSE` 提供。随包分发的编辑器及其第三方依赖的许可声明见：
+
+```text
+editor/THIRD-PARTY-LICENSES.txt
+editor/editor/third-party-licenses.txt
+```
