@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="t4 d4">
+  <title id="t4">全局组件页、组件库与交互式设计规范示意图</title>
+  <desc id="d4">展示页面下拉列表底部分隔沉底的全局组件区、实时渲染组件库一键复制 dc-import 标签、以及设计规范 Live Specimen 与色板在线编辑。</desc>
+  <defs>
+    <pattern id="dots4" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#18181B" fill-opacity="0.065" />
+    </pattern>
+    <filter id="sh4" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+  </defs>
+  <style>
+    .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace; }
+  </style>
+
+  <rect x="0" y="0" width="960" height="420" rx="16" fill="#FAFAFB" />
+  <rect x="0" y="0" width="960" height="420" rx="16" fill="url(#dots4)" />
+  <rect x="1" y="1" width="958" height="418" rx="15" fill="none" stroke="#E5E7EC" stroke-width="1.2" />
+
+  <!-- Column 1: Pages List with Global Component Section -->
+  <g filter="url(#sh4)">
+    <rect x="32" y="34" width="262" height="338" rx="14" fill="#FFFFFF" stroke="#DCE1EB" stroke-width="1.2" />
+  </g>
+  <text x="52" y="64" class="sans" font-size="14.5" font-weight="700" fill="#0F172A">页面列表视觉分区</text>
+  <text x="52" y="84" class="sans" font-size="11.5" fill="#64748B">全局组件自动沉底，不与业务页混排</text>
+
+  <rect x="52" y="102" width="222" height="250" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+  <!-- Business Pages -->
+  <rect x="64" y="114" width="198" height="30" rx="7" fill="#EEF2FF" />
+  <text x="76" y="133" class="sans" font-size="12" font-weight="600" fill="#4338CA">智能开款 - 跟卖</text>
+  <rect x="210" y="120" width="44" height="18" rx="9" fill="#6366F1" />
+  <text x="232" y="133" text-anchor="middle" class="sans" font-size="10" font-weight="600" fill="#FFFFFF">改动 2</text>
+
+  <text x="76" y="166" class="sans" font-size="12" fill="#334155">裂变选品</text>
+  <text x="250" y="166" text-anchor="end" class="sans" font-size="11" fill="#94A3B8">↑ ↓</text>
+  <text x="76" y="196" class="sans" font-size="12" fill="#334155">商品复色</text>
+  <text x="250" y="196" text-anchor="end" class="sans" font-size="11" fill="#94A3B8">↑ ↓</text>
+  <text x="76" y="226" class="sans" font-size="12" fill="#334155">采集管理</text>
+  <text x="76" y="256" class="sans" font-size="12" fill="#64748B">+ 新建页面</text>
+
+  <!-- Divider -->
+  <line x1="64" y1="274" x2="262" y2="274" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 3" />
+  <text x="76" y="294" class="sans" font-size="10.5" font-weight="600" fill="#94A3B8">全局 / 公共组件</text>
+  <rect x="64" y="304" width="198" height="34" rx="7" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+  <text x="76" y="325" class="sans" font-size="12" font-weight="600" fill="#0F172A">全局组件（导航 / 规范）</text>
+
+  <!-- Column 2: Component Gallery & dc-import -->
+  <g filter="url(#sh4)">
+    <rect x="314" y="34" width="302" height="338" rx="14" fill="#FFFFFF" stroke="#DCE1EB" stroke-width="1.2" />
+  </g>
+  <text x="334" y="64" class="sans" font-size="14.5" font-weight="700" fill="#0F172A">实时组件库与一键引用</text>
+  <text x="334" y="84" class="sans" font-size="11.5" fill="#64748B">直接渲染项目内 .dc.html，改一处全画布同步</text>
+
+  <!-- Component Card 1 -->
+  <rect x="334" y="102" width="262" height="116" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+  <rect x="346" y="114" width="238" height="46" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+  <rect x="358" y="128" width="18" height="18" rx="4" fill="#4F46E5" />
+  <rect x="386" y="132" width="68" height="10" rx="4" fill="#1E293B" />
+  <rect x="526" y="127" width="46" height="20" rx="5" fill="#EEF2FF" />
+  <text x="348" y="182" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">GlobalHeader</text>
+  <rect x="466" y="168" width="118" height="24" rx="6" fill="#111216" />
+  <text x="525" y="184" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#FFFFFF">复制 &lt;dc-import&gt;</text>
+  <text x="348" y="206" class="mono" font-size="10.5" fill="#64748B">&lt;dc-import name="GlobalHeader" /&gt;</text>
+
+  <!-- Component Card 2 -->
+  <rect x="334" y="232" width="262" height="120" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+  <rect x="346" y="244" width="238" height="48" rx="7" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+  <rect x="358" y="256" width="60" height="24" rx="6" fill="#4F46E5" />
+  <rect x="428" y="256" width="68" height="24" rx="6" fill="#EEF2FF" stroke="#818CF8" stroke-width="1" />
+  <rect x="506" y="256" width="64" height="24" rx="6" fill="#F1F5F9" />
+  <text x="348" y="314" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">SharedDedupPanel</text>
+  <rect x="526" y="300" width="58" height="24" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+  <text x="555" y="316" text-anchor="middle" class="sans" font-size="11" font-weight="600" fill="#334155">去编辑</text>
+  <text x="348" y="338" class="sans" font-size="11" fill="#64748B">编辑器内置速取面板，拖拽即独立副本</text>
+
+  <!-- Column 3: Design System Live Specimen -->
+  <g filter="url(#sh4)">
+    <rect x="636" y="34" width="292" height="338" rx="14" fill="#FFFFFF" stroke="#DCE1EB" stroke-width="1.2" />
+  </g>
+  <text x="656" y="64" class="sans" font-size="14.5" font-weight="700" fill="#0F172A">交互式设计规范</text>
+  <text x="656" y="84" class="sans" font-size="11.5" fill="#64748B">在线改色板、实时看控件、一键应用到项目</text>
+
+  <!-- Swatch Row -->
+  <rect x="656" y="102" width="252" height="72" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+  <rect x="670" y="114" width="46" height="30" rx="6" fill="#4F46E5" />
+  <text x="693" y="160" text-anchor="middle" class="mono" font-size="9.5" fill="#475569">Primary</text>
+  <rect x="728" y="114" width="46" height="30" rx="6" fill="#10B981" />
+  <text x="751" y="160" text-anchor="middle" class="mono" font-size="9.5" fill="#475569">Success</text>
+  <rect x="786" y="114" width="46" height="30" rx="6" fill="#F59E0B" />
+  <text x="809" y="160" text-anchor="middle" class="mono" font-size="9.5" fill="#475569">Warning</text>
+  <rect x="844" y="114" width="46" height="30" rx="6" fill="#111216" />
+  <text x="867" y="160" text-anchor="middle" class="mono" font-size="9.5" fill="#475569">Neutral</text>
+
+  <!-- Live Specimen Box -->
+  <rect x="656" y="186" width="252" height="106" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+  <text x="670" y="208" class="sans" font-size="11.5" font-weight="600" fill="#64748B">Live UI Specimen</text>
+  <rect x="670" y="220" width="90" height="28" rx="7" fill="#4F46E5" />
+  <text x="715" y="238" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#FFFFFF">主要按钮</text>
+  <rect x="770" y="220" width="90" height="28" rx="7" fill="#EEF2FF" stroke="#818CF8" stroke-width="1" />
+  <text x="815" y="238" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#4338CA">次要按钮</text>
+  <rect x="670" y="256" width="222" height="24" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1" />
+  <text x="682" y="272" class="mono" font-size="10.5" fill="#64748B">--color-primary: #4F46E5;</text>
+
+  <!-- Bottom Action Pair -->
+  <rect x="656" y="306" width="122" height="34" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+  <text x="717" y="327" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#1E293B">复制 CSS 变量</text>
+  <rect x="786" y="306" width="122" height="34" rx="8" fill="#111216" />
+  <text x="847" y="327" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#FFFFFF">应用到项目</text>
+
+  <text x="928" y="404" text-anchor="end" class="sans" font-size="11.5" fill="#94A3B8">示意图 · 全局组件分区、组件速取与设计规范工作区</text>
+</svg>

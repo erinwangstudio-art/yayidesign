@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="t3 d3">
+  <title id="t3">元素角落吸附改动钉与全屏预览 AI 联动示意图</title>
+  <desc id="d3">展示画板内元素角落吸附改动钉的三种状态（实心已填描述、虚线待补全描述）、全屏预览实时 DOM 锚点跟随、以及定稿一键复制给 AI 补全描述与生成 PRD 提纲。</desc>
+  <defs>
+    <pattern id="dots3" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#18181B" fill-opacity="0.065" />
+    </pattern>
+    <filter id="sh3" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0F172A" flood-opacity="0.09" />
+    </filter>
+  </defs>
+  <style>
+    .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace; }
+  </style>
+
+  <rect x="0" y="0" width="960" height="420" rx="16" fill="#FAFAFB" />
+  <rect x="0" y="0" width="960" height="420" rx="16" fill="url(#dots3)" />
+  <rect x="1" y="1" width="958" height="418" rx="15" fill="none" stroke="#E5E7EC" stroke-width="1.2" />
+
+  <!-- Left Panel: Element Snapping & Fullscreen Play Tracking -->
+  <g filter="url(#sh3)">
+    <rect x="34" y="30" width="548" height="346" rx="14" fill="#FFFFFF" stroke="#DCE1EB" stroke-width="1.2" />
+  </g>
+  <!-- Top Play Bar inside left panel -->
+  <rect x="35" y="31" width="546" height="44" rx="13" fill="#F8FAFC" />
+  <line x1="35" y1="75" x2="581" y2="75" stroke="#E2E8F0" stroke-width="1" />
+  <rect x="50" y="40" width="84" height="26" rx="7" fill="#EEF2FF" stroke="#818CF8" stroke-width="1" />
+  <text x="92" y="57" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#4338CA">v3.4 ▾</text>
+  <text x="148" y="57" class="sans" font-size="12" fill="#94A3B8">/</text>
+  <text x="162" y="57" class="sans" font-size="12" font-weight="600" fill="#334155">任务管理 · 列表页</text>
+  <rect x="444" y="40" width="66" height="26" rx="7" fill="#EEF2FF" stroke="#818CF8" stroke-width="1" />
+  <text x="477" y="57" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#4F46E5">改动钉</text>
+  <rect x="518" y="40" width="48" height="26" rx="7" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+  <text x="542" y="57" text-anchor="middle" class="sans" font-size="11.5" font-weight="500" fill="#334155">清单</text>
+
+  <!-- Interactive Artboard Demo -->
+  <rect x="56" y="92" width="504" height="264" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2" />
+  <!-- Row A: Filter Bar -->
+  <rect x="57" y="93" width="502" height="54" rx="9" fill="#F8FAFC" />
+  <line x1="57" y1="147" x2="559" y2="147" stroke="#E2E8F0" stroke-width="1" />
+  <rect x="74" y="108" width="124" height="26" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+  <text x="136" y="125" text-anchor="middle" class="sans" font-size="11.5" fill="#94A3B8">按任务名称 / ID 搜索</text>
+
+  <!-- Snapped Element 1 (Highlighted) -->
+  <rect x="210" y="106" width="154" height="30" rx="7" fill="#EEF2FF" fill-opacity="0.7" stroke="#4F46E5" stroke-width="1.8" />
+  <rect x="212" y="108" width="150" height="26" rx="6" fill="#FFFFFF" />
+  <text x="287" y="125" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#0F172A">创建时间：近 7 天 ▾</text>
+  <circle cx="364" cy="106" r="12" fill="#4F46E5" stroke="#FFFFFF" stroke-width="2" />
+  <text x="364" y="110" text-anchor="middle" class="sans" font-size="12" font-weight="800" fill="#FFFFFF">1</text>
+
+  <!-- Snapped Element 2 (Draft Dashed Pin) -->
+  <rect x="380" y="108" width="104" height="26" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1" />
+  <text x="432" y="125" text-anchor="middle" class="mono" font-size="10.5" fill="#334155">ID: TSK-0918</text>
+  <circle cx="484" cy="108" r="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2" stroke-dasharray="3.5 2.2" />
+  <text x="484" y="112" text-anchor="middle" class="sans" font-size="12" font-weight="800" fill="#4F46E5">2</text>
+
+  <!-- Annotation legend inside board -->
+  <rect x="74" y="166" width="224" height="82" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+  <circle cx="94" cy="186" r="9" fill="#4F46E5" />
+  <text x="94" y="190" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#FFFFFF">1</text>
+  <text x="110" y="190" class="sans" font-size="12" font-weight="700" fill="#0F172A">实心钉 · 已填写改动说明</text>
+  <text x="88" y="213" class="sans" font-size="11.5" fill="#475569">绑定真实 DOM 选择器与文案，</text>
+  <text x="88" y="232" class="sans" font-size="11.5" fill="#475569">全屏滚动/缩放始终紧贴右上角。</text>
+
+  <rect x="314" y="166" width="228" height="82" rx="10" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.2" stroke-dasharray="4 3" />
+  <circle cx="334" cy="186" r="9" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8" stroke-dasharray="2.8 1.8" />
+  <text x="334" y="190" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#4F46E5">2</text>
+  <text x="350" y="190" class="sans" font-size="12" font-weight="700" fill="#4338CA">虚线钉 · 零打字草稿状态</text>
+  <text x="328" y="213" class="sans" font-size="11.5" fill="#475569">改原型时只管连续点选元素落钉，</text>
+  <text x="328" y="232" class="sans" font-size="11.5" fill="#475569">定稿时再统一交给 AI 补全描述。</text>
+
+  <!-- Stored Anchor Data Strip -->
+  <rect x="74" y="266" width="468" height="70" rx="9" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+  <text x="90" y="288" class="sans" font-size="11.5" font-weight="700" fill="#334155">落钉自动沉淀到 canvas.json（按版本隔离，不污染 .dc.html）：</text>
+  <text x="90" y="310" class="mono" font-size="10.5" fill="#4F46E5">{ file: "TaskList.dc.html", elText: "创建时间：近 7 天", selector: ".filter-date" }</text>
+  <text x="90" y="326" class="sans" font-size="11" fill="#64748B">切到下个版本自动归零，老版本钉子不脏画布</text>
+
+  <!-- Right Panel: AI Fill & PRD Outline Flow -->
+  <g filter="url(#sh3)">
+    <rect x="606" y="30" width="320" height="346" rx="14" fill="#FFFFFF" stroke="#DCE1EB" stroke-width="1.2" />
+  </g>
+  <text x="628" y="62" class="sans" font-size="15" font-weight="700" fill="#0F172A">定稿一键联动 AI 与 PRD</text>
+  <text x="628" y="84" class="sans" font-size="12" fill="#64748B">原型钉子「指位置」，PRD「定逻辑」</text>
+
+  <!-- Action 1 -->
+  <rect x="628" y="104" width="276" height="106" rx="10" fill="#EEF2FF" stroke="#818CF8" stroke-width="1.2" />
+  <rect x="644" y="118" width="244" height="30" rx="7" fill="#4F46E5" />
+  <text x="766" y="137" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#FFFFFF">✨ 复制给 AI 补全空白描述</text>
+  <text x="644" y="170" class="sans" font-size="11.5" fill="#3730A3">AI 读取画板源码与元素选择器，</text>
+  <text x="644" y="189" class="sans" font-size="11.5" fill="#3730A3">批量生成简短改动说明写回 canvas.json。</text>
+
+  <!-- Action 2 -->
+  <rect x="628" y="226" width="276" height="128" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
+  <rect x="644" y="240" width="244" height="30" rx="7" fill="#FFFFFF" stroke="#111216" stroke-width="1.2" />
+  <text x="766" y="259" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#111216">📋 复制为 PRD 改动提纲</text>
+  <text x="644" y="292" class="mono" font-size="10.5" fill="#334155">### 任务管理 / 列表页</text>
+  <text x="644" y="310" class="mono" font-size="10.5" fill="#475569">1. **创建时间**：默认近 7 天…</text>
+  <text x="644" y="328" class="mono" font-size="10.5" fill="#475569">2. **任务 ID**：右上角一键复制…</text>
+
+  <text x="926" y="404" text-anchor="end" class="sans" font-size="11.5" fill="#94A3B8">示意图 · 元素角落吸附改动钉、全屏贴合与 AI / PRD 联动</text>
+</svg>

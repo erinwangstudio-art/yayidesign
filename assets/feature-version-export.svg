@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="t2 d2">
+  <title id="t2">版本管理、改动筛选与离线导出示意图</title>
+  <desc id="d2">展示 Yayi Design 的三步版本交付闭环：旗帜标记本次改动并降暗无关画板、分享链接自动携带版本筛选参数、原生导出菜单融合 HTML 仅本次改动。</desc>
+  <defs>
+    <pattern id="dots2" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#18181B" fill-opacity="0.065" />
+    </pattern>
+    <filter id="sh2" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+  </defs>
+  <style>
+    .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace; }
+  </style>
+
+  <rect x="0" y="0" width="960" height="420" rx="16" fill="#FAFAFB" />
+  <rect x="0" y="0" width="960" height="420" rx="16" fill="url(#dots2)" />
+  <rect x="1" y="1" width="958" height="418" rx="15" fill="none" stroke="#E5E7EC" stroke-width="1.2" />
+
+  <!-- Step 1 Card -->
+  <g filter="url(#sh2)">
+    <rect x="32" y="34" width="280" height="338" rx="14" fill="#FFFFFF" stroke="#DCE1EB" stroke-width="1.2" />
+  </g>
+  <rect x="50" y="52" width="60" height="22" rx="11" fill="#EEF2FF" />
+  <text x="80" y="67" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#4F46E5">STEP 1</text>
+  <text x="120" y="68" class="sans" font-size="15" font-weight="700" fill="#0F172A">旗帜标记与筛选</text>
+  <text x="50" y="92" class="sans" font-size="12" fill="#64748B">勾选本次改动画板，未改动自动降暗</text>
+
+  <!-- Mini Canvas inside Step 1 -->
+  <rect x="50" y="110" width="244" height="240" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+  <!-- Version Pill -->
+  <rect x="64" y="124" width="102" height="26" rx="7" fill="#EEF2FF" stroke="#818CF8" stroke-width="1.2" />
+  <text x="115" y="141" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#4338CA">⚑ v3.4 · 仅改动</text>
+  <!-- Highlighted Marked Board -->
+  <rect x="64" y="164" width="102" height="168" rx="8" fill="#FFFFFF" stroke="#6366F1" stroke-width="2" />
+  <rect x="74" y="176" width="52" height="8" rx="4" fill="#4F46E5" />
+  <rect x="74" y="194" width="82" height="48" rx="5" fill="#EEF2FF" />
+  <rect x="74" y="252" width="82" height="10" rx="4" fill="#CBD5E1" />
+  <rect x="74" y="270" width="66" height="10" rx="4" fill="#E2E8F0" />
+  <rect x="74" y="298" width="82" height="20" rx="5" fill="#EEF2FF" />
+  <text x="115" y="312" text-anchor="middle" class="sans" font-size="10.5" font-weight="600" fill="#4F46E5">已标改动</text>
+  <!-- Dimmed Unchanged Board -->
+  <rect x="178" y="164" width="102" height="168" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" opacity="0.32" />
+  <rect x="188" y="176" width="52" height="8" rx="4" fill="#94A3B8" opacity="0.35" />
+  <rect x="188" y="194" width="82" height="48" rx="5" fill="#E2E8F0" opacity="0.35" />
+  <text x="229" y="312" text-anchor="middle" class="sans" font-size="10.5" fill="#94A3B8">无关画板降暗</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M318 203 H334" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" />
+  <path d="M330 198 L336 203 L330 208" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Step 2 Card -->
+  <g filter="url(#sh2)">
+    <rect x="340" y="34" width="280" height="338" rx="14" fill="#FFFFFF" stroke="#DCE1EB" stroke-width="1.2" />
+  </g>
+  <rect x="358" y="52" width="60" height="22" rx="11" fill="#EEF2FF" />
+  <text x="388" y="67" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#4F46E5">STEP 2</text>
+  <text x="428" y="68" class="sans" font-size="15" font-weight="700" fill="#0F172A">分享直达版本范围</text>
+  <text x="358" y="92" class="sans" font-size="12" fill="#64748B">复制链接自动附带版本与筛选参数</text>
+
+  <!-- Share Popover Mock -->
+  <rect x="358" y="110" width="244" height="240" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+  <rect x="372" y="128" width="216" height="62" rx="8" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+  <text x="386" y="150" class="sans" font-size="12" font-weight="700" fill="#0F172A">局域网分享链接（可评论）</text>
+  <text x="386" y="172" class="mono" font-size="10" fill="#4F46E5">/s/abc?yayiVer=v3.4&amp;yayiOnly=1</text>
+
+  <!-- 303 Redirect Badge -->
+  <rect x="434" y="204" width="92" height="24" rx="12" fill="#111216" />
+  <text x="480" y="220" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#FFFFFF">303 保留参数</text>
+
+  <!-- Guest Result Box -->
+  <rect x="372" y="242" width="216" height="92" rx="8" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.2" />
+  <text x="386" y="266" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">研发 / 测试打开即见：</text>
+  <text x="386" y="288" class="sans" font-size="11.5" fill="#475569">• 自动锁定在 v3.4 版本视图</text>
+  <text x="386" y="307" class="sans" font-size="11.5" fill="#475569">• 默认仅显示本次改动画板</text>
+  <text x="386" y="326" class="sans" font-size="11.5" fill="#475569">• 评论权限支持直接下载离线包</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M626 203 H642" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" />
+  <path d="M638 198 L644 203 L638 208" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Step 3 Card -->
+  <g filter="url(#sh2)">
+    <rect x="648" y="34" width="280" height="338" rx="14" fill="#FFFFFF" stroke="#DCE1EB" stroke-width="1.2" />
+  </g>
+  <rect x="666" y="52" width="60" height="22" rx="11" fill="#EEF2FF" />
+  <text x="696" y="67" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#4F46E5">STEP 3</text>
+  <text x="736" y="68" class="sans" font-size="15" font-weight="700" fill="#0F172A">原生导出仅本次改动</text>
+  <text x="666" y="92" class="sans" font-size="12" fill="#64748B">复用 Standalone 管线，单文件离线看</text>
+
+  <!-- Native Export Dropdown Mock -->
+  <rect x="666" y="110" width="244" height="240" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" />
+  <!-- Item 1: HTML -->
+  <text x="684" y="138" class="sans" font-size="13" font-weight="600" fill="#1E293B">HTML</text>
+  <text x="684" y="155" class="sans" font-size="11" fill="#64748B">Standalone web page</text>
+  <!-- Item 2: Highlighted Yayi Export -->
+  <rect x="676" y="168" width="224" height="62" rx="8" fill="#EEF2FF" stroke="#818CF8" stroke-width="1.4" />
+  <text x="690" y="191" class="sans" font-size="13" font-weight="700" fill="#4338CA">HTML · 仅本次改动</text>
+  <text x="690" y="210" class="sans" font-size="11" fill="#4F46E5">v3.4 · 仅含标记的 6 张画板</text>
+  <text x="690" y="224" class="sans" font-size="10.5" fill="#6366F1">无多余导航 · 兼容局域网 HTTP 导出</text>
+  <!-- Item 3 & 4 -->
+  <text x="684" y="256" class="sans" font-size="13" font-weight="500" fill="#475569">PDF</text>
+  <text x="684" y="272" class="sans" font-size="11" fill="#94A3B8">Document for printing and sharing</text>
+  <line x1="684" y1="286" x2="892" y2="286" stroke="#F1F5F9" stroke-width="1" />
+  <text x="684" y="308" class="sans" font-size="13" font-weight="500" fill="#475569">PNG / Whole folder (.zip)</text>
+  <text x="684" y="325" class="sans" font-size="11" fill="#94A3B8">保留所有原生导出格式</text>
+
+  <text x="928" y="404" text-anchor="end" class="sans" font-size="11.5" fill="#94A3B8">示意图 · 版本管理、链接分享与离线 HTML 导出闭环</text>
+</svg>
