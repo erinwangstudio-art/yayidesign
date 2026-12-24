@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="t0 d0">
+  <title id="t0">可视化手动微调与批注 Comment 驱动 AI 改稿示意图</title>
+  <desc id="d0">展示两种互补改稿方式：左侧为所见即所得可视化手动微调（小改动不求 AI），右侧为画布划点批注 Comment 交给 AI 批量修改并自动标记完成。</desc>
+  <defs>
+    <pattern id="dots0" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#18181B" fill-opacity="0.065" />
+    </pattern>
+    <filter id="sh0" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+  </defs>
+  <style>
+    .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace; }
+  </style>
+
+  <rect x="0" y="0" width="960" height="420" rx="16" fill="#FAFAFB" />
+  <rect x="0" y="0" width="960" height="420" rx="16" fill="url(#dots0)" />
+  <rect x="1" y="1" width="958" height="418" rx="15" fill="none" stroke="#E5E7EC" stroke-width="1.2" />
+
+  <!-- Left Card: Direct WYSIWYG Editing -->
+  <g filter="url(#sh0)">
+    <rect x="34" y="30" width="436" height="346" rx="14" fill="#FFFFFF" stroke="#DCE1EB" stroke-width="1.2" />
+  </g>
+  <rect x="56" y="50" width="96" height="24" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1" />
+  <text x="104" y="66" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#1D4ED8">小改动 · 手动改</text>
+  <text x="164" y="67" class="sans" font-size="15" font-weight="700" fill="#0F172A">所见即所得可视化编辑</text>
+  <text x="56" y="92" class="sans" font-size="12" fill="#64748B">改字、调布局、换颜色直接在画布上手改，不抽 AI 盲盒</text>
+
+  <!-- Visual Canvas Mock -->
+  <rect x="56" y="110" width="392" height="170" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+  <rect x="76" y="130" width="352" height="130" rx="9" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1" />
+  <text x="96" y="158" class="sans" font-size="13.5" font-weight="700" fill="#0F172A">订单详情页</text>
+  <!-- Selected editable text -->
+  <rect x="92" y="170" width="194" height="30" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6" />
+  <text x="102" y="190" class="sans" font-size="12.5" font-weight="600" fill="#1E3A8A">预计 48 小时内完成发货|</text>
+  <rect x="89" y="167" width="6" height="6" rx="1" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3" />
+  <rect x="283" y="167" width="6" height="6" rx="1" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3" />
+  <rect x="89" y="197" width="6" height="6" rx="1" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3" />
+  <rect x="283" y="197" width="6" height="6" rx="1" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.3" />
+  <!-- Selected button -->
+  <rect x="304" y="170" width="104" height="30" rx="7" fill="#111216" />
+  <text x="356" y="189" text-anchor="middle" class="sans" font-size="12" font-weight="600" fill="#FFFFFF">确认发货</text>
+  <!-- Property quick bar -->
+  <rect x="92" y="214" width="316" height="30" rx="7" fill="#F1F5F9" />
+  <text x="108" y="233" class="sans" font-size="11" font-weight="600" fill="#334155">字号 14</text>
+  <text x="170" y="233" class="sans" font-size="11" font-weight="600" fill="#334155">圆角 8px</text>
+  <text x="238" y="233" class="sans" font-size="11" font-weight="600" fill="#334155">间距 +12</text>
+  <text x="316" y="233" class="sans" font-size="11" font-weight="600" fill="#2563EB">即时写盘 ✓</text>
+
+  <!-- Bottom highlights -->
+  <text x="56" y="308" class="sans" font-size="12.5" font-weight="600" fill="#0F172A">• 零等待、零 Token 消耗，不破坏已有页面结构</text>
+  <text x="56" y="332" class="sans" font-size="12.5" font-weight="600" fill="#0F172A">• 每次修改自动留存历史快照，改坏一键回滚</text>
+  <text x="56" y="356" class="sans" font-size="12" fill="#64748B">适合：改文案、调对齐、微调字段与按钮位置</text>
+
+  <!-- Right Card: Comment -> AI Fix -> Resolved -->
+  <g filter="url(#sh0)">
+    <rect x="490" y="30" width="436" height="346" rx="14" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1.3" />
+  </g>
+  <rect x="512" y="50" width="106" height="24" rx="12" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1" />
+  <text x="565" y="66" text-anchor="middle" class="sans" font-size="11.5" font-weight="700" fill="#059669">大改动 · 批注 AI</text>
+  <text x="630" y="67" class="sans" font-size="15" font-weight="700" fill="#0F172A">Comment 批注闭环销项</text>
+  <text x="512" y="92" class="sans" font-size="12" fill="#64748B">画布划点提意见 → 一键发给 AI 批量改 → 自动标为已完成</text>
+
+  <!-- Step flow inside right card -->
+  <!-- Comment 1: Resolved -->
+  <rect x="512" y="110" width="392" height="106" rx="10" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1.2" />
+  <circle cx="534" cy="134" r="10" fill="#059669" />
+  <path d="M529 134 L533 138 L540 130" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="552" y="138" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">PM 批注 #1 · 列表筛选区</text>
+  <rect x="814" y="123" width="76" height="22" rx="11" fill="#ECFDF5" />
+  <text x="852" y="138" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#059669">✓ 已完成</text>
+  <text x="528" y="164" class="sans" font-size="12" fill="#334155">「这里新增创建时间筛选，默认近 7 天，并同步更新重置逻辑」</text>
+  <rect x="526" y="176" width="364" height="28" rx="6" fill="#F8FAFC" />
+  <text x="538" y="194" class="sans" font-size="11" font-weight="600" fill="#059669">AI 回复：已修改 TaskList.dc.html 并自动标记为已完成</text>
+
+  <!-- Comment 2: Resolved -->
+  <rect x="512" y="228" width="392" height="72" rx="10" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1" />
+  <circle cx="534" cy="252" r="10" fill="#4F46E5" />
+  <text x="534" y="256" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#FFFFFF">2</text>
+  <text x="552" y="256" class="sans" font-size="12.5" font-weight="700" fill="#0F172A">研发 / 业务评审批注 #2</text>
+  <rect x="802" y="241" width="88" height="22" rx="11" fill="#EEF2FF" />
+  <text x="846" y="256" text-anchor="middle" class="sans" font-size="10.5" font-weight="700" fill="#4F46E5">一键交给 AI</text>
+  <text x="528" y="282" class="sans" font-size="12" fill="#475569">「异常任务行增加复制任务 ID 按钮，方便线上排查日志」</text>
+
+  <!-- Bottom summary -->
+  <text x="512" y="330" class="sans" font-size="12.5" font-weight="600" fill="#0F172A">• 评论与画板解耦，沉淀在 comments.json，条条可追溯</text>
+  <text x="512" y="354" class="sans" font-size="12" fill="#64748B">适合：新增模块、调整表格列、批量消化评审会议意见</text>
+
+  <text x="926" y="404" text-anchor="end" class="sans" font-size="11.5" fill="#94A3B8">示意图 · 所见即所得手改与 Comment 批注驱动 AI 改稿双模式</text>
+</svg>
