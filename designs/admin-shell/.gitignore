@@ -1,8 +1,0 @@
-# 运行时文件（本地服务状态、锁文件）
-.artifact-server.json
-*.lock
-comments.json.lock
-
-# 系统杂项
-.DS_Store
-node_modules/

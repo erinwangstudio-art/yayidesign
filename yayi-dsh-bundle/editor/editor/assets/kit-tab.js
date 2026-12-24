@@ -14,6 +14,60 @@
   if (!M) return;
   const BASE = `/design/${M[1]}/`;
 
+  // Release diff deep-link: open a specific artboard and focus the changed text inside it.
+  // This is intentionally read-only and only activates when the workbench adds query params.
+  function focusReleaseTarget() {
+    const params = new URLSearchParams(location.search);
+    const file = params.get('yayiFile');
+    const needle = (params.get('yayiFocus') || '').replace(/\s+/g, ' ').trim();
+    if (!file || !needle) return;
+    const norm = value => String(value || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const wanted = norm(needle);
+    const started = Date.now();
+    let done = false;
+    const tick = () => {
+      if (done || Date.now() - started > 20000) return;
+      const frames = [...document.querySelectorAll('iframe')];
+      for (const frame of frames) {
+        let doc;
+        try { doc = frame.contentDocument; } catch (e) { continue; }
+        if (!doc || doc.readyState !== 'complete') continue;
+        const host = frame.closest('[data-testid^="mega-artboard-frame-"]');
+        const frameKey = host?.getAttribute('data-testid') || '';
+        if (frameKey && !frameKey.endsWith(file)) continue;
+        const root = doc.body || doc.documentElement;
+        let nodes = [];
+        try { nodes = [...root.querySelectorAll('[data-dc-tpl],button,a,label,li,span,p,h1,h2,h3,div')]; } catch (e) {}
+        const matches = nodes
+          .filter(el => !el.closest('script,style,head,noscript'))
+          .map(el => ({ el, text: norm(el.innerText || el.textContent) }))
+          .filter(item => item.text && (item.text === wanted || item.text.includes(wanted)))
+          .sort((a, b) => a.text.length - b.text.length);
+        const match = matches.find(item => item.text.length <= Math.max(wanted.length * 5, wanted.length + 80)) || matches[0];
+        if (!match) continue;
+        const target = match.el.closest('[data-dc-tpl]') || match.el;
+        try {
+          let style = doc.getElementById('yayi-release-focus-style');
+          if (!style) {
+            style = doc.createElement('style');
+            style.id = 'yayi-release-focus-style';
+            style.textContent = '.yayi-release-focus-target{outline:3px solid #6366f1!important;outline-offset:3px!important;background-color:rgba(99,102,241,.12)!important;scroll-margin:30vh!important;transition:outline-color .2s ease}';
+            doc.head.appendChild(style);
+          }
+          doc.querySelectorAll('.yayi-release-focus-target').forEach(el => el.classList.remove('yayi-release-focus-target'));
+          target.classList.add('yayi-release-focus-target');
+          target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+          setTimeout(() => target.classList.remove('yayi-release-focus-target'), 8000);
+          done = true;
+          return;
+        } catch (e) {}
+      }
+      setTimeout(tick, 250);
+    };
+    setTimeout(tick, 500);
+  }
+  focusReleaseTarget();
+
   // 网页名称统一为 Yayi Design，并防止编辑器运行时把它改回默认值
   const SITE_TITLE = 'Yayi Design';
   const enforceTitle = () => {
@@ -228,7 +282,12 @@
           var fn = evalExpr(pe2, scope);
           if (typeof fn === 'function') {
             var id = 'kb' + ++seq;
-            binds.push([id, an.slice(2).toLowerCase(), fn]);
+            var ev = an.slice(2).toLowerCase();
+            if (ev === 'change' && (tag === 'input' || tag === 'textarea')) {
+              var itype = (node.getAttribute('type') || 'text').toLowerCase();
+              if (itype !== 'checkbox' && itype !== 'radio' && itype !== 'date' && itype !== 'file') ev = 'input';
+            }
+            binds.push([id, ev, fn]);
             attrs += ' data-' + id + '="1"';
           }
           continue;
@@ -464,9 +523,11 @@ ${style}
 .__kit-handle.in-toolbar:hover{background:#ededeb;color:#141413}
 .__kit-handle.in-toolbar.on{background:#dfebf9;color:#2a78d6}
 /* 暗色主题：工具栏变深色，把手图标改用浅色，避免黑底黑图标看不见（!important 确保覆盖编辑器工具栏样式） */
-html[data-theme="dark"] .__kit-handle.in-toolbar{color:#e5e5e5 !important}
-html[data-theme="dark"] .__kit-handle.in-toolbar:hover{background:#333 !important;color:#fff !important}
-html[data-theme="dark"] .__kit-handle.in-toolbar.on{background:#2a3a5c !important;color:#a5b4fc !important}
+html[data-theme="dark"] .__kit-handle,html[data-mode="dark"] .__kit-handle{background:#23252C;border-color:rgba(255,255,255,.16);color:#E5E7EB}
+html[data-theme="dark"] .__kit-handle:hover,html[data-mode="dark"] .__kit-handle:hover{background:#2E313B;border-color:rgba(255,255,255,.26);color:#fff}
+html[data-theme="dark"] .__kit-handle.in-toolbar,html[data-mode="dark"] .__kit-handle.in-toolbar{background:transparent !important;border-color:transparent !important;color:#e5e5e5 !important}
+html[data-theme="dark"] .__kit-handle.in-toolbar:hover,html[data-mode="dark"] .__kit-handle.in-toolbar:hover{background:#333 !important;color:#fff !important}
+html[data-theme="dark"] .__kit-handle.in-toolbar.on,html[data-mode="dark"] .__kit-handle.in-toolbar.on{background:#2a3a5c !important;color:#a5b4fc !important}
 .__kit-grid{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px;display:flex;flex-direction:column;gap:8px}
 .__kit-card{border:1px solid #E6E9EE;border-radius:8px;overflow:hidden;background:#fff;cursor:pointer;transition:border-color .14s,box-shadow .14s;display:flex;align-items:center;gap:12px;padding:8px 10px}
 .__kit-card:hover{border-color:#2a78d6;box-shadow:0 4px 14px rgba(42,120,214,.12)}
@@ -536,6 +597,191 @@ html[data-theme="dark"] .__kit-handle.in-toolbar.on{background:#2a3a5c !importan
 .__kit-log:empty{display:none}
 .__kit-hint{margin-top:16px;padding-top:12px;border-top:1px dashed #E8EBF0;font-size:11px;line-height:1.75;color:#A8AEB8}
 .__kit-prop b{font-weight:600;color:#2A3038;min-width:74px}
+.__yayi-page-divider{display:flex;align-items:center;gap:6px;margin:6px 6px 3px;padding-top:6px;border-top:1px solid rgba(128,128,128,.18);font-size:10.5px;line-height:1;color:#8C939E;user-select:none;pointer-events:none}
+.__yayi-page-tag{display:inline-flex;align-items:center;padding:1px 5px;border-radius:999px;font-size:10px;font-weight:600;line-height:1.3;margin-left:5px;flex:0 0 auto}
+.__yayi-page-tag.new{background:#ECFDF5;color:#059669;border:1px solid #A7F3D0}
+.__yayi-page-tag.cnt{background:#EEF2FF;color:#4F46E5;border:1px solid #C7D2FE}
+[data-testid="dc-pages-count"]{display:none!important}
+.__yayi-ver-btn{position:fixed;left:12px;top:12px;z-index:2147483110;display:none;align-items:center;gap:6px;height:36px;padding:0 10px;border-radius:10px;border:1px solid rgba(16,18,22,.10);background:#fff;box-shadow:0 1px 2px rgba(16,18,22,.05);color:#141413;font:500 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
+.__yayi-ver-btn.on{display:inline-flex}
+.__yayi-ver-btn:hover{background:#F5F5F4}
+.__yayi-ver-btn.filtering{background:#EEF2FF;border-color:#818CF8;color:#4F46E5}
+.__yayi-ver-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#F4F4F5;color:#52525B;font-size:11px;font-weight:500;line-height:1}
+.__yayi-ver-btn.filtering .__yayi-ver-cnt{background:#4F46E5;color:#fff}
+.__yayi-ver-pop{position:fixed;left:12px;top:48px;z-index:2147483120;width:280px;max-height:min(460px,74vh);display:none;flex-direction:column;border-radius:12px;border:1px solid rgba(16,18,22,.12);background:rgba(255,255,255,.98);backdrop-filter:blur(12px);box-shadow:0 14px 40px rgba(16,18,22,.18);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;color:#1B2028;overflow:hidden}
+.__yayi-ver-pop.on{display:flex}
+.__yayi-ver-hd{padding:10px 12px;border-bottom:1px solid rgba(16,18,22,.08);background:rgba(248,249,251,.9);display:flex;flex-direction:column;gap:8px}
+.__yayi-ver-title{font-size:12px;font-weight:600;color:#52525B;flex:1}
+.__yayi-ver-row{display:flex;align-items:center;gap:6px}
+.__yayi-ver-vlist{max-height:220px;overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:2px}
+.__yayi-ver-vrow{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:12.5px;color:#27272A;transition:background .12s}
+.__yayi-ver-vrow:hover{background:rgba(16,18,22,.045)}
+.__yayi-ver-vrow.on{background:#EEF2FF;color:#4338CA;font-weight:600}
+.__yayi-ver-vchk{width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 14px;color:#4F46E5}
+.__yayi-ver-vname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.__yayi-ver-vcnt{font-size:11px;font-weight:500;padding:1px 6px;border-radius:999px;background:#F4F4F5;color:#71717A;flex:0 0 auto}
+.__yayi-ver-vrow.on .__yayi-ver-vcnt{background:#E0E7FF;color:#4F46E5}
+.__yayi-ver-vacts{display:inline-flex;align-items:center;gap:2px;opacity:0;transition:opacity .12s;flex:0 0 auto}
+.__yayi-ver-vrow:hover .__yayi-ver-vacts,.__yayi-ver-vrow.on .__yayi-ver-vacts{opacity:1}
+.__yayi-ver-ibtn{width:22px;height:22px;border:0;border-radius:5px;background:transparent;color:#71717A;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.__yayi-ver-ibtn:hover{background:rgba(16,18,22,.08);color:#18181B}
+.__yayi-ver-ibtn.del:hover{background:#FFF1F2;color:#E11D48}
+.__yayi-ver-ft{padding:8px 10px 10px;border-top:1px solid rgba(16,18,22,.08);display:flex;flex-direction:column;gap:6px;background:rgba(248,249,251,.6)}
+.__yayi-pg-ver-badge{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:500;line-height:1.35;margin-left:6px;background:#EEF2FF;color:#4F46E5;border:1px solid #C7D2FE;white-space:nowrap;flex:0 0 auto}
+.__yayi-pg-ver-badge.strong{background:#6366F1;color:#FFFFFF;border-color:#6366F1}
+.__yayi-pg-ver-dim{opacity:.42!important}
+.__yayi-ver-sel{flex:1;min-width:0;height:28px;border:1px solid #DDE1E8;border-radius:7px;background:#fff;color:inherit;padding:0 8px;font:500 12px/1 inherit;outline:none}
+.__yayi-ver-sbtn{height:28px;padding:0 9px;border:1px solid #DDE1E8;border-radius:7px;background:#fff;color:#2A3038;font:500 11.5px/1 inherit;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.__yayi-ver-sbtn:hover{border-color:#6366F1;color:#4F46E5}
+.__yayi-ver-sbtn.pri{background:#6366F1;border-color:#6366F1;color:#fff}
+.__yayi-ver-sbtn.pri:hover{background:#4F46E5;color:#fff}
+.__yayi-ver-inp{flex:1;min-width:0;height:28px;border:1px solid #6366F1;border-radius:7px;background:#fff;color:inherit;padding:0 8px;font:12px/1 inherit;outline:none}
+.__yayi-ver-switch{display:flex;align-items:center;justify-content:space-between;padding:6px 9px;border-radius:8px;border:1px solid #E4E8EE;background:#fff;cursor:pointer;font-size:12px;font-weight:500}
+.__yayi-ver-switch input{accent-color:#6366F1;width:14px;height:14px;cursor:pointer;margin:0}
+.__yayi-ver-list{flex:1;min-height:0;overflow-y:auto;padding:8px 10px 10px;display:flex;flex-direction:column;gap:10px}
+.__yayi-ver-pg{display:flex;flex-direction:column;gap:2px}
+.__yayi-ver-pghd{display:flex;align-items:center;gap:6px;padding:3px 4px;font-size:11.5px;font-weight:600;color:#5C636D}
+.__yayi-ver-pgname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.__yayi-ver-chip{border:1px solid #E4E8EE;background:#fff;color:#71717A;border-radius:999px;padding:2px 7px;font:500 10.5px/1.2 inherit;cursor:pointer;white-space:nowrap}
+.__yayi-ver-chip:hover{border-color:#6366F1;color:#4F46E5}
+.__yayi-ver-chip.on{background:#ECFDF5;border-color:#6EE7B7;color:#059669}
+.__yayi-ver-item{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:12px;color:#2A3038}
+.__yayi-ver-item:hover{background:rgba(16,18,22,.04)}
+.__yayi-ver-item input{accent-color:#6366F1;width:13.5px;height:13.5px;cursor:pointer;margin:0;flex:0 0 auto}
+.__yayi-ver-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.__yayi-ver-dim{opacity:.14!important;filter:grayscale(.55)!important;transition:opacity .16s ease,filter .16s ease}
+[data-yayi-ver]{outline:2px solid #6366F1!important;outline-offset:2px}
+[data-mega-chrome="title"]{padding-left:24px!important}
+.__yayi-ver-overlay{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.__yayi-ver-strip{position:fixed;left:12px;top:12px;z-index:2147483060;display:none;align-items:center;gap:6px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif}
+.__yayi-ver-strip.on{display:inline-flex}
+.__yayi-ver-strip .__yayi-ver-btn{position:static!important;left:auto!important;top:auto!important;display:inline-flex!important}
+.__yayi-pin-tbtn{height:32px;padding:0 9px;border-radius:8px;border:1px solid rgba(16,18,22,.12);background:rgba(255,255,255,.92);color:#1B2028;font:500 12px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;display:inline-flex;align-items:center;gap:5px;cursor:pointer;box-shadow:0 1px 3px rgba(16,18,22,.06);backdrop-filter:blur(10px);transition:background .12s,border-color .12s,color .12s;white-space:nowrap}
+.__yayi-pin-tbtn:hover{background:#fff;border-color:rgba(16,18,22,.22)}
+.__yayi-pin-tbtn.on{background:#4F46E5;border-color:#4F46E5;color:#fff;box-shadow:0 2px 10px rgba(79,70,229,.35)}
+.__yayi-pin-tbtn .__yayi-pin-tcnt{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:rgba(79,70,229,.12);color:#4F46E5;font-size:10.5px;font-weight:700}
+.__yayi-pin-tbtn.on .__yayi-pin-tcnt{background:rgba(255,255,255,.24);color:#fff}
+.__yayi-pin-shield{position:fixed;left:0;right:0;top:56px;bottom:0;z-index:6;cursor:crosshair;background:transparent;display:none}
+.__yayi-pin-shield.on{display:block}
+.__yayi-pin-banner{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:2147483075;display:none;align-items:center;gap:10px;padding:6px 12px;border-radius:999px;background:rgba(24,24,27,.92);color:#FAFAFA;font:500 12px/1.3 -apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);backdrop-filter:blur(8px);white-space:nowrap}
+.__yayi-pin-banner.on{display:inline-flex}
+.__yayi-pin-banner button{border:0;border-radius:999px;padding:3px 9px;background:rgba(255,255,255,.16);color:#fff;font:500 11px/1.2 inherit;cursor:pointer}
+.__yayi-pin-banner button:hover{background:rgba(255,255,255,.26)}
+.__yayi-pin-hbox{position:fixed;left:0;top:0;pointer-events:none;z-index:7;border:1.5px solid #4F46E5;background:rgba(79,70,229,.10);border-radius:5px;display:none;box-sizing:border-box}
+.__yayi-pin-hbox.on{display:block}
+.__yayi-pin-ghost{position:absolute;top:0;right:0;transform:translate(50%,-50%);width:20px;height:20px;border-radius:999px;background:#4F46E5;color:#fff;font:700 11px/1 -apple-system,BlinkMacSystemFont,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(79,70,229,.45)}
+.__yayi-cpin{position:fixed;left:0;top:0;pointer-events:auto;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:999px;border:2px solid #fff;background:#4F46E5;color:#fff;font:700 11px/1 -apple-system,BlinkMacSystemFont,sans-serif;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(16,18,22,.28);will-change:transform;transition:box-shadow .12s,background .12s,color .12s,border-color .12s;user-select:none;padding:0}
+.__yayi-cpin.draft{background:#fff;color:#4F46E5;border:2px dashed #4F46E5}
+.__yayi-cpin:hover,.__yayi-cpin.active{box-shadow:0 0 0 4px rgba(79,70,229,.28),0 3px 10px rgba(16,18,22,.32);z-index:8}
+.__yayi-cpin-pop{position:fixed;z-index:2147483085;width:276px;border-radius:11px;border:1px solid rgba(16,18,22,.12);background:rgba(255,255,255,.98);backdrop-filter:blur(12px);box-shadow:0 14px 36px rgba(16,18,22,.2);padding:10px 12px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;color:#1B2028;display:none}
+.__yayi-cpin-pop.on{display:block}
+.__yayi-cpin-pop textarea{width:100%;box-sizing:border-box;border:1px solid #E4E8EE;border-radius:7px;padding:7px 8px;font:400 12px/1.5 inherit;color:#1B2028;background:#F8FAFC;outline:none;resize:vertical;min-height:64px}
+.__yayi-cpin-pop textarea:focus{border-color:#4F46E5;background:#fff}
+.__yayi-cpin-drawer{position:fixed;right:12px;top:60px;bottom:14px;width:308px;max-width:calc(100vw - 24px);z-index:2147483070;border-radius:12px;border:1px solid rgba(16,18,22,.12);background:rgba(255,255,255,.97);backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(16,18,22,.16);display:none;flex-direction:column;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;color:#1B2028}
+.__yayi-cpin-drawer.on{display:flex}
+.__yayi-cpin-dhd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(16,18,22,.08);background:rgba(248,250,252,.85)}
+.__yayi-cpin-dlist{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
+.__yayi-cpin-dgrp{font-size:11px;font-weight:600;color:#64748B;padding:4px 4px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.__yayi-cpin-drow{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;border-radius:8px;border:1px solid rgba(16,18,22,.08);background:#fff;cursor:pointer;transition:border-color .12s,background .12s}
+.__yayi-cpin-drow:hover{border-color:#A5B4FC;background:#F8FAFF}
+.__yayi-cpin-drow.on{border-color:#4F46E5;background:#EEF2FF}
+.__yayi-cpin-dnum{flex:0 0 20px;width:20px;height:20px;border-radius:999px;background:#4F46E5;color:#fff;font:700 11px/1 inherit;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.__yayi-cpin-dnum.draft{background:#fff;color:#4F46E5;border:1.5px dashed #4F46E5}
+.__yayi-cpin-dft{padding:10px 12px;border-top:1px solid rgba(16,18,22,.08);background:rgba(248,250,252,.9);display:flex;flex-direction:column;gap:6px}
+.__yayi-cpin-actbtn{width:100%;height:32px;border-radius:8px;border:1px solid rgba(16,18,22,.12);background:#fff;color:#1B2028;font:500 12px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:opacity .12s,background .12s}
+.__yayi-cpin-actbtn:hover{background:#F1F5F9}
+.__yayi-cpin-actbtn.pri{background:#4F46E5;border-color:#4F46E5;color:#fff}
+.__yayi-cpin-actbtn.pri:hover{opacity:.92}
+html[data-theme="dark"] .__yayi-pin-tbtn,html[data-mode="dark"] .__yayi-pin-tbtn{background:#23252C;border-color:rgba(255,255,255,.16);color:#F4F4F5}
+html[data-theme="dark"] .__yayi-pin-tbtn:hover,html[data-mode="dark"] .__yayi-pin-tbtn:hover{background:#2E313B;border-color:rgba(255,255,255,.26);color:#FFFFFF}
+html[data-theme="dark"] .__yayi-pin-tbtn.on,html[data-mode="dark"] .__yayi-pin-tbtn.on{background:#6366F1;border-color:#6366F1;color:#FFFFFF}
+html[data-theme="dark"] .__yayi-pin-tbtn .__yayi-pin-tcnt,html[data-mode="dark"] .__yayi-pin-tbtn .__yayi-pin-tcnt{background:rgba(129,140,248,.28);color:#E0E7FF}
+html[data-theme="dark"] .__yayi-pin-tbtn.on .__yayi-pin-tcnt,html[data-mode="dark"] .__yayi-pin-tbtn.on .__yayi-pin-tcnt{background:rgba(255,255,255,.24);color:#FFFFFF}
+html[data-theme="dark"] .__yayi-cpin.draft{background:#1E2028;color:#A5B4FC;border-color:#818CF8}
+html[data-theme="dark"] .__yayi-cpin-pop,html[data-theme="dark"] .__yayi-cpin-drawer{background:rgba(24,26,32,.97);border-color:rgba(255,255,255,.12);color:#EAECEF;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+html[data-theme="dark"] .__yayi-cpin-pop textarea{background:#181A20;border-color:rgba(255,255,255,.14);color:#EAECEF}
+html[data-theme="dark"] .__yayi-cpin-dhd,html[data-theme="dark"] .__yayi-cpin-dft{background:rgba(18,20,26,.9);border-color:rgba(255,255,255,.08)}
+html[data-theme="dark"] .__yayi-cpin-drow{background:rgba(32,35,44,.9);border-color:rgba(255,255,255,.08);color:#EAECEF}
+html[data-theme="dark"] .__yayi-cpin-drow:hover{border-color:#818CF8;background:rgba(99,102,241,.16)}
+html[data-theme="dark"] .__yayi-cpin-drow.on{border-color:#818CF8;background:rgba(99,102,241,.24)}
+html[data-theme="dark"] .__yayi-cpin-actbtn{background:#23262F;border-color:rgba(255,255,255,.14);color:#EAECEF}
+html[data-theme="dark"] .__yayi-cpin-actbtn.pri{background:#6366F1;border-color:#6366F1;color:#fff}
+.__yayi-ver-pin{position:fixed;left:0;top:0;pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border-radius:5px;border:1px solid transparent;background:transparent;color:#8C939E;cursor:pointer;will-change:transform;transition:background .12s,color .12s,border-color .12s,opacity .12s;opacity:.75}
+.__yayi-ver-pin:hover{opacity:1;border-color:#C7D2FE;color:#4F46E5;background:#EEF2FF}
+.__yayi-ver-pin.on{opacity:1;background:#EEF2FF;border-color:#818CF8;color:#4F46E5}
+.__yayi-ver-pin.on:hover{background:#E0E7FF;border-color:#6366F1;color:#4338CA}
+.__yayi-ver-pin svg{width:12px;height:12px;display:block}
+html[data-theme="dark"] .__yayi-ver-pin,html[data-mode="dark"] .__yayi-ver-pin{color:#D4D4D8}
+html[data-theme="dark"] .__yayi-ver-pin:hover,html[data-mode="dark"] .__yayi-ver-pin:hover{background:rgba(99,102,241,.28);border-color:#818CF8;color:#E0E7FF}
+html[data-theme="dark"] .__yayi-ver-pin.on,html[data-mode="dark"] .__yayi-ver-pin.on{background:rgba(99,102,241,.34);border-color:#818CF8;color:#E0E7FF}
+.__yayi-play-filter{height:22px;padding:0 7px;margin-left:2px;border-radius:5px;border:1px solid rgba(16,18,22,.12);background:transparent;color:inherit;font:500 11px/1 inherit;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.__yayi-play-filter:hover{background:rgba(16,18,22,.06)}
+.__yayi-play-filter.on{background:#EEF2FF;border-color:#818CF8;color:#4F46E5}
+.__yayi-exp-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;border:0;border-radius:7px;background:transparent;color:inherit;padding:7px 10px;cursor:pointer;text-align:left;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif}
+.__yayi-exp-item:hover{background:rgba(79,110,247,.10)}
+.__yayi-exp-item b{font-size:12.5px;font-weight:600;color:#4F46E5;display:flex;align-items:center;gap:6px}
+.__yayi-exp-item small{font-size:11px;opacity:.68}
+html[data-theme="dark"] .__yayi-ver-btn,html[data-mode="dark"] .__yayi-ver-btn{background:#23252C;color:#F4F4F5;border-color:rgba(255,255,255,.16)}
+html[data-theme="dark"] .__yayi-ver-btn:hover,html[data-mode="dark"] .__yayi-ver-btn:hover{background:#2E313B;border-color:rgba(255,255,255,.26);color:#FFFFFF}
+html[data-theme="dark"] .__yayi-ver-btn.filtering,html[data-mode="dark"] .__yayi-ver-btn.filtering{background:rgba(99,102,241,.28);border-color:#818CF8;color:#E0E7FF}
+html[data-theme="dark"] .__yayi-ver-cnt,html[data-mode="dark"] .__yayi-ver-cnt{background:rgba(255,255,255,.14);color:#E4E4E7}
+html[data-theme="dark"] .__yayi-ver-btn.filtering .__yayi-ver-cnt,html[data-mode="dark"] .__yayi-ver-btn.filtering .__yayi-ver-cnt{background:#6366F1;color:#FFFFFF}
+html[data-theme="dark"] .__yayi-ver-pop{background:rgba(28,30,36,.97);border-color:rgba(255,255,255,.12);color:#EAECEF;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+html[data-theme="dark"] .__yayi-ver-hd,html[data-theme="dark"] .__yayi-ver-ft{background:rgba(22,24,30,.9);border-color:rgba(255,255,255,.08)}
+html[data-theme="dark"] .__yayi-ver-title{color:#A1A1AA}
+html[data-theme="dark"] .__yayi-ver-vrow{color:#E4E4E7}
+html[data-theme="dark"] .__yayi-ver-vrow:hover{background:rgba(255,255,255,.06)}
+html[data-theme="dark"] .__yayi-ver-vrow.on{background:rgba(99,102,241,.24);color:#C7D2FE}
+html[data-theme="dark"] .__yayi-ver-vcnt{background:rgba(255,255,255,.1);color:#A1A1AA}
+html[data-theme="dark"] .__yayi-ver-vrow.on .__yayi-ver-vcnt{background:rgba(99,102,241,.35);color:#E0E7FF}
+html[data-theme="dark"] .__yayi-ver-ibtn{color:#A1A1AA}
+html[data-theme="dark"] .__yayi-ver-ibtn:hover{background:rgba(255,255,255,.12);color:#FFFFFF}
+html[data-theme="dark"] .__yayi-pg-ver-badge{background:rgba(99,102,241,.25);color:#C7D2FE;border-color:rgba(129,140,248,.45)}
+html[data-theme="dark"] .__yayi-pg-ver-badge.strong{background:#6366F1;color:#FFFFFF;border-color:#6366F1}
+html[data-theme="dark"] .__yayi-ver-sel,html[data-theme="dark"] .__yayi-ver-sbtn,html[data-theme="dark"] .__yayi-ver-inp,html[data-theme="dark"] .__yayi-ver-switch,html[data-theme="dark"] .__yayi-ver-chip{background:#23262F;border-color:rgba(255,255,255,.16);color:#EAECEF}
+html[data-theme="dark"] .__yayi-ver-sbtn:hover{background:#2E323E;border-color:#818CF8;color:#FFFFFF}
+html[data-theme="dark"] .__yayi-ver-sbtn.pri{background:#6366F1;border-color:#6366F1;color:#FFFFFF}
+html[data-theme="dark"] .__yayi-ver-sbtn.pri:hover{background:#4F46E5;border-color:#4F46E5;color:#FFFFFF}
+html[data-theme="dark"] .__yayi-ver-item{color:#D8DDE6}
+html[data-theme="dark"] .__yayi-ver-item:hover{background:rgba(255,255,255,.06)}
+html[data-theme="dark"] .__yayi-play-filter{border-color:rgba(255,255,255,.16)}
+html[data-theme="dark"] .__yayi-play-filter.on{background:rgba(99,102,241,.25);border-color:#818CF8;color:#C7D2FE}
+html[data-theme="dark"] .__yayi-exp-item b{color:#A5B4FC}
+.__yayi-native-sort{display:inline-flex;align-items:center;gap:2px;margin-left:auto;padding-left:6px;opacity:0;transition:opacity .12s}
+[data-dc-pages-list] button:hover .__yayi-native-sort,.__yayi-native-sort:focus-within{opacity:1}
+.__yayi-sort-btn{width:18px;height:18px;border:0;border-radius:4px;background:transparent;color:inherit;opacity:.65;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;padding:0}
+.__yayi-sort-btn:hover{opacity:1;background:rgba(128,128,128,.16)}
+.__yayi-sort-btn:disabled{opacity:.22;cursor:default;background:transparent}
+.__yayi-play-nav{display:none;align-items:center;gap:2px;height:26px;padding:0 4px;margin:0 4px;border-radius:7px;border:1px solid rgba(16,18,22,.12);background:rgba(255,255,255,.72);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;color:#1B2028;flex:0 1 auto;min-width:0;max-width:min(680px,68vw);overflow:hidden}
+.__yayi-play-nav.floating{position:fixed;left:12px;top:12px;z-index:2147483100;margin:0;backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(16,18,22,.12)}
+.__yayi-play-nav.on{display:inline-flex}
+.__yayi-play-btn{height:22px;border:0;border-radius:5px;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:0 6px;font:500 12px/1 inherit;white-space:nowrap;min-width:0;flex:0 1 auto;overflow:hidden}
+.__yayi-play-btn:hover{background:rgba(16,18,22,.06)}
+.__yayi-play-btn.icon{width:20px;flex:0 0 20px;padding:0;justify-content:center;font-size:14px}
+.__yayi-play-btn.icon:disabled{opacity:.3;cursor:default;background:transparent}
+.__yayi-play-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:160px}
+#__yayi_play_board{max-width:280px}
+.__yayi-play-sep{opacity:.3;font-size:11px;padding:0 1px;flex:0 0 auto;user-select:none}
+.__yayi-play-sub{opacity:.55;font-weight:400}
+.__yayi-play-pop{position:fixed;left:12px;top:44px;z-index:2147483101;width:min(360px,86vw);max-height:min(520px,74vh);overflow-y:auto;padding:8px;border-radius:11px;border:1px solid rgba(16,18,22,.12);background:rgba(255,255,255,.97);backdrop-filter:blur(12px);box-shadow:0 14px 40px rgba(16,18,22,.18);display:none;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;color:#1B2028}
+.__yayi-play-pop.on{display:block}
+.__yayi-play-grp{margin-bottom:6px}
+.__yayi-play-grp:last-child{margin-bottom:0}
+.__yayi-play-phead{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-radius:7px;background:transparent;color:#5C636D;font:600 11.5px/1.2 inherit;padding:6px 8px;cursor:pointer;text-align:left}
+.__yayi-play-phead:hover{background:rgba(16,18,22,.05);color:#1B2028}
+.__yayi-play-phead.on{color:#2a78d6}
+.__yayi-play-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:0;border-radius:7px;background:transparent;color:#2A3038;font:400 12.5px/1.3 inherit;padding:6px 10px 6px 18px;cursor:pointer;text-align:left}
+.__yayi-play-item:hover{background:rgba(16,18,22,.05)}
+.__yayi-play-item.on{background:#e8f1fc;color:#1e62b8;font-weight:500}
+.__yayi-play-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme="dark"] .__yayi-play-nav{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#EAECEF}
+html[data-theme="dark"] .__yayi-play-nav.floating,html[data-theme="dark"] .__yayi-play-pop{background:rgba(28,30,36,.96);border-color:rgba(255,255,255,.12);color:#EAECEF;box-shadow:0 12px 34px rgba(0,0,0,.45)}
+html[data-theme="dark"] .__yayi-play-btn:hover,html[data-theme="dark"] .__yayi-play-phead:hover,html[data-theme="dark"] .__yayi-play-item:hover{background:rgba(255,255,255,.08)}
+html[data-theme="dark"] .__yayi-play-phead{color:#9AA3B2}
+html[data-theme="dark"] .__yayi-play-phead:hover{color:#fff}
+html[data-theme="dark"] .__yayi-play-phead.on{color:#93B8FF}
+html[data-theme="dark"] .__yayi-play-item{color:#D8DDE6}
+html[data-theme="dark"] .__yayi-play-item.on{background:rgba(79,110,247,.24);color:#B8CEFF}
 `;
 
   // --------------------------------------------------------------- 界面
@@ -618,21 +864,48 @@ html[data-theme="dark"] .__kit-handle.in-toolbar.on{background:#2a3a5c !importan
   // 服务端就不把这次写入广播回编辑器 —— 页面排序/重命名这类纯结构修改
   // 不再触发编辑器「等空闲 + 整页刷新」。
   async function pubOne(p, text, opts) {
-    const entry =
+    const makeEntry = (ifMatch) =>
       text === null
-        ? { delete: true }
+        ? (ifMatch !== undefined ? { delete: true, ifMatch } : { delete: true })
         : {
             base64: b64(text),
-            contentType: p.endsWith('.json') ? 'application/json; charset=utf-8' : 'text/html; charset=utf-8'
+            contentType: p.endsWith('.json') ? 'application/json; charset=utf-8' : 'text/html; charset=utf-8',
+            ...(ifMatch !== undefined ? { ifMatch } : {})
           };
     const headers = { 'content-type': 'application/json' };
     if (opts && opts.quiet && window.__deckClientId) headers['X-Deck-Client'] = window.__deckClientId;
-    const r = await fetch(BASE + '__deck/publish', {
+    const send = (ifMatch, merged) => fetch(BASE + '__deck/publish', {
       method: 'POST',
+      credentials: 'same-origin',
       headers,
-      body: JSON.stringify({ files: { [p]: entry } })
+      body: JSON.stringify({
+        files: { [p]: makeEntry(ifMatch) },
+        ...(merged ? { merged } : {})
+      })
     });
-    if (!r.ok) throw new Error('写盘失败 ' + p + ' → ' + r.status);
+    let r = await send(undefined, undefined);
+    if (r.status === 409) {
+      let actualSha = undefined;
+      try {
+        const j = await r.json();
+        const hit = Array.isArray(j?.paths) ? j.paths.find((x) => x && x.path === p) : null;
+        if (hit && 'actual' in hit) actualSha = hit.actual;
+      } catch (_) {}
+      if (actualSha !== undefined) {
+        const merged = typeof actualSha === 'string' ? [{ path: p, sha: actualSha }] : undefined;
+        r = await send(actualSha, merged);
+      }
+    }
+    if (!r.ok) {
+      let detail = '';
+      try {
+        const j = await r.json();
+        detail = j && (j.message || j.code) ? String(j.message || j.code) : '';
+      } catch (_) {}
+      const err = new Error('写盘失败 ' + p + ' → ' + r.status + (detail ? ' (' + detail + ')' : ''));
+      err.status = r.status;
+      throw err;
+    }
   }
 
   async function pubVerify(p, text, opts) {
@@ -643,10 +916,13 @@ html[data-theme="dark"] .__kit-handle.in-toolbar.on{background:#2a3a5c !importan
         return true;
       } catch (e) {
         lastErr = e;
+        if (e && (e.status === 400 || e.status === 401 || e.status === 403 || e.status === 404)) break;
         await new Promise((r) => setTimeout(r, 300 + i * 200));
       }
     }
-    throw new Error('写盘失败: ' + p + (lastErr ? ' (' + lastErr.message + ')' : ''));
+    const err = new Error('写盘失败: ' + p + (lastErr ? ' (' + lastErr.message + ')' : ''));
+    if (lastErr && lastErr.status) err.status = lastErr.status;
+    throw err;
   }
 
   async function publishFiles(files, opts) {
@@ -2069,7 +2345,16 @@ ${html}
   // 编辑器下拉项的文案形如「首页, artboards: 3」，并可能带私有区图标字符；
   // 剥掉数量后缀与不可见/私有区字符后再比对名称。
   function pageItemName(el) {
-    return (el.textContent || '')
+    let raw = '';
+    if (el && el.childNodes && el.childNodes.length) {
+      el.childNodes.forEach((n) => {
+        if (n.nodeType === 1 && n.classList && (n.classList.contains('__yayi-pg-ver-badge') || n.classList.contains('__yayi-native-sort'))) return;
+        raw += n.textContent || '';
+      });
+    } else {
+      raw = (el && el.textContent) || '';
+    }
+    return raw
       .replace(/[\uE000-\uF8FF\u200B-\u200F\uFEFF]/g, '')
       .replace(/\s*,\s*artboards?\s*:\s*\d+\s*/gi, ' ')
       .replace(/\s+/g, ' ')
@@ -2260,23 +2545,11 @@ ${html}
     for (const it of items) target.appendChild(card(it, isTplTab));
   }
 
-  // 页面面板入口按钮。编辑器进入全屏预览（#play-）时会重建工具栏、移除这个按钮，
-  // 退出后不会自动加回来。这里做成幂等的自愈函数：不存在就重建，存在就不动。
+  // 面板入口按钮已按需移除（保留函数空实现避免旧调用报错）
   function ensureHandle() {
-    let h = document.getElementById('__kit_handle');
-    if (h) return h;
-    h = document.createElement('button');
-    h.type = 'button';
-    h.className = '__kit-handle';
-    h.id = '__kit_handle';
-    h.innerHTML = ICON.menu;
-    h.title = '页面 / 组件面板';
-    h.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggle();
-    });
-    document.body.appendChild(h);
-    return h;
+    const old = document.getElementById('__kit_handle');
+    if (old) old.remove();
+    return null;
   }
 
   function buildUI() {
@@ -2290,19 +2563,12 @@ ${html}
     mask.id = '__kit_mask';
     mask.innerHTML = `
         <div class="__kit-tabs">
-          <button class="__kit-tab on" type="button" data-tab="pages">页面</button>
-          <button class="__kit-tab" type="button" data-tab="tpl">模板</button>
+          <button class="__kit-tab on" type="button" data-tab="tpl">模板</button>
           <button class="__kit-tab" type="button" data-tab="comp">组件</button>
           <button class="__kit-tab" type="button" data-tab="mig">迁移</button>
           <button class="__kit-x" type="button" data-x="close" aria-label="收起面板">${ICON.close}</button>
         </div>
         <div class="__kit-body">
-          <div class="__kit-view" id="__kit_view_pages">
-            <div class="__kit-page-search"><span class="ico">${ICON.search}</span><input type="text" id="__kit_page_search" placeholder="搜索页面名称…" spellcheck="false" autocomplete="off"></div>
-            <div class="__kit-page-help"><span>拖动调整顺序；拖到行中段设为子页面</span><button type="button" id="__kit_fbtn">刷新</button></div>
-            <div class="__kit-pages" id="__kit_pagelist"></div>
-            <button class="__kit-new" type="button" data-x="newpage">${ICON.plus}<span>新建页面</span></button>
-          </div>
           <div class="__kit-view __kit-comp" id="__kit_view_comp" hidden>
             <div class="__kit-grid" id="__kit_grid"></div>
             <div class="__kit-detail" id="__kit_detail">
@@ -2317,7 +2583,7 @@ ${html}
               </div>
             </div>
           </div>
-          <div class="__kit-view" id="__kit_view_tpl" hidden>
+          <div class="__kit-view" id="__kit_view_tpl">
             <div class="__kit-page-help"><span>全局模板：改这个本体，所有引用页面一起变</span></div>
             <div class="__kit-grid" id="__kit_tpl_grid"></div>
           </div>
@@ -2379,7 +2645,7 @@ ${html}
     // 点面板外部关闭（弹出式）
     document.addEventListener('pointerdown', (e) => {
       if (!mask.classList.contains('on')) return;
-      if (mask.contains(e.target) || handle.contains(e.target)) return;
+      if (mask.contains(e.target) || (handle && handle.contains(e.target))) return;
       close();
     }, true);
     // ESC 关闭
@@ -2388,6 +2654,13 @@ ${html}
       close();
     });
 
+    // 关闭按钮直接监听：点到内部 svg/path 时也能可靠收起面板
+    const closeBtn = mask.querySelector('.__kit-x');
+    if (closeBtn) closeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    });
     // 标签切换
     mask.querySelectorAll('.__kit-tab').forEach((b) => {
       b.addEventListener('click', () => switchTab(b.getAttribute('data-tab')));
@@ -2437,7 +2710,8 @@ ${html}
 
     mask.addEventListener('click', (e) => {
       const t = e.target;
-      const x = t.getAttribute && t.getAttribute('data-x');
+      const hit = t.closest && t.closest('[data-x]');
+      const x = hit && hit.getAttribute('data-x');
       if (!x) return;
       if (x === 'close') return close();
       if (x === 'newpage') return newPage();
@@ -2478,19 +2752,10 @@ ${html}
     }, 1200);
   }
 
-  // ------------------------------------------------ 隐藏顶部两个入口
-  // 顶部标签栏原本有：① 页面下拉按钮（"N 页面名 ▸ 取用 ⌄"）② 「组件 N」按钮。
-  // 这两处入口都去掉，页面/组件的切换统一走左侧「面板」把手展开的面板。
+  // ------------------------------------------------ 隐藏顶部冗余「组件 N」入口
+  // 保留编辑器原生页面下拉（并在下拉内注入 ↑/↓ 排序按钮），仅隐藏顶部重复的「组件 N」按钮。
   function hideTopEntries() {
     let done = 0;
-    // ① 页面下拉：aria-label 含 ", N pages" 的按钮
-    document.querySelectorAll('button[aria-label]').forEach((b) => {
-      const label = b.getAttribute('aria-label') || '';
-      if (/\d+\s*pages\b/i.test(label)) {
-        if (b.style.display !== 'none') { b.style.display = 'none'; done++; }
-      }
-    });
-    // ② 组件按钮：文字为「组件 N」（必须带数字）的顶部按钮；纯「组件」tab 不匹配
     document.querySelectorAll('button').forEach((b) => {
       const t = (b.textContent || '').trim();
       if (/^组件\s*\d+$/.test(t)) {
@@ -2518,7 +2783,7 @@ ${html}
       bar.insertBefore(h, slot);
     }
     if (!h.classList.contains('in-toolbar')) h.classList.add('in-toolbar');
-    h.title = '页面 / 组件面板';
+    h.title = '模板 / 组件面板';
     if (mask && mask.classList.contains('on')) positionPanel();
     return true;
   }
@@ -2574,7 +2839,7 @@ ${html}
     const sizeObserver = new MutationObserver(() => enforceFill());
     const watchSizeControl = () => {
       const c = sizeControl();
-      if (c && !c.__yayiWatched) {
+      if (c && !c.__yayiFillWatched) {
         c.__yayiFillWatched = true;
         sizeObserver.observe(c, { attributes: true, subtree: true, attributeFilter: ['aria-checked'] });
       }
@@ -2620,9 +2885,2353 @@ ${html}
     setTimeout(() => { try { obs.disconnect(); } catch (e) {} }, 15000);
   }
 
+  // ------------------------------------------------- 编辑器兼容哈希算法
+  function stableAnchorHash(str) {
+    let h1 = -559038737, h2 = 1103547991;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).padStart(14, '0').slice(-12);
+  }
+
+  // ------------------------------------------------- 原生页面下拉内嵌 ↑/↓ 排序
+  function installNativePageSort() {
+    let busy = false;
+    async function movePageByName(name, delta) {
+      if (busy) return;
+      busy = true;
+      try {
+        cache.delete('project/canvas.json');
+        const list = await loadPages();
+        const idx = list.findIndex((p) => p.name === name);
+        if (idx < 0) return;
+        const nextIdx = idx + delta;
+        if (nextIdx < 0 || nextIdx >= list.length) return;
+        const copy = list.slice();
+        const [item] = copy.splice(idx, 1);
+        copy.splice(nextIdx, 0, item);
+        await savePageStructure(copy);
+        toast('页面顺序已更新');
+        decorateList();
+      } catch (err) {
+        toast('调整页面顺序失败：' + (err?.message || err));
+      } finally {
+        busy = false;
+      }
+    }
+
+    function decorateList() {
+      const pop = document.querySelector('[data-dc-pages-list]');
+      if (!pop) return;
+      const isGlobalKit = (name) => /全局组件|全局配置|组件库|component|kit/i.test(name);
+      const allBtns = Array.from(pop.querySelectorAll('button')).filter((b) => !b.closest('.__yayi-native-sort'));
+      const newPageBtn = allBtns.find((b) => /new page|新建页面|添加页面/i.test(pageItemName(b)));
+      const btns = allBtns.filter((b) => {
+        if (b === newPageBtn) return false;
+        const t = pageItemName(b);
+        return !!t;
+      });
+      if (!btns.length) return;
+
+      // 找到所有页面项行节点的共同父容器（兼容中间任意层包装 div）
+      const ancestors = (el) => {
+        const arr = [];
+        let c = el;
+        while (c && c !== pop.parentElement) { arr.push(c); c = c.parentElement; }
+        return arr;
+      };
+      let listContainer = pop;
+      if (btns.length >= 2) {
+        const a0 = ancestors(btns[0]);
+        const a1 = new Set(ancestors(btns[1]));
+        listContainer = a0.find((el) => a1.has(el)) || pop;
+      }
+      const rowOf = (el) => {
+        let c = el;
+        while (c && c.parentElement && c.parentElement !== listContainer) c = c.parentElement;
+        return (c && c.parentElement === listContainer) ? c : null;
+      };
+
+      const bizBtns = btns.filter((b) => !isGlobalKit(pageItemName(b)));
+      const kitBtns = btns.filter((b) => isGlobalKit(pageItemName(b)));
+
+      // 用 CSS flex + order 实现视觉分区与沉底，不破坏 React 节点顺序
+      if (kitBtns.length && bizBtns.length) {
+        listContainer.style.display = 'flex';
+        listContainer.style.flexDirection = 'column';
+        bizBtns.forEach((b, i) => {
+          const r = rowOf(b);
+          if (r) r.style.order = String(i + 1);
+        });
+        // 把「新建页面」放在业务页面最下方、全局组件分隔线之上
+        if (newPageBtn) {
+          const nr = rowOf(newPageBtn);
+          if (nr) nr.style.order = '8999';
+        }
+        // 其他非页面元素（如编辑器自带的分隔线）留在业务区下方
+        Array.from(listContainer.children).forEach((ch) => {
+          if (ch.classList && ch.classList.contains('__yayi-page-divider')) return;
+          if (!ch.style.order) ch.style.order = '8998';
+        });
+        let div = listContainer.querySelector(':scope > .__yayi-page-divider');
+        if (!div) {
+          div = document.createElement('div');
+          div.className = '__yayi-page-divider';
+          div.textContent = '全局 / 公共组件';
+          listContainer.appendChild(div);
+        }
+        div.style.order = '9000';
+        kitBtns.forEach((kb, j) => {
+          const kr = rowOf(kb);
+          if (kr) kr.style.order = String(9001 + j);
+        });
+      }
+
+      // 仅对业务页面注入 ↑/↓ 排序按钮，避免和底部全局组件区混排
+      bizBtns.forEach((btn, idx) => {
+        const name = pageItemName(btn);
+        let box = btn.querySelector(':scope > .__yayi-native-sort');
+        if (!box) {
+          box = document.createElement('span');
+          box.className = '__yayi-native-sort';
+          const up = document.createElement('span');
+          up.className = '__yayi-sort-btn';
+          up.setAttribute('role', 'button');
+          up.title = '上移页面';
+          up.textContent = '↑';
+          const dn = document.createElement('span');
+          dn.className = '__yayi-sort-btn';
+          dn.setAttribute('role', 'button');
+          dn.title = '下移页面';
+          dn.textContent = '↓';
+          const bind = (el, delta) => {
+            el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); }, true);
+            el.addEventListener('mousedown', (e) => { e.preventDefault(); e.stopPropagation(); }, true);
+            el.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (el.getAttribute('aria-disabled') === 'true') return;
+              movePageByName(name, delta);
+            }, true);
+          };
+          bind(up, -1);
+          bind(dn, 1);
+          box.append(up, dn);
+          btn.appendChild(box);
+        }
+        const [upBtn, dnBtn] = box.querySelectorAll('.__yayi-sort-btn');
+        if (upBtn) {
+          const dis = idx === 0;
+          upBtn.setAttribute('aria-disabled', dis ? 'true' : 'false');
+          upBtn.style.opacity = dis ? '0.2' : '';
+        }
+        if (dnBtn) {
+          const dis = idx === bizBtns.length - 1;
+          dnBtn.setAttribute('aria-disabled', dis ? 'true' : 'false');
+          dnBtn.style.opacity = dis ? '0.2' : '';
+        }
+      });
+
+      // 全局组件页移除排序按钮
+      kitBtns.forEach((btn) => {
+        const box = btn.querySelector(':scope > .__yayi-native-sort');
+        if (box) box.remove();
+      });
+    }
+
+    const mo = new MutationObserver(() => decorateList());
+    mo.observe(document.body, { childList: true, subtree: true });
+    decorateList();
+  }
+
+  // ------------------------------------------------- 全屏预览（#play-）页面 / 画板切换条
+  function installPlayPageSwitcher() {
+    let nav = document.getElementById('__yayi_play_nav');
+    let pop = document.getElementById('__yayi_play_pop');
+    if (!nav) {
+      nav = document.createElement('div');
+      nav.id = '__yayi_play_nav';
+      nav.className = '__yayi-play-nav tb-yields';
+      nav.innerHTML = `
+        <button type="button" class="__yayi-play-btn" data-act="toggle-ver-pop" id="__yayi_play_ver_btn" title="切换版本或仅看本次改动">
+          <span class="__yayi-ver-cnt" id="__yayi_play_ver_cnt">0</span>
+          <span class="__yayi-play-label" id="__yayi_play_ver_lbl" style="max-width:90px">v1.0</span>
+          <span style="opacity:.55;font-size:10px">▾</span>
+        </button>
+        <span class="__yayi-play-sep">/</span>
+        <button type="button" class="__yayi-play-btn" data-act="pick-page" title="选择 Page">
+          <span class="__yayi-play-label" id="__yayi_play_page">Page</span>
+          <span style="opacity:.55;font-size:10px">▾</span>
+        </button>
+        <span class="__yayi-play-sep">/</span>
+        <button type="button" class="__yayi-play-btn icon" data-act="prev" title="当前 Page 上一张画板">‹</button>
+        <button type="button" class="__yayi-play-btn" data-act="pick-board" title="选择画板">
+          <span class="__yayi-play-label" id="__yayi_play_board">画板</span>
+          <span style="opacity:.55;font-size:10px">▾</span>
+        </button>
+        <button type="button" class="__yayi-play-btn icon" data-act="next" title="当前 Page 下一张画板">›</button>
+        <span class="__yayi-play-sep" id="__yayi_play_pin_sep" style="display:none">|</span>
+        <button type="button" class="__yayi-play-btn" data-act="toggle-play-pins" id="__yayi_play_pins_btn" title="显示 / 隐藏当前画板的改动钉（① ② ③）" style="display:none">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><path d="M9.5 2.5l4 4-3.5 3.5-1.5 3.5-2-2-3.5 3.5M6 6.5L2.5 8l3.5 1.5"></path></svg>
+          <span id="__yayi_play_pins_lbl">改动钉</span>
+        </button>
+        <button type="button" class="__yayi-play-btn" data-act="toggle-play-drawer" id="__yayi_play_drawer_btn" title="打开 / 收起本版本改动点清单" style="display:none">清单</button>
+      `;
+      document.body.appendChild(nav);
+    }
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.id = '__yayi_play_pop';
+      pop.className = '__yayi-play-pop';
+      document.body.appendChild(pop);
+    }
+
+    let playData = null; // { groups: [{ id, name, boards: [{ file, title, hash }] }], flat: [...] }
+
+    async function loadPlayData(force) {
+      if (force) cache.delete('project/canvas.json');
+      const src = await getText('project/canvas.json');
+      if (!src) return null;
+      const canvas = JSON.parse(src);
+      const pages = Array.isArray(canvas.pages) && canvas.pages.length
+        ? canvas.pages
+        : [{ id: '', name: '默认页面' }];
+      const firstPageId = pages[0].id || '';
+      const boardsMap = canvas.boards || {};
+      const order = Array.isArray(canvas.order) && canvas.order.length
+        ? canvas.order.filter((f) => boardsMap[f])
+        : Object.keys(boardsMap);
+      Object.keys(boardsMap).forEach((f) => { if (!order.includes(f)) order.push(f); });
+
+      const byPage = new Map(pages.map((p) => [p.id || '', { id: p.id || '', name: p.name || '未命名页面', boards: [] }]));
+      order.forEach((file) => {
+        const b = boardsMap[file] || {};
+        const pid = (b.page && byPage.has(b.page)) ? b.page : firstPageId;
+        const grp = byPage.get(pid) || byPage.get(firstPageId);
+        if (!grp) return;
+        grp.boards.push({
+          file,
+          title: b.title || file.replace(/\.dc\.html$/i, ''),
+          hash: stableAnchorHash(file),
+          pageId: grp.id,
+          pageName: grp.name,
+        });
+      });
+
+      const allGroups = Array.from(byPage.values()).filter((g) => g.boards.length > 0);
+      const api = window.__yayiVerApi;
+      let groups = allGroups;
+      if (api && api.isOnlyMarked()) {
+        const markedSet = api.getMarkedBoardSet();
+        groups = allGroups
+          .map((g) => ({ id: g.id, name: g.name, boards: g.boards.filter((b) => markedSet.has(b.file)) }))
+          .filter((g) => g.boards.length > 0);
+      }
+      const flat = groups.flatMap((g) => g.boards);
+      playData = { groups, flat, allGroups };
+      return playData;
+    }
+
+    function currentPlayHash() {
+      const m = /^#play-([0-9a-f]{12})/.exec(location.hash || '');
+      return m ? m[1] : '';
+    }
+
+    let popMode = ''; // 'page' | 'board' | ''
+
+    function closePop() {
+      popMode = '';
+      pop.classList.remove('on');
+    }
+
+    function currentContext() {
+      const activeHash = currentPlayHash();
+      const groups = playData ? playData.groups : [];
+      const flat = playData ? playData.flat : [];
+      const curBoard = flat.find((b) => b.hash === activeHash) || null;
+      const curPage = (curBoard && groups.find((g) => g.id === curBoard.pageId)) || groups[0] || null;
+      return { activeHash, groups, curPage, curBoard };
+    }
+
+    function goToBoard(board) {
+      if (!board) return;
+      closePop();
+      const nextHash = '#play-' + board.hash;
+      if (location.hash !== nextHash) {
+        location.hash = nextHash;
+      }
+      setTimeout(() => syncPlayUI(false), 60);
+    }
+
+    function renderPop(mode) {
+      const { activeHash, groups, curPage } = currentContext();
+      const api = window.__yayiVerApi;
+      const markedSet = api ? api.getMarkedBoardSet() : new Set();
+      const isOnly = !!(api && api.isOnlyMarked());
+      if (!groups.length) {
+        pop.innerHTML = `<div style="padding:12px;font-size:12px;opacity:.68;text-align:center">${isOnly ? '当前版本暂无标记改动' : '暂无可切换内容'}</div>`;
+        return;
+      }
+      pop.innerHTML = '';
+      if (mode === 'page') {
+        const isGlobalKit = (g) => /全局组件|全局配置|组件库|component|kit/i.test(`${g.name || ''} ${g.id || ''}`);
+        const bizGroups = groups.filter((g) => !isGlobalKit(g));
+        const kitGroups = groups.filter((g) => isGlobalKit(g));
+        const appendPageItem = (g) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = '__yayi-play-item' + (curPage && g.id === curPage.id ? ' on' : '');
+          item.style.paddingLeft = '10px';
+          const mCnt = g.boards.filter((b) => markedSet.has(b.file)).length;
+          const badgeHtml = mCnt > 0
+            ? `<span class="__yayi-pg-ver-badge ${isOnly ? 'strong' : ''}" style="margin-left:auto">${isOnly ? `有改动 · ${mCnt}` : `改动 ${mCnt}`}</span>`
+            : `<span style="opacity:.55;font-size:11px;margin-left:auto">${g.boards.length}</span>`;
+          item.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(g.name)}</span>${badgeHtml}`;
+          item.addEventListener('click', () => goToBoard(g.boards[0]));
+          pop.appendChild(item);
+        };
+        bizGroups.forEach(appendPageItem);
+        if (kitGroups.length && bizGroups.length) {
+          const div = document.createElement('div');
+          div.className = '__yayi-page-divider';
+          div.textContent = '全局 / 公共组件';
+          pop.appendChild(div);
+        }
+        kitGroups.forEach(appendPageItem);
+        return;
+      }
+      const boards = curPage ? curPage.boards : [];
+      if (!boards.length) {
+        pop.innerHTML = '<div style="padding:12px;font-size:12px;opacity:.6;text-align:center">当前 Page 没有画板</div>';
+        return;
+      }
+      boards.forEach((b) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = '__yayi-play-item' + (b.hash === activeHash ? ' on' : '');
+        item.style.paddingLeft = '10px';
+        const isM = markedSet.has(b.file);
+        const bBadge = isM ? `<span class="__yayi-pg-ver-badge ${isOnly ? 'strong' : ''}" style="margin-left:auto">改动</span>` : '';
+        item.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(b.title)}</span>${bBadge}`;
+        item.addEventListener('click', () => goToBoard(b));
+        pop.appendChild(item);
+      });
+    }
+
+    function escHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function mountPlayNavIntoBar() {
+      const collapseBtn = document.querySelector('[data-testid="mega-collapse"]');
+      const expandedName = document.querySelector('[data-testid="mega-expanded-name"]');
+      if (collapseBtn && collapseBtn.parentElement) {
+        const bar = collapseBtn.parentElement;
+        nav.classList.remove('floating');
+        // 复用左侧原有画板标题的位置，隐藏重复的静态标题，不挤压右侧操作按钮
+        if (expandedName && expandedName.style.display !== 'none') {
+          expandedName.style.display = 'none';
+        }
+        if (nav.parentElement !== bar || nav.previousElementSibling !== collapseBtn) {
+          collapseBtn.insertAdjacentElement('afterend', nav);
+        }
+        return;
+      }
+      const anchor = document.querySelector('[data-testid="mega-export"]')
+        || document.querySelector('[data-testid="baocut-preview-width"]')
+        || document.querySelector('[data-testid="mega-fit"]');
+      const bar = anchor && anchor.parentElement;
+      if (bar) {
+        nav.classList.remove('floating');
+        if (nav.parentElement !== bar || nav.nextElementSibling !== anchor) {
+          bar.insertBefore(nav, anchor);
+        }
+      } else {
+        nav.classList.add('floating');
+        if (nav.parentElement !== document.body) document.body.appendChild(nav);
+      }
+    }
+
+    function positionPlayPop(anchorBtn) {
+      const r = (anchorBtn || nav).getBoundingClientRect();
+      const popW = pop.offsetWidth || 240;
+      let left = r.left;
+      if (left + popW > window.innerWidth - 10) left = r.right - popW;
+      left = Math.max(10, Math.min(left, window.innerWidth - popW - 10));
+      pop.style.left = Math.round(left) + 'px';
+      pop.style.top = Math.round(r.bottom + 6) + 'px';
+    }
+
+    function isFullscreenPreviewMode() {
+      if (!/^#play-/.test(location.hash || '')) return false;
+      // 只要编辑工具栏 / 原生页面下拉在 DOM 里，说明当前处于编辑态，绝不展示全屏切页浮条
+      if (document.getElementById('dc-toolbar-tools')) return false;
+      if (document.querySelector('button[aria-label="Select"]')) return false;
+      if (document.querySelector('[data-testid="dc-pages"]')) return false;
+      return true;
+    }
+
+    async function syncPlayUI(forceReload) {
+      const isPlay = isFullscreenPreviewMode();
+      const handle = document.getElementById('__kit_handle');
+      if (handle) handle.style.display = isPlay ? 'none' : '';
+      if (!isPlay) {
+        nav.classList.remove('on');
+        closePop();
+        return;
+      }
+      mountPlayNavIntoBar();
+      if (!playData || forceReload) {
+        try { await loadPlayData(forceReload); } catch (e) {}
+      }
+      // 异步读取后再次校验，防止读取期间已经退出全屏预览
+      if (!isFullscreenPreviewMode()) {
+        nav.classList.remove('on');
+        closePop();
+        return;
+      }
+      mountPlayNavIntoBar();
+      const { curPage, curBoard } = currentContext();
+      const pageEl = document.getElementById('__yayi_play_page');
+      const boardEl = document.getElementById('__yayi_play_board');
+      if (pageEl) pageEl.textContent = curPage ? curPage.name : 'Page';
+      if (boardEl) boardEl.textContent = curBoard ? curBoard.title : '画板';
+      const pageBoards = curPage ? curPage.boards : [];
+      const prevBtn = nav.querySelector('[data-act="prev"]');
+      const nextBtn = nav.querySelector('[data-act="next"]');
+      if (prevBtn) prevBtn.disabled = pageBoards.length < 2;
+      if (nextBtn) nextBtn.disabled = pageBoards.length < 2;
+      const verBtn = document.getElementById('__yayi_play_ver_btn');
+      const verLbl = document.getElementById('__yayi_play_ver_lbl');
+      const verCnt = document.getElementById('__yayi_play_ver_cnt');
+      const verApi = window.__yayiVerApi;
+      if (verBtn && verApi) {
+        const info = verApi.getSummary();
+        if (verLbl) verLbl.textContent = info ? info.version : 'v1.0';
+        if (verCnt) verCnt.textContent = String(info ? info.markedCount : 0);
+        const active = !!verApi.isOnlyMarked();
+        verBtn.style.background = active ? '#EEF2FF' : '';
+        verBtn.style.color = active ? '#4F46E5' : '';
+        if (verCnt) {
+          verCnt.style.background = active ? '#4F46E5' : '';
+          verCnt.style.color = active ? '#fff' : '';
+        }
+        const pinSep = document.getElementById('__yayi_play_pin_sep');
+        const pinBtn = document.getElementById('__yayi_play_pins_btn');
+        const pinLbl = document.getElementById('__yayi_play_pins_lbl');
+        const drawerBtn = document.getElementById('__yayi_play_drawer_btn');
+        const totalPins = typeof verApi.getTotalPinCount === 'function' ? verApi.getTotalPinCount() : 0;
+        const boardPins = (curBoard && typeof verApi.getBoardPinCount === 'function') ? verApi.getBoardPinCount(curBoard.file) : 0;
+        const hasPins = totalPins > 0;
+        if (pinSep) pinSep.style.display = hasPins ? '' : 'none';
+        if (pinBtn) {
+          pinBtn.style.display = hasPins ? '' : 'none';
+          const pinsOn = typeof verApi.isShowPins === 'function' ? verApi.isShowPins() : true;
+          pinBtn.style.background = pinsOn ? '#EEF2FF' : '';
+          pinBtn.style.color = pinsOn ? '#4F46E5' : '';
+          if (pinLbl) pinLbl.textContent = '改动钉';
+        }
+        if (drawerBtn) {
+          drawerBtn.style.display = hasPins ? '' : 'none';
+          const dOpen = typeof verApi.isPinDrawerOpen === 'function' ? verApi.isPinDrawerOpen() : false;
+          drawerBtn.style.background = dOpen ? '#EEF2FF' : '';
+          drawerBtn.style.color = dOpen ? '#4F46E5' : '';
+        }
+      }
+      nav.classList.add('on');
+      if (pop.classList.contains('on') && popMode) {
+        renderPop(popMode);
+        positionPlayPop(nav.querySelector(`[data-act="pick-${popMode}"]`));
+      }
+    }
+
+    nav.addEventListener('click', async (e) => {
+      const btn = e.target.closest && e.target.closest('[data-act]');
+      if (!btn) return;
+      const act = btn.getAttribute('data-act');
+      if (act === 'toggle-ver-pop') {
+        closePop();
+        const api = window.__yayiVerApi;
+        if (api && api.togglePopoverAt) {
+          api.togglePopoverAt(btn, async () => {
+            if (!isFullscreenPreviewMode()) return;
+            await loadPlayData(true);
+            if (!isFullscreenPreviewMode()) return;
+            const flat = playData ? playData.flat : [];
+            if (api.isOnlyMarked() && flat.length && !flat.some((b) => b.hash === currentPlayHash())) {
+              goToBoard(flat[0]);
+            } else {
+              syncPlayUI(true);
+            }
+          });
+        }
+        return;
+      }
+      if (act === 'toggle-play-pins') {
+        const api = window.__yayiVerApi;
+        if (api && api.toggleShowPins) {
+          api.toggleShowPins();
+          syncPlayUI(false);
+        }
+        return;
+      }
+      if (act === 'toggle-play-drawer') {
+        const api = window.__yayiVerApi;
+        if (api && api.togglePinDrawer) {
+          await api.togglePinDrawer();
+          syncPlayUI(false);
+        }
+        return;
+      }
+      if (act === 'pick-page' || act === 'pick-board') {
+        const mode = act === 'pick-page' ? 'page' : 'board';
+        if (pop.classList.contains('on') && popMode === mode) {
+          closePop();
+        } else {
+          await loadPlayData(true);
+          popMode = mode;
+          renderPop(mode);
+          pop.classList.add('on');
+          positionPlayPop(btn);
+        }
+        return;
+      }
+      if (!playData) await loadPlayData(true);
+      const { activeHash, curPage } = currentContext();
+      const boards = curPage ? curPage.boards : [];
+      if (boards.length < 2) return;
+      const curIdx = boards.findIndex((b) => b.hash === activeHash);
+      const base = curIdx >= 0 ? curIdx : 0;
+      const target = act === 'prev'
+        ? boards[(base - 1 + boards.length) % boards.length]
+        : boards[(base + 1) % boards.length];
+      goToBoard(target);
+    });
+
+    document.addEventListener('mousedown', (e) => {
+      if (!pop.classList.contains('on')) return;
+      if (pop.contains(e.target) || nav.contains(e.target)) return;
+      closePop();
+    }, true);
+
+    let lastKey = '';
+    const checkPlayState = () => {
+      const isPlay = isFullscreenPreviewMode();
+      if (isPlay && (!nav.isConnected || nav.classList.contains('floating'))) {
+        mountPlayNavIntoBar();
+      }
+      const key = (isPlay ? '1' : '0') + '|' + (location.hash || '');
+      if (key === lastKey) return;
+      lastKey = key;
+      syncPlayUI(false);
+    };
+
+    // 编辑器可能用 history.replaceState / pushState 改 hash（不会触发 hashchange），这里一并拦截
+    try {
+      const origPush = history.pushState;
+      const origReplace = history.replaceState;
+      history.pushState = function () {
+        const r = origPush.apply(this, arguments);
+        setTimeout(checkPlayState, 0);
+        return r;
+      };
+      history.replaceState = function () {
+        const r = origReplace.apply(this, arguments);
+        setTimeout(checkPlayState, 0);
+        return r;
+      };
+    } catch (e) {}
+
+    window.__yayiRefreshPlayUI = () => {
+      if (isFullscreenPreviewMode()) syncPlayUI(false);
+    };
+    window.addEventListener('hashchange', checkPlayState);
+    window.addEventListener('popstate', checkPlayState);
+    new MutationObserver(checkPlayState).observe(document.body, { childList: true, subtree: true });
+    setInterval(checkPlayState, 300);
+    syncPlayUI(true);
+  }
+
+  // ------------------------------------------------- 版本改动标记、筛选与原生导出 HTML 融合
+  function installVersionManager() {
+    const ONLY_KEY = 'yayi-ver-only-marked-v1';
+    const VIEW_KEY = 'yayi-ver-view-' + M[1];
+    const initParams = new URLSearchParams(location.search || '');
+    let pendingUrlVer = (initParams.get('yayiVer') || '').trim();
+    let onlyMarked = false;
+    try { onlyMarked = sessionStorage.getItem(ONLY_KEY) === '1'; } catch (e) {}
+    const urlOnlyParam = initParams.get('yayiOnly');
+    if (urlOnlyParam === '1' || urlOnlyParam === 'true') {
+      onlyMarked = true;
+      try { sessionStorage.setItem(ONLY_KEY, '1'); } catch (e) {}
+    } else if (urlOnlyParam === '0' || urlOnlyParam === 'false') {
+      onlyMarked = false;
+      try { sessionStorage.setItem(ONLY_KEY, '0'); } catch (e) {}
+    }
+
+    function canEditVersions() {
+      if (window.__baoyuHistory && window.__baoyuHistory.preview) return false;
+      if (/\/v\/\d+\//.test(location.pathname)) return false;
+      const s = window.__baoyuShare;
+      if (!s || !s.role) return true;
+      return s.role === 'editor' || s.role === 'owner' || s.role === 'admin';
+    }
+
+    let canvasData = null;
+    let verState = null;
+    let showNewVerForm = false;
+    let editingVerId = '';
+    let confirmDelVerId = '';
+    let saving = false;
+    let pendingSave = false;
+    let pinMode = false;
+    let showPins = true;
+    let activePinId = '';
+    let pinDrawerOpen = false;
+    let draggingPin = null;
+    try { showPins = sessionStorage.getItem('yayi-ver-show-pins-v1') !== '0'; } catch (e) {}
+
+    function escH(s) {
+      return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function normalizeVersions(canvas) {
+      const pages = Array.isArray(canvas.pages) ? canvas.pages : [];
+      const pageIds = pages.map((p) => p.id).filter(Boolean);
+      const raw = canvas.yayiVersions && typeof canvas.yayiVersions === 'object' ? canvas.yayiVersions : null;
+      let list = raw && Array.isArray(raw.list) ? raw.list.map((v) => ({
+        id: String(v.id || v.name || 'v1.0'),
+        name: String(v.name || v.id || 'v1.0'),
+        createdAt: v.createdAt || new Date().toISOString(),
+        boards: Array.isArray(v.boards) ? Array.from(new Set(v.boards.filter(Boolean))) : [],
+        newPages: Array.isArray(v.newPages) ? Array.from(new Set(v.newPages.filter(Boolean))) : [],
+        removedNewPages: Array.isArray(v.removedNewPages) ? Array.from(new Set(v.removedNewPages.filter(Boolean))) : [],
+        baselinePageIds: Array.isArray(v.baselinePageIds) ? v.baselinePageIds.slice() : pageIds.slice(),
+        pins: Array.isArray(v.pins) ? v.pins
+          .filter((p) => p && p.file && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)))
+          .map((p) => ({
+            id: String(p.id || ('pin_' + Math.random().toString(36).slice(2, 8))),
+            file: String(p.file),
+            x: Math.max(1, Math.min(99, Number(p.x))),
+            y: Math.max(1, Math.min(99, Number(p.y))),
+            elTag: String(p.elTag || ''),
+            elText: String(p.elText || ''),
+            selector: String(p.selector || ''),
+            note: String(p.note || ''),
+            ...(p.customPos ? { customPos: true } : {}),
+          })) : [],
+      })) : [];
+      if (!list.length) {
+        list = [{
+          id: 'v1.0',
+          name: 'v1.0',
+          createdAt: new Date().toISOString(),
+          boards: [],
+          newPages: [],
+          removedNewPages: [],
+          baselinePageIds: pageIds.slice(),
+          pins: [],
+        }];
+      }
+      let savedViewId = '';
+      if (pendingUrlVer) {
+        const hit = list.find((v) => v.id === pendingUrlVer || v.name === pendingUrlVer);
+        if (hit) {
+          savedViewId = hit.id;
+          try { sessionStorage.setItem(VIEW_KEY, hit.id); } catch (e) {}
+        }
+        pendingUrlVer = '';
+      } else if (!canEditVersions()) {
+        try { savedViewId = sessionStorage.getItem(VIEW_KEY) || ''; } catch (e) {}
+      }
+      const curId = (savedViewId && list.some((v) => v.id === savedViewId))
+        ? savedViewId
+        : ((raw && raw.current && list.some((v) => v.id === raw.current)) ? raw.current : list[0].id);
+      return { current: curId, list };
+    }
+
+    function activeVer() {
+      if (!verState || !verState.list.length) return null;
+      return verState.list.find((v) => v.id === verState.current) || verState.list[0];
+    }
+
+    function getEffectiveNewPageIds(ver, canvas) {
+      if (!ver || !canvas) return new Set();
+      const pages = Array.isArray(canvas.pages) ? canvas.pages : [];
+      const base = new Set(ver.baselinePageIds || []);
+      const removed = new Set(ver.removedNewPages || []);
+      const out = new Set(ver.newPages || []);
+      pages.forEach((p) => {
+        if (p && p.id && !base.has(p.id) && !removed.has(p.id)) out.add(p.id);
+      });
+      return out;
+    }
+
+    function getMarkedBoardSet() {
+      const ver = activeVer();
+      if (!ver || !canvasData) return new Set();
+      const set = new Set(ver.boards || []);
+      const newPageIds = getEffectiveNewPageIds(ver, canvasData);
+      if (newPageIds.size) {
+        const boards = canvasData.boards || {};
+        const firstId = (canvasData.pages && canvasData.pages[0] && canvasData.pages[0].id) || '';
+        Object.keys(boards).forEach((file) => {
+          const pid = boards[file]?.page || firstId;
+          if (newPageIds.has(pid)) set.add(file);
+        });
+      }
+      return set;
+    }
+
+    async function reloadCanvas(force) {
+      if (force) cache.delete('project/canvas.json');
+      const src = await getText('project/canvas.json');
+      if (!src) return false;
+      try {
+        canvasData = JSON.parse(src);
+        verState = normalizeVersions(canvasData);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function persistVersions() {
+      if (!verState || !canEditVersions()) return;
+      if (saving) {
+        pendingSave = true;
+        return;
+      }
+      saving = true;
+      try {
+        do {
+          pendingSave = false;
+          cache.delete('project/canvas.json');
+          const src = await getText('project/canvas.json');
+          if (!src) break;
+          const fresh = JSON.parse(src);
+          fresh.yayiVersions = {
+            current: verState.current,
+            list: verState.list.map((v) => ({
+              id: v.id,
+              name: v.name,
+              createdAt: v.createdAt,
+              boards: v.boards,
+              newPages: v.newPages,
+              removedNewPages: v.removedNewPages || [],
+              baselinePageIds: v.baselinePageIds,
+              pins: Array.isArray(v.pins) ? v.pins.map((p) => ({
+                id: p.id,
+                file: p.file,
+                x: p.x,
+                y: p.y,
+                elTag: p.elTag || '',
+                elText: p.elText || '',
+                selector: p.selector || '',
+                note: p.note || '',
+                ...(p.customPos ? { customPos: true } : {}),
+              })) : [],
+            })),
+          };
+          await pubVerify('project/canvas.json', JSON.stringify(fresh, null, 2) + '\n', { quiet: true });
+          cache.delete('project/canvas.json');
+          canvasData = fresh;
+        } while (pendingSave);
+      } catch (e) {
+        if (e && e.status === 403) {
+          toast('当前为只读/评论或历史预览状态，无法保存修改');
+        } else {
+          toast('保存版本标记失败：' + (e?.message || e));
+        }
+      } finally {
+        saving = false;
+      }
+    }
+
+    let verStrip = document.getElementById('__yayi_ver_strip');
+    if (!verStrip) {
+      verStrip = document.createElement('div');
+      verStrip.id = '__yayi_ver_strip';
+      verStrip.className = '__yayi-ver-strip';
+      verStrip.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+      verStrip.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+      document.body.appendChild(verStrip);
+    }
+
+    let verBtn = document.getElementById('__yayi_ver_btn');
+    if (!verBtn) {
+      verBtn = document.createElement('button');
+      verBtn.type = 'button';
+      verBtn.id = '__yayi_ver_btn';
+      verBtn.className = '__yayi-ver-btn';
+      verBtn.title = '切换版本或筛选本次改动（版本 → 页面 → 画板）';
+      verBtn.innerHTML = `<span class="__yayi-ver-cnt" id="__yayi_ver_cnt">0</span><span id="__yayi_ver_lbl">v1.0</span><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" style="opacity:.55;flex:0 0 auto"><path d="M4.5 6.5L8 10l3.5-3.5"></path></svg>`;
+      verBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+      verBtn.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+      verStrip.appendChild(verBtn);
+    } else if (verBtn.parentElement !== verStrip) {
+      verStrip.appendChild(verBtn);
+    }
+
+    let pinModeBtn = document.getElementById('__yayi_pin_mode_btn');
+    if (!pinModeBtn) {
+      pinModeBtn = document.createElement('button');
+      pinModeBtn.type = 'button';
+      pinModeBtn.id = '__yayi_pin_mode_btn';
+      pinModeBtn.className = '__yayi-pin-tbtn';
+      pinModeBtn.title = '开启后点选画板内的元素，自动在元素右上角落改动钉（无需打字）';
+      pinModeBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5l4 4-3.5 3.5-1.5 3.5-2-2-3.5 3.5M6 6.5L2.5 8l3.5 1.5"></path></svg><span id="__yayi_pin_mode_lbl">落钉</span>`;
+      pinModeBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+      pinModeBtn.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+      verStrip.appendChild(pinModeBtn);
+    }
+
+    let pinListBtn = document.getElementById('__yayi_pin_list_btn');
+    if (!pinListBtn) {
+      pinListBtn = document.createElement('button');
+      pinListBtn.type = 'button';
+      pinListBtn.id = '__yayi_pin_list_btn';
+      pinListBtn.className = '__yayi-pin-tbtn';
+      pinListBtn.title = '查看当前版本改动点清单 / 一键复制给 AI 补全描述';
+      pinListBtn.innerHTML = `<span>改动点</span><span class="__yayi-pin-tcnt" id="__yayi_pin_list_cnt">0</span>`;
+      pinListBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+      pinListBtn.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+      verStrip.appendChild(pinListBtn);
+    }
+
+    let verPop = document.getElementById('__yayi_ver_pop');
+    if (!verPop) {
+      verPop = document.createElement('div');
+      verPop.id = '__yayi_ver_pop';
+      verPop.className = '__yayi-ver-pop';
+      verPop.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+      verPop.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+      document.body.appendChild(verPop);
+    }
+
+    let onExternalChange = null;
+
+    function mountVerBtn() {
+      const pagesBtn = document.querySelector('[data-testid="dc-pages"]');
+      const startCard = document.querySelector('.tb-card-start');
+      const isPlay = /^#play-/.test(location.hash || '') && !pagesBtn;
+      if (isPlay || !pagesBtn || !startCard) {
+        verStrip.classList.remove('on');
+        verBtn.classList.remove('on');
+        if (pinMode) setPinMode(false);
+        if (startCard && startCard.dataset.yayiShifted) {
+          startCard.style.marginLeft = '';
+          delete startCard.dataset.yayiShifted;
+        }
+        return;
+      }
+      // 编辑态：把版本+改动钉胶囊放到页面下拉最左侧（通过给 .tb-card-start 留出左侧间距，不侵入 React DOM）
+      const editable = canEditVersions();
+      const ver = activeVer();
+      const pinCnt = (ver && Array.isArray(ver.pins)) ? ver.pins.length : 0;
+      pinModeBtn.style.display = editable ? 'inline-flex' : 'none';
+      pinListBtn.style.display = (editable || pinCnt > 0) ? 'inline-flex' : 'none';
+      verStrip.classList.add('on');
+      verBtn.classList.add('on');
+      const r = startCard.getBoundingClientRect();
+      if (r.height > 0) {
+        const h = Math.round(r.height) + 'px';
+        verBtn.style.height = h;
+        pinModeBtn.style.height = h;
+        pinListBtn.style.height = h;
+        verStrip.style.left = '12px';
+        verStrip.style.top = Math.round(r.top) + 'px';
+      }
+      const stripW = verStrip.offsetWidth || verBtn.offsetWidth || 86;
+      const desiredMargin = (12 + stripW + 8) + 'px';
+      if (startCard.style.marginLeft !== desiredMargin) {
+        startCard.style.marginLeft = desiredMargin;
+        startCard.dataset.yayiShifted = '1';
+      }
+    }
+
+    function updateVerBtnLabel() {
+      const ver = activeVer();
+      const cnt = getMarkedBoardSet().size;
+      const pinCnt = (ver && Array.isArray(ver.pins)) ? ver.pins.length : 0;
+      const lbl = document.getElementById('__yayi_ver_lbl');
+      const cntEl = document.getElementById('__yayi_ver_cnt');
+      const pinCntEl = document.getElementById('__yayi_pin_list_cnt');
+      const pinModeLbl = document.getElementById('__yayi_pin_mode_lbl');
+      if (lbl) lbl.textContent = ver ? ver.name : 'v1.0';
+      if (cntEl) cntEl.textContent = String(cnt);
+      if (pinCntEl) pinCntEl.textContent = String(pinCnt);
+      if (pinModeLbl) pinModeLbl.textContent = pinMode ? '落钉中' : '落钉';
+      verBtn.classList.toggle('filtering', !!onlyMarked);
+      pinModeBtn.classList.toggle('on', !!pinMode);
+      pinListBtn.classList.toggle('on', !!pinDrawerOpen);
+    }
+
+    function positionVerPop(anchorEl) {
+      const r = (anchorEl || verBtn).getBoundingClientRect();
+      const w = verPop.offsetWidth || 304;
+      let left = r.left;
+      if (left + w > window.innerWidth - 10) left = window.innerWidth - w - 10;
+      verPop.style.left = Math.max(10, Math.round(left)) + 'px';
+      verPop.style.top = Math.round(r.bottom + 6) + 'px';
+    }
+
+    let verOverlay = document.getElementById('__yayi_ver_overlay');
+    if (!verOverlay) {
+      verOverlay = document.createElement('div');
+      verOverlay.id = '__yayi_ver_overlay';
+      verOverlay.className = '__yayi-ver-overlay';
+      document.body.appendChild(verOverlay);
+    }
+    const pinMap = new Map(); // file -> flag button
+    const cpinMap = new Map(); // pin.id -> change pin button
+
+    // ----------------------------------------- 版本级画板内改动钉（元素角落吸附 + 清单 + AI 联动）
+    let pinShield = document.getElementById('__yayi_pin_shield');
+    if (!pinShield) {
+      pinShield = document.createElement('div');
+      pinShield.id = '__yayi_pin_shield';
+      pinShield.className = '__yayi-pin-shield';
+      document.body.appendChild(pinShield);
+    }
+
+    let pinBanner = document.getElementById('__yayi_pin_banner');
+    if (!pinBanner) {
+      pinBanner = document.createElement('div');
+      pinBanner.id = '__yayi_pin_banner';
+      pinBanner.className = '__yayi-pin-banner';
+      pinBanner.innerHTML = `<span>🎯 选元素落钉：点击画板内任意元素即可在右上角落钉（无需打字，按 Esc 退出）</span><button type="button" id="__yayi_pin_exit">完成落钉</button>`;
+      pinBanner.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+      pinBanner.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+      document.body.appendChild(pinBanner);
+    }
+
+    let pinHoverBox = document.getElementById('__yayi_pin_hbox');
+    if (!pinHoverBox) {
+      pinHoverBox = document.createElement('div');
+      pinHoverBox.id = '__yayi_pin_hbox';
+      pinHoverBox.className = '__yayi-pin-hbox';
+      pinHoverBox.innerHTML = `<div class="__yayi-pin-ghost" id="__yayi_pin_ghost">+</div>`;
+      document.body.appendChild(pinHoverBox);
+    }
+
+    let cpinPop = document.getElementById('__yayi_cpin_pop');
+    if (!cpinPop) {
+      cpinPop = document.createElement('div');
+      cpinPop.id = '__yayi_cpin_pop';
+      cpinPop.className = '__yayi-cpin-pop';
+      cpinPop.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+      cpinPop.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+      document.body.appendChild(cpinPop);
+    }
+
+    let cpinDrawer = document.getElementById('__yayi_cpin_drawer');
+    if (!cpinDrawer) {
+      cpinDrawer = document.createElement('div');
+      cpinDrawer.id = '__yayi_cpin_drawer';
+      cpinDrawer.className = '__yayi-cpin-drawer';
+      cpinDrawer.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+      cpinDrawer.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+      document.body.appendChild(cpinDrawer);
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          ta.remove();
+        });
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+      return Promise.resolve();
+    }
+
+    function boardDisplayTitle(file) {
+      const b = canvasData && canvasData.boards && canvasData.boards[file];
+      return (b && b.title) || String(file || '').replace(/\.dc\.html$/i, '');
+    }
+
+    function buildShortSelector(el) {
+      if (!el || el.nodeType !== 1) return '';
+      const parts = [];
+      let cur = el;
+      let depth = 0;
+      while (cur && cur.nodeType === 1 && depth < 3) {
+        const tag = (cur.tagName || '').toLowerCase();
+        if (!tag || tag === 'html' || tag === 'body') break;
+        if (cur.id && /^[A-Za-z_][\w-]{0,30}$/.test(cur.id)) {
+          parts.unshift('#' + cur.id);
+          break;
+        }
+        let seg = tag;
+        const cls = typeof cur.className === 'string'
+          ? cur.className.trim().split(/\s+/).filter((c) => c && c.length <= 28 && !/^(hover|active|focus)/.test(c)).slice(0, 2)
+          : [];
+        if (cls.length) seg += '.' + cls.join('.');
+        const parent = cur.parentElement;
+        if (parent) {
+          const same = Array.from(parent.children).filter((c) => c.tagName === cur.tagName);
+          if (same.length > 1) seg += `:nth-of-type(${same.indexOf(cur) + 1})`;
+        }
+        parts.unshift(seg);
+        cur = parent;
+        depth++;
+      }
+      return parts.join(' > ');
+    }
+
+    function extractElLabel(el) {
+      if (!el || el.nodeType !== 1) return '';
+      const raw = (el.getAttribute('aria-label')
+        || el.getAttribute('placeholder')
+        || el.getAttribute('title')
+        || el.getAttribute('alt')
+        || el.innerText
+        || el.textContent
+        || '').replace(/\s+/g, ' ').trim();
+      if (!raw) return (el.tagName || '').toLowerCase();
+      return raw.length > 36 ? raw.slice(0, 36) + '…' : raw;
+    }
+
+    function pickElementAt(clientX, clientY) {
+      const frames = Array.from(document.querySelectorAll('[data-testid^="mega-artboard-frame-"]'));
+      let hitFrame = null;
+      let hitFile = '';
+      let hitRect = null;
+      for (let i = frames.length - 1; i >= 0; i--) {
+        const f = frames[i];
+        const r = f.getBoundingClientRect();
+        if (r.width < 20 || r.height < 12) continue;
+        if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+          hitFrame = f;
+          hitFile = (f.getAttribute('data-testid') || '').replace(/^mega-artboard-frame-/, '');
+          hitRect = r;
+          break;
+        }
+      }
+      if (!hitFrame || !hitFile || !hitRect) return null;
+
+      // 默认兜底：直接落在鼠标点
+      let res = {
+        file: hitFile,
+        frame: hitFrame,
+        x: Math.max(1, Math.min(99, Number((((clientX - hitRect.left) / hitRect.width) * 100).toFixed(2)))),
+        y: Math.max(1, Math.min(99, Number((((clientY - hitRect.top) / hitRect.height) * 100).toFixed(2)))),
+        box: null,
+        elTag: '',
+        elText: '',
+        selector: '',
+      };
+
+      const ifr = hitFrame.querySelector('iframe');
+      if (ifr) {
+        try {
+          const doc = ifr.contentDocument;
+          const ir = ifr.getBoundingClientRect();
+          if (doc && ir.width > 10 && ir.height > 10) {
+            const ow = ifr.offsetWidth || ir.width;
+            const oh = ifr.offsetHeight || ir.height;
+            const sx = ir.width / ow;
+            const sy = ir.height / oh;
+            const lx = (clientX - ir.left) / sx;
+            const ly = (clientY - ir.top) / sy;
+            let el = doc.elementFromPoint(lx, ly);
+            if (el && el.nodeType === 1) {
+              const tag = (el.tagName || '').toLowerCase();
+              const er = el.getBoundingClientRect();
+              const tooBig = tag === 'html' || tag === 'body' || el.id === '__k'
+                || (er.width >= ow * 0.86 && er.height >= oh * 0.86);
+              if (!tooBig && er.width >= 6 && er.height >= 6) {
+                const screenLeft = ir.left + er.left * sx;
+                const screenTop = ir.top + er.top * sy;
+                const screenW = er.width * sx;
+                const screenH = er.height * sy;
+                const cornerX = screenLeft + screenW;
+                const cornerY = screenTop;
+                res.x = Math.max(1, Math.min(99, Number((((cornerX - hitRect.left) / hitRect.width) * 100).toFixed(2))));
+                res.y = Math.max(1, Math.min(99, Number((((cornerY - hitRect.top) / hitRect.height) * 100).toFixed(2))));
+                res.box = { left: screenLeft, top: screenTop, width: screenW, height: screenH };
+                res.elTag = tag;
+                res.elText = extractElLabel(el);
+                res.selector = buildShortSelector(el);
+              }
+            }
+          }
+        } catch (e) {}
+      }
+      return res;
+    }
+
+    function setPinMode(next) {
+      const editable = canEditVersions();
+      pinMode = editable ? !!next : false;
+      pinShield.classList.toggle('on', pinMode);
+      pinBanner.classList.toggle('on', pinMode);
+      if (!pinMode) {
+        pinHoverBox.classList.remove('on');
+      } else {
+        showPins = true;
+        try { sessionStorage.setItem('yayi-ver-show-pins-v1', '1'); } catch (e) {}
+        closePinPop();
+        verPop.classList.remove('on');
+      }
+      updateVerBtnLabel();
+      applyCanvasVisuals();
+    }
+
+    function closePinPop() {
+      activePinId = '';
+      cpinPop.classList.remove('on');
+      if (pinDrawerOpen) renderPinDrawer();
+    }
+
+    function openPinPop(pinId, anchorX, anchorY) {
+      const ver = activeVer();
+      if (!ver || !Array.isArray(ver.pins)) return;
+      const idx = ver.pins.findIndex((p) => p.id === pinId);
+      if (idx < 0) return;
+      const pin = ver.pins[idx];
+      activePinId = pin.id;
+      const editable = canEditVersions();
+      const label = pin.elText || pin.elTag || boardDisplayTitle(pin.file);
+
+      cpinPop.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0">
+            <span class="__yayi-cpin-dnum ${pin.note.trim() ? '' : 'draft'}" style="margin-top:0">${idx + 1}</span>
+            <span style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escH(label)}">${escH(label)}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto">
+            ${editable ? `<button type="button" id="__yayi_cpin_del" style="border:0;background:transparent;color:#EF4444;font-size:11.5px;cursor:pointer;padding:0">删除</button>` : ''}
+            <button type="button" id="__yayi_cpin_cls" style="border:0;background:transparent;color:inherit;opacity:.6;font-size:13px;cursor:pointer;padding:0">✕</button>
+          </div>
+        </div>
+        ${editable
+          ? `<textarea id="__yayi_cpin_ta" placeholder="留空也可以，定稿时点「复制给 AI 补全描述」统一生成…">${escH(pin.note || '')}</textarea>
+             <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+               <span style="font-size:11px;opacity:.58">⌘/Ctrl + Enter 保存</span>
+               <button type="button" id="__yayi_cpin_save" class="__yayi-ver-sbtn pri">保存</button>
+             </div>`
+          : `<div style="font-size:12.5px;line-height:1.55;white-space:pre-wrap">${pin.note.trim() ? escH(pin.note) : '<span style="opacity:.55">（待补充改动说明）</span>'}</div>`
+        }
+      `;
+
+      cpinPop.classList.add('on');
+      const popW = cpinPop.offsetWidth || 276;
+      const popH = cpinPop.offsetHeight || 150;
+      let left = (anchorX != null ? anchorX + 16 : window.innerWidth / 2 - popW / 2);
+      let top = (anchorY != null ? anchorY - 12 : 96);
+      if (left + popW > window.innerWidth - 12) left = Math.max(12, (anchorX != null ? anchorX - popW - 16 : window.innerWidth - popW - 12));
+      if (top + popH > window.innerHeight - 12) top = Math.max(60, window.innerHeight - popH - 12);
+      if (top < 60) top = 60;
+      cpinPop.style.left = Math.round(left) + 'px';
+      cpinPop.style.top = Math.round(top) + 'px';
+
+      const clsBtn = cpinPop.querySelector('#__yayi_cpin_cls');
+      if (clsBtn) clsBtn.addEventListener('click', () => closePinPop());
+
+      const delBtn = cpinPop.querySelector('#__yayi_cpin_del');
+      if (delBtn) {
+        delBtn.addEventListener('click', async () => {
+          ver.pins = (ver.pins || []).filter((p) => p.id !== pin.id);
+          closePinPop();
+          syncAll();
+          toast('已删除改动钉');
+          await persistVersions();
+        });
+      }
+
+      const ta = cpinPop.querySelector('#__yayi_cpin_ta');
+      const saveBtn = cpinPop.querySelector('#__yayi_cpin_save');
+      if (ta && saveBtn) {
+        const doSave = async () => {
+          pin.note = String(ta.value || '').trim();
+          closePinPop();
+          syncAll();
+          await persistVersions();
+        };
+        saveBtn.addEventListener('click', doSave);
+        ta.addEventListener('keydown', (ev) => {
+          if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') {
+            ev.preventDefault();
+            doSave();
+          } else if (ev.key === 'Escape') {
+            ev.preventDefault();
+            closePinPop();
+          }
+        });
+        setTimeout(() => { try { ta.focus(); } catch (e) {} }, 10);
+      }
+
+      if (pinDrawerOpen) renderPinDrawer();
+    }
+
+    function buildAiFillPrompt() {
+      const ver = activeVer();
+      if (!ver) return '';
+      const pins = Array.isArray(ver.pins) ? ver.pins : [];
+      const empties = pins.map((p, i) => ({ p, num: i + 1 })).filter(({ p }) => !p.note.trim());
+      const lines = [
+        `请帮我为当前设计版本「${ver.name}」（version id: ${ver.id}）中未填写描述的改动钉补全简短说明（每条 15~35 字，直接写改了什么，并直接写回 project/canvas.json 对应 pin.note）：`,
+        '',
+      ];
+      empties.forEach(({ p, num }) => {
+        const bTitle = boardDisplayTitle(p.file);
+        const anchor = [p.elText ? `元素文案「${p.elText}」` : '', p.selector ? `选择器 \`${p.selector}\`` : '', `坐标 (${p.x}%, ${p.y}%)`].filter(Boolean).join('，');
+        lines.push(`- 钉 #${num}（id: ${p.id}）｜画板：${bTitle}（${p.file}）｜${anchor}`);
+      });
+      return lines.join('\n');
+    }
+
+    function buildPrdOutlineMarkdown() {
+      const ver = activeVer();
+      if (!ver) return '';
+      const pins = Array.isArray(ver.pins) ? ver.pins : [];
+      const boardsMap = (canvasData && canvasData.boards) || {};
+      const pages = (canvasData && Array.isArray(canvasData.pages)) ? canvasData.pages : [];
+      const pageNameById = new Map(pages.map((pg) => [pg.id, pg.name || pg.id]));
+      const firstPageId = (pages[0] && pages[0].id) || '';
+
+      const byBoard = new Map();
+      pins.forEach((p, i) => {
+        if (!byBoard.has(p.file)) byBoard.set(p.file, []);
+        byBoard.get(p.file).push({ p, num: i + 1 });
+      });
+
+      const lines = [`## ${ver.name} 迭代改动清单（共 ${pins.length} 处）`, ''];
+      byBoard.forEach((items, file) => {
+        const pid = (boardsMap[file] && boardsMap[file].page) || firstPageId;
+        const pName = pageNameById.get(pid) || '';
+        const bTitle = boardDisplayTitle(file);
+        lines.push(`### ${pName ? `${pName} / ` : ''}${bTitle}`);
+        items.forEach(({ p, num }) => {
+          const anchor = p.elText ? `**${p.elText}**：` : '';
+          const desc = p.note.trim() || '（待补充说明）';
+          lines.push(`${num}. ${anchor}${desc}`);
+        });
+        lines.push('');
+      });
+      return lines.join('\n').trim();
+    }
+
+    function renderPinDrawer() {
+      if (!pinDrawerOpen) {
+        cpinDrawer.classList.remove('on');
+        return;
+      }
+      const ver = activeVer();
+      const pins = (ver && Array.isArray(ver.pins)) ? ver.pins : [];
+      const editable = canEditVersions();
+      const emptyCount = pins.filter((p) => !p.note.trim()).length;
+
+      const byBoard = new Map();
+      pins.forEach((p, idx) => {
+        if (!byBoard.has(p.file)) byBoard.set(p.file, []);
+        byBoard.get(p.file).push({ p, idx });
+      });
+
+      let listHtml = '';
+      if (!pins.length) {
+        listHtml = `<div style="padding:28px 12px;text-align:center;font-size:12px;opacity:.6;line-height:1.6">${editable ? '当前版本还没有改动钉。<br/>点左上角「落钉」后，点选画板里的元素即可标记。' : '当前版本暂无画板内改动点。'}</div>`;
+      } else {
+        byBoard.forEach((items, file) => {
+          listHtml += `<div class="__yayi-cpin-dgrp" title="${escH(file)}">${escH(boardDisplayTitle(file))}</div>`;
+          items.forEach(({ p, idx }) => {
+            const isDraft = !p.note.trim();
+            const isOn = activePinId === p.id;
+            const label = p.elText || p.elTag || '画板位置';
+            listHtml += `
+              <div class="__yayi-cpin-drow ${isOn ? 'on' : ''}" data-cpin-row="${escH(p.id)}">
+                <span class="__yayi-cpin-dnum ${isDraft ? 'draft' : ''}">${idx + 1}</span>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(label)}</div>
+                  <div style="font-size:11.5px;margin-top:2px;line-height:1.45;opacity:${isDraft ? '.55' : '.82'};${isDraft ? 'font-style:italic' : ''}">${isDraft ? '待定稿后由 AI 补全描述…' : escH(p.note)}</div>
+                </div>
+              </div>
+            `;
+          });
+        });
+      }
+
+      cpinDrawer.innerHTML = `
+        <div class="__yayi-cpin-dhd">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0">
+            <span style="font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(ver ? ver.name : 'v1.0')} 改动点</span>
+            <span style="font-size:11px;opacity:.6">(${pins.length})</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex:0 0 auto">
+            <button type="button" id="__yayi_cpin_eye" class="__yayi-ver-sbtn">${showPins ? '隐藏钉子' : '显示钉子'}</button>
+            <button type="button" id="__yayi_cpin_dcls" style="border:0;background:transparent;color:inherit;opacity:.6;font-size:14px;cursor:pointer;padding:0 2px">✕</button>
+          </div>
+        </div>
+        <div class="__yayi-cpin-dlist">${listHtml}</div>
+        <div class="__yayi-cpin-dft">
+          ${editable && emptyCount > 0 ? `<button type="button" id="__yayi_cpin_ai" class="__yayi-cpin-actbtn pri">✨ 复制给 AI 补全 ${emptyCount} 处空白描述</button>` : ''}
+          ${pins.length > 0 ? `<button type="button" id="__yayi_cpin_prd" class="__yayi-cpin-actbtn">📋 复制为 PRD 改动提纲</button>` : ''}
+        </div>
+      `;
+      cpinDrawer.classList.add('on');
+
+      const eyeBtn = cpinDrawer.querySelector('#__yayi_cpin_eye');
+      if (eyeBtn) eyeBtn.addEventListener('click', () => {
+        showPins = !showPins;
+        try { sessionStorage.setItem('yayi-ver-show-pins-v1', showPins ? '1' : '0'); } catch (e) {}
+        if (!showPins) closePinPop();
+        applyCanvasVisuals();
+        renderPinDrawer();
+      });
+
+      const dcls = cpinDrawer.querySelector('#__yayi_cpin_dcls');
+      if (dcls) dcls.addEventListener('click', () => {
+        pinDrawerOpen = false;
+        cpinDrawer.classList.remove('on');
+        updateVerBtnLabel();
+      });
+
+      const aiBtn = cpinDrawer.querySelector('#__yayi_cpin_ai');
+      if (aiBtn) aiBtn.addEventListener('click', () => {
+        const promptText = buildAiFillPrompt();
+        copyTextSafe(promptText).then(() => toast('已复制 AI 补全指令，直接发给 AI 即可自动写回描述'));
+      });
+
+      const prdBtn = cpinDrawer.querySelector('#__yayi_cpin_prd');
+      if (prdBtn) prdBtn.addEventListener('click', () => {
+        const md = buildPrdOutlineMarkdown();
+        copyTextSafe(md).then(() => toast('已复制 PRD 改动提纲（Markdown）'));
+      });
+
+      cpinDrawer.querySelectorAll('[data-cpin-row]').forEach((row) => {
+        row.addEventListener('click', () => {
+          const pid = row.getAttribute('data-cpin-row');
+          if (!pid) return;
+          showPins = true;
+          try { sessionStorage.setItem('yayi-ver-show-pins-v1', '1'); } catch (e) {}
+          const curV = activeVer();
+          const targetPin = curV && Array.isArray(curV.pins) ? curV.pins.find((x) => x.id === pid) : null;
+          const isPlayNow = /^#play-/.test(location.hash || '') && !document.querySelector('[data-testid="dc-pages"]');
+          if (isPlayNow && targetPin && targetPin.file) {
+            const wantHash = '#play-' + stableAnchorHash(targetPin.file);
+            if (location.hash !== wantHash) {
+              location.hash = wantHash;
+              setTimeout(() => {
+                applyCanvasVisuals();
+                const btn2 = cpinMap.get(pid);
+                if (btn2 && btn2.style.display !== 'none') {
+                  const br2 = btn2.getBoundingClientRect();
+                  openPinPop(pid, br2.left + br2.width / 2, br2.top + br2.height / 2);
+                } else {
+                  openPinPop(pid, window.innerWidth - 340, 120);
+                }
+              }, 160);
+              return;
+            }
+          }
+          applyCanvasVisuals();
+          const btn = cpinMap.get(pid);
+          if (btn && btn.style.display !== 'none') {
+            const br = btn.getBoundingClientRect();
+            openPinPop(pid, br.left + br.width / 2, br.top + br.height / 2);
+          } else {
+            openPinPop(pid, window.innerWidth - 340, 120);
+          }
+        });
+      });
+    }
+
+    pinBanner.querySelector('#__yayi_pin_exit')?.addEventListener('click', () => setPinMode(false));
+    pinModeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setPinMode(!pinMode);
+    });
+    pinListBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      pinDrawerOpen = !pinDrawerOpen;
+      if (pinDrawerOpen) await reloadCanvas(true);
+      updateVerBtnLabel();
+      renderPinDrawer();
+    });
+
+    pinShield.addEventListener('mousemove', (e) => {
+      if (!pinMode) return;
+      const hit = pickElementAt(e.clientX, e.clientY);
+      const ver = activeVer();
+      const nextNum = ((ver && Array.isArray(ver.pins)) ? ver.pins.length : 0) + 1;
+      const ghost = document.getElementById('__yayi_pin_ghost');
+      if (ghost) ghost.textContent = String(nextNum);
+      if (hit && hit.box) {
+        pinHoverBox.style.left = Math.round(hit.box.left - 2) + 'px';
+        pinHoverBox.style.top = Math.round(hit.box.top - 2) + 'px';
+        pinHoverBox.style.width = Math.round(hit.box.width + 4) + 'px';
+        pinHoverBox.style.height = Math.round(hit.box.height + 4) + 'px';
+        pinHoverBox.classList.add('on');
+      } else {
+        pinHoverBox.classList.remove('on');
+      }
+    });
+
+    pinShield.addEventListener('mouseleave', () => {
+      pinHoverBox.classList.remove('on');
+    });
+
+    pinShield.addEventListener('click', async (e) => {
+      if (!pinMode || !canEditVersions()) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const hit = pickElementAt(e.clientX, e.clientY);
+      if (!hit) {
+        toast('请点击画板内的元素或位置');
+        return;
+      }
+      if (!canvasData) await reloadCanvas(true);
+      const ver = activeVer();
+      if (!ver) return;
+      if (!Array.isArray(ver.pins)) ver.pins = [];
+      const newPin = {
+        id: 'pin_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        file: hit.file,
+        x: hit.x,
+        y: hit.y,
+        elTag: hit.elTag || '',
+        elText: hit.elText || '',
+        selector: hit.selector || '',
+        note: '',
+      };
+      ver.pins.push(newPin);
+      // 自动将该画板标记为当前版本改动，保持旗帜、筛选、导出一致
+      if (!Array.isArray(ver.boards)) ver.boards = [];
+      if (!ver.boards.includes(hit.file)) ver.boards.push(hit.file);
+      syncAll();
+      toast(`已落钉 #${ver.pins.length}${hit.elText ? `（${hit.elText}）` : ''}，可继续点选或按 Esc 退出`);
+      await persistVersions();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (pinMode) setPinMode(false);
+        else if (cpinPop.classList.contains('on')) closePinPop();
+      }
+    });
+
+    document.addEventListener('mousedown', (e) => {
+      if (!cpinPop.classList.contains('on')) return;
+      if (cpinPop.contains(e.target)) return;
+      if (e.target.closest && (e.target.closest('.__yayi-cpin') || e.target.closest('.__yayi-cpin-drawer'))) return;
+      closePinPop();
+    }, true);
+
+    window.addEventListener('mousemove', (e) => {
+      if (!draggingPin) return;
+      const dx = e.clientX - draggingPin.startX;
+      const dy = e.clientY - draggingPin.startY;
+      if (!draggingPin.moved && Math.hypot(dx, dy) > 4) draggingPin.moved = true;
+      if (!draggingPin.moved) return;
+      const escFile = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(draggingPin.pin.file) : draggingPin.pin.file.replace(/"/g, '\\"');
+      const frame = document.querySelector(`[data-testid="mega-artboard-frame-${escFile}"]`);
+      if (!frame) return;
+      const r = frame.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      draggingPin.pin.x = Math.max(1, Math.min(99, Number((((e.clientX - r.left) / r.width) * 100).toFixed(2))));
+      draggingPin.pin.y = Math.max(1, Math.min(99, Number((((e.clientY - r.top) / r.height) * 100).toFixed(2))));
+      applyCanvasVisuals();
+    });
+
+    window.addEventListener('mouseup', async () => {
+      if (!draggingPin) return;
+      const cur = draggingPin;
+      draggingPin = null;
+      if (cur.moved) {
+        cur.pin.customPos = true;
+        delete cur.pin._playElCache;
+        await persistVersions();
+      } else {
+        const br = cur.btn.getBoundingClientRect();
+        openPinPop(cur.pin.id, br.left + br.width / 2, br.top + br.height / 2);
+      }
+    });
+
+    async function toggleBoardMarked(file) {
+      if (!canEditVersions()) return;
+      if (!canvasData) await reloadCanvas(true);
+      const ver = activeVer();
+      if (!ver || !file) return;
+      const marked = getMarkedBoardSet();
+      const set = new Set(ver.boards || []);
+      if (marked.has(file)) {
+        set.delete(file);
+        // 如果该画板因为所属 Page 是「新增页」而被纳入，取消单个画板时不再强制整页新增，改为保留该页其余画板
+        const b = (canvasData.boards || {})[file];
+        const firstId = (canvasData.pages && canvasData.pages[0] && canvasData.pages[0].id) || '';
+        const pid = (b && b.page) || firstId;
+        const newPgs = getEffectiveNewPageIds(ver, canvasData);
+        if (pid && newPgs.has(pid)) {
+          ver.newPages = (ver.newPages || []).filter((x) => x !== pid);
+          if (!ver.removedNewPages) ver.removedNewPages = [];
+          if (!ver.removedNewPages.includes(pid)) ver.removedNewPages.push(pid);
+          Object.keys(canvasData.boards || {}).forEach((f) => {
+            if (f !== file && (((canvasData.boards[f] && canvasData.boards[f].page) || firstId) === pid)) {
+              set.add(f);
+            }
+          });
+        }
+      } else {
+        set.add(file);
+      }
+      ver.boards = Array.from(set);
+      syncAll();
+      await persistVersions();
+    }
+
+    function applyCanvasVisuals() {
+      if (!canvasData) return;
+      const ver = activeVer();
+      const marked = getMarkedBoardSet();
+      const isPlay = /^#play-/.test(location.hash || '') && !document.querySelector('[data-testid="dc-pages"]');
+      const seenFiles = new Set();
+
+      document.querySelectorAll('[data-testid^="mega-artboard-frame-"]').forEach((frame) => {
+        const tid = frame.getAttribute('data-testid') || '';
+        const file = tid.replace(/^mega-artboard-frame-/, '');
+        if (!file) return;
+        const isMarked = marked.has(file);
+        const shouldDim = !isPlay && onlyMarked && !isMarked;
+        frame.classList.toggle('__yayi-ver-dim', shouldDim);
+        if (!isPlay && isMarked && ver) {
+          if (frame.getAttribute('data-yayi-ver') !== '1') frame.setAttribute('data-yayi-ver', '1');
+        } else if (frame.hasAttribute('data-yayi-ver')) {
+          frame.removeAttribute('data-yayi-ver');
+        }
+
+        if (isPlay || !ver) return;
+        const editable = canEditVersions();
+        if (!editable && !isMarked) return;
+        const r = frame.getBoundingClientRect();
+        // 视口外或缩得太小的画板不显示标记按钮（扁条组件如顶部导航 h=86 缩放后高度较矮，放宽高度阈值）
+        if (r.width < 40 || r.height < 12 || r.right < 0 || r.left > window.innerWidth || r.bottom < 48 || r.top > window.innerHeight) {
+          return;
+        }
+        seenFiles.add(file);
+        let pin = pinMap.get(file);
+        if (!pin) {
+          pin = document.createElement('button');
+          pin.type = 'button';
+          pin.className = '__yayi-ver-pin';
+          pin.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+          pin.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+          pin.addEventListener('dblclick', (e) => { e.preventDefault(); e.stopPropagation(); });
+          pin.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!canEditVersions()) return;
+            toggleBoardMarked(file);
+          });
+          verOverlay.appendChild(pin);
+          pinMap.set(file, pin);
+        }
+        pin.classList.toggle('on', isMarked);
+        pin.style.pointerEvents = editable ? 'auto' : 'none';
+        pin.style.cursor = editable ? 'pointer' : 'default';
+        const flagSvg = isMarked
+          ? '<svg viewBox="0 0 16 16" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 14V2.5h8.2l-1.6 3.2 1.6 3.2H3.5"></path></svg>'
+          : '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 14V2.5h8.2l-1.6 3.2 1.6 3.2H3.5"></path></svg>';
+        if (pin.dataset.marked !== (isMarked ? '1' : '0')) {
+          pin.dataset.marked = isMarked ? '1' : '0';
+          pin.innerHTML = flagSvg;
+        }
+        pin.title = editable
+          ? (isMarked ? `已标记为 ${ver.name} 改动（点击取消）` : `点击标记为 ${ver.name} 本次改动`)
+          : `${ver.name} 本次改动`;
+        const escFile = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(file) : file.replace(/"/g, '\\"');
+        const titleEl = document.querySelector(`[data-testid="mega-artboard-title-${escFile}"]`);
+        const tr = titleEl ? titleEl.getBoundingClientRect() : null;
+        if (!tr || tr.width <= 0 || tr.height <= 0 || tr.top < 56 || tr.top > window.innerHeight || tr.right < 0 || tr.left > window.innerWidth) {
+          pin.style.display = 'none';
+          return;
+        }
+        const left = tr.left + 1;
+        const top = tr.top + (tr.height - 20) / 2;
+        pin.style.transform = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`;
+        pin.style.display = '';
+      });
+
+      pinMap.forEach((pin, file) => {
+        if (!seenFiles.has(file)) {
+          pin.style.display = 'none';
+        }
+      });
+
+      // 渲染当前版本的画板内改动钉（同时支持画布态与全屏预览 #play- 态，纯 GPU translate3d 零漂移）
+      verOverlay.style.zIndex = isPlay ? '2147483050' : '5';
+      const seenPinIds = new Set();
+      const verPins = (showPins && ver && Array.isArray(ver.pins)) ? ver.pins : [];
+      if (verPins.length) {
+        const frameRectMap = new Map();
+        let playIfr = null;
+        let playFile = '';
+        if (isPlay) {
+          const hm = /^#play-([0-9a-f]{12})/.exec(location.hash || '');
+          const activeHash = hm ? hm[1] : '';
+          if (activeHash && canvasData && canvasData.boards) {
+            playFile = Object.keys(canvasData.boards).find((f) => stableAnchorHash(f) === activeHash) || '';
+          }
+          if (playFile) {
+            let playRect = null;
+            let best = null;
+            let bestIfr = null;
+            let bestArea = 0;
+            // 全屏预览态优先找前景 Play iframe（排除背景画布里的 mega-artboard-frame- 与组件库面板）
+            document.querySelectorAll('iframe').forEach((ifr) => {
+              if (ifr.closest && (ifr.closest('#__kit_mask') || ifr.closest('[data-testid^="mega-artboard-frame-"]'))) return;
+              const r = ifr.getBoundingClientRect();
+              if (r.width < 120 || r.height < 80) return;
+              if (r.right < 0 || r.left > window.innerWidth || r.bottom < 48 || r.top > window.innerHeight) return;
+              const area = r.width * r.height;
+              if (area > bestArea) {
+                bestArea = area;
+                best = r;
+                bestIfr = ifr;
+              }
+            });
+            if (best && bestIfr) {
+              playRect = best;
+              playIfr = bestIfr;
+            } else {
+              const escFile = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(playFile) : playFile.replace(/"/g, '\\"');
+              const direct = document.querySelector(`[data-testid="mega-artboard-frame-${escFile}"]`);
+              if (direct) {
+                const dr = direct.getBoundingClientRect();
+                if (dr.width >= 120 && dr.height >= 80) {
+                  playRect = dr;
+                  playIfr = direct.querySelector('iframe');
+                }
+              }
+            }
+            if (playRect) frameRectMap.set(playFile, playRect);
+          }
+        } else {
+          document.querySelectorAll('[data-testid^="mega-artboard-frame-"]').forEach((fr) => {
+            const f = (fr.getAttribute('data-testid') || '').replace(/^mega-artboard-frame-/, '');
+            if (!f) return;
+            if (onlyMarked && !marked.has(f)) return;
+            const r = fr.getBoundingClientRect();
+            if (r.width >= 40 && r.height >= 12 && r.right >= 0 && r.left <= window.innerWidth && r.bottom >= 56 && r.top <= window.innerHeight) {
+              frameRectMap.set(f, r);
+            }
+          });
+        }
+
+        const resolvePinInPlayIframe = (ifr, p) => {
+          if (!ifr) return null;
+          let doc = null;
+          try { doc = ifr.contentDocument; } catch (e) { return null; }
+          if (!doc || !doc.body) return null;
+          const ir = ifr.getBoundingClientRect();
+          if (ir.width <= 0 || ir.height <= 0) return null;
+          const ow = ifr.offsetWidth || ir.width;
+          const oh = ifr.offsetHeight || ir.height;
+          const sx = ir.width / ow;
+          const sy = ir.height / oh;
+
+          // 1) 优先用实时 DOM 元素定位（带轻量缓存），滚动/缩放/响应式宽度变化时死死贴住元素右上角
+          let el = p._playElCache && p._playElCache.doc === doc && p._playElCache.el && p._playElCache.el.isConnected
+            ? p._playElCache.el
+            : null;
+          if (!el && !p.customPos) {
+            const wantText = String(p.elText || '').replace(/…$/, '').trim();
+            if (p.selector) {
+              try {
+                const cands = Array.from(doc.querySelectorAll(p.selector));
+                if (cands.length === 1) {
+                  el = cands[0];
+                } else if (cands.length > 1 && wantText) {
+                  el = cands.find((c) => extractElLabel(c).includes(wantText)) || cands[0];
+                } else if (cands.length > 1) {
+                  el = cands[0];
+                }
+              } catch (e) {}
+            }
+            if (!el && wantText) {
+              const tagSel = p.elTag && /^[a-z0-9-]+$/i.test(p.elTag) ? p.elTag : '*';
+              let bestEl = null;
+              let bestArea = Infinity;
+              try {
+                doc.querySelectorAll(tagSel).forEach((c) => {
+                  if (c.tagName === 'HTML' || c.tagName === 'BODY' || c.id === '__k') return;
+                  const lbl = extractElLabel(c);
+                  if (!lbl) return;
+                  if (lbl === wantText || lbl.startsWith(wantText) || wantText.startsWith(lbl)) {
+                    const cr = c.getBoundingClientRect();
+                    if (cr.width >= 4 && cr.height >= 4) {
+                      const a = cr.width * cr.height;
+                      if (a < bestArea) {
+                        bestArea = a;
+                        bestEl = c;
+                      }
+                    }
+                  }
+                });
+              } catch (e) {}
+              el = bestEl;
+            }
+            if (el) p._playElCache = { doc, el };
+          }
+
+          if (el) {
+            const er = el.getBoundingClientRect();
+            if (er.width <= 0 && er.height <= 0) return { hidden: true };
+            return {
+              px: ir.left + er.right * sx,
+              py: ir.top + er.top * sy,
+              ir,
+            };
+          }
+
+          // 2) 兜底（无元素锚点或手动拖拽过）：按画板原始设计宽高 + iframe 内部滚动偏移换算
+          const b = canvasData && canvasData.boards && canvasData.boards[p.file];
+          const scrollX = (doc.documentElement && doc.documentElement.scrollLeft) || (doc.body && doc.body.scrollLeft) || 0;
+          const scrollY = (doc.documentElement && doc.documentElement.scrollTop) || (doc.body && doc.body.scrollTop) || 0;
+          const designW = (b && Number(b.w)) || ow;
+          const designH = (b && Number(b.h)) || oh;
+          const contentX = (designW * p.x) / 100 - scrollX;
+          const contentY = (designH * p.y) / 100 - scrollY;
+          return {
+            px: ir.left + contentX * sx,
+            py: ir.top + contentY * sy,
+            ir,
+          };
+        };
+
+        verPins.forEach((p, idx) => {
+          const fr = frameRectMap.get(p.file);
+          if (!fr) return;
+          let px = fr.left + (fr.width * p.x) / 100;
+          let py = fr.top + (fr.height * p.y) / 100;
+          let clipTop = 58;
+          let clipBottom = window.innerHeight - 6;
+          let clipLeft = 6;
+          let clipRight = window.innerWidth - 6;
+          if (isPlay && playIfr) {
+            const resolved = resolvePinInPlayIframe(playIfr, p);
+            if (resolved && resolved.hidden) return;
+            if (resolved) {
+              px = resolved.px;
+              py = resolved.py;
+              clipTop = Math.max(46, resolved.ir.top + 4);
+              clipBottom = Math.min(window.innerHeight - 6, resolved.ir.bottom - 4);
+              clipLeft = Math.max(6, resolved.ir.left + 4);
+              clipRight = Math.min(window.innerWidth - 6, resolved.ir.right - 4);
+            }
+          }
+          if (py < clipTop || py > clipBottom || px < clipLeft || px > clipRight) return;
+          seenPinIds.add(p.id);
+          let btn = cpinMap.get(p.id);
+          if (!btn) {
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = '__yayi-cpin';
+            btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+            btn.addEventListener('mousedown', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const curV = activeVer();
+              const targetPin = curV && Array.isArray(curV.pins) ? curV.pins.find((x) => x.id === p.id) : null;
+              if (!targetPin) return;
+              const playNow = /^#play-/.test(location.hash || '') && !document.querySelector('[data-testid="dc-pages"]');
+              if (canEditVersions() && !playNow) {
+                draggingPin = { pin: targetPin, btn, startX: e.clientX, startY: e.clientY, moved: false };
+              } else {
+                const br = btn.getBoundingClientRect();
+                openPinPop(targetPin.id, br.left + br.width / 2, br.top + br.height / 2);
+              }
+            });
+            btn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            });
+            verOverlay.appendChild(btn);
+            cpinMap.set(p.id, btn);
+          }
+          const numStr = String(idx + 1);
+          if (btn.textContent !== numStr) btn.textContent = numStr;
+          btn.classList.toggle('draft', !String(p.note || '').trim());
+          btn.classList.toggle('active', activePinId === p.id);
+          btn.title = p.note && p.note.trim()
+            ? `#${idx + 1} ${p.note.trim()}`
+            : `#${idx + 1} ${p.elText || '待补充描述'}（点击查看/编辑）`;
+          btn.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+          btn.style.display = '';
+        });
+      }
+
+      cpinMap.forEach((btn, pid) => {
+        if (!seenPinIds.has(pid)) {
+          btn.style.display = 'none';
+        }
+      });
+    }
+
+    function getPageMarkedCounts() {
+      const map = new Map(); // pageName -> count
+      if (!canvasData || !verState) return map;
+      const marked = getMarkedBoardSet();
+      const pages = Array.isArray(canvasData.pages) && canvasData.pages.length
+        ? canvasData.pages
+        : [{ id: '', name: '默认页面' }];
+      const firstId = pages[0].id || '';
+      const boardsMap = canvasData.boards || {};
+      const byId = new Map();
+      Object.keys(boardsMap).forEach((f) => {
+        if (!marked.has(f)) return;
+        const pid = boardsMap[f]?.page || firstId;
+        byId.set(pid, (byId.get(pid) || 0) + 1);
+      });
+      pages.forEach((p) => {
+        const pid = p.id || '';
+        const cnt = byId.get(pid) || 0;
+        if (p.name) map.set(p.name, cnt);
+      });
+      return map;
+    }
+
+    function decoratePagesDropdownWithVer() {
+      const pop = document.querySelector('[data-dc-pages-list]');
+      if (!pop || !canvasData || !verState) return;
+      const marked = getMarkedBoardSet();
+      const pageCounts = getPageMarkedCounts();
+      const hasAnyMarked = marked.size > 0;
+      const allBtns = Array.from(pop.querySelectorAll('button')).filter((b) => !b.closest('.__yayi-native-sort'));
+      allBtns.forEach((btn) => {
+        const name = pageItemName(btn);
+        if (!name || /new page|新建页面|添加页面/i.test(name)) return;
+        const cnt = pageCounts.get(name) || 0;
+        const hasChange = cnt > 0;
+        let badge = btn.querySelector(':scope > .__yayi-pg-ver-badge');
+        if (hasChange) {
+          if (!badge) {
+            badge = document.createElement('span');
+            badge.className = '__yayi-pg-ver-badge';
+            const sortBox = btn.querySelector(':scope > .__yayi-native-sort');
+            if (sortBox) btn.insertBefore(badge, sortBox);
+            else btn.appendChild(badge);
+          }
+          const nextText = onlyMarked ? `有改动 · ${cnt}` : `改动 ${cnt}`;
+          if (badge.textContent !== nextText) badge.textContent = nextText;
+          badge.classList.toggle('strong', !!onlyMarked);
+        } else if (badge) {
+          badge.remove();
+        }
+        btn.classList.toggle('__yayi-pg-ver-dim', !!(onlyMarked && !hasChange));
+      });
+    }
+
+    function getVerMarkedCount(v) {
+      if (!v || !canvasData) return 0;
+      const set = new Set(v.boards || []);
+      const newPageIds = getEffectiveNewPageIds(v, canvasData);
+      if (newPageIds.size) {
+        const boards = canvasData.boards || {};
+        const firstId = (canvasData.pages && canvasData.pages[0] && canvasData.pages[0].id) || '';
+        Object.keys(boards).forEach((file) => {
+          const pid = boards[file]?.page || firstId;
+          if (newPageIds.has(pid)) set.add(file);
+        });
+      }
+      return set.size;
+    }
+
+    function renderVerPop() {
+      if (!canvasData || !verState) return;
+      const ver = activeVer();
+      const editable = canEditVersions();
+      const canDel = editable && verState.list.length > 1;
+
+      const nextMinorName = () => {
+        const m = /^v?(\d+)\.(\d+)$/i.exec(ver.name || 'v1.0');
+        return m ? `v${m[1]}.${Number(m[2]) + 1}` : `v1.${verState.list.length}`;
+      };
+
+      const rowsHtml = verState.list.map((v) => {
+        const isOn = v.id === ver.id;
+        const cnt = getVerMarkedCount(v);
+        if (editable && editingVerId === v.id) {
+          return `
+            <div class="__yayi-ver-row" style="padding:4px 4px">
+              <input type="text" class="__yayi-ver-inp" id="__yayi_ver_editinp" value="${escH(v.name)}" placeholder="输入版本名称" />
+              <button type="button" class="__yayi-ver-sbtn pri" id="__yayi_ver_editok">保存</button>
+              <button type="button" class="__yayi-ver-sbtn" id="__yayi_ver_editcancel">取消</button>
+            </div>
+          `;
+        }
+        if (editable && confirmDelVerId === v.id) {
+          return `
+            <div class="__yayi-ver-row" style="padding:5px 8px;border-radius:8px;background:#FFF1F2;border:1px solid #FECDD3">
+              <span style="flex:1;min-width:0;font-size:12px;color:#BE123C;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">删除「${escH(v.name)}」？</span>
+              <button type="button" class="__yayi-ver-sbtn" id="__yayi_ver_delok" data-vid-del="${escH(v.id)}" style="background:#E11D48;border-color:#E11D48;color:#fff">确认</button>
+              <button type="button" class="__yayi-ver-sbtn" id="__yayi_ver_delcancel">取消</button>
+            </div>
+          `;
+        }
+        return `
+          <div class="__yayi-ver-vrow ${isOn ? 'on' : ''}" data-vid="${escH(v.id)}">
+            <span class="__yayi-ver-vchk">${isOn ? '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-6.5"></path></svg>' : ''}</span>
+            <span class="__yayi-ver-vname" title="${escH(v.name)}">${escH(v.name)}</span>
+            ${cnt > 0 ? `<span class="__yayi-ver-vcnt">${cnt}</span>` : ''}
+            ${editable ? `<span class="__yayi-ver-vacts">
+              <button type="button" class="__yayi-ver-ibtn" data-vrename="${escH(v.id)}" title="重命名">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 2.5l2 2L5.5 12.5 3 13l.5-2.5 8-8z"></path></svg>
+              </button>
+              <button type="button" class="__yayi-ver-ibtn del" data-vdel="${escH(v.id)}" ${canDel ? 'title="删除版本"' : 'disabled title="至少保留 1 个版本" style="opacity:.3;cursor:not-allowed"'}>
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M6 4.5V3h4v1.5M5 4.5l.6 8.5h4.8l.6-8.5"></path></svg>
+              </button>
+            </span>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      verPop.innerHTML = `
+        <div class="__yayi-ver-hd">
+          <div class="__yayi-ver-row">
+            <span class="__yayi-ver-title">${editable ? '版本管理' : '切换查看版本'}</span>
+            ${editable ? '<button type="button" class="__yayi-ver-sbtn" id="__yayi_ver_newbtn">+ 新版本</button>' : ''}
+          </div>
+          ${editable && showNewVerForm ? `
+            <div class="__yayi-ver-row">
+              <input type="text" class="__yayi-ver-inp" id="__yayi_ver_newinp" value="${escH(nextMinorName())}" placeholder="新版本号，如 v1.1" />
+              <button type="button" class="__yayi-ver-sbtn pri" id="__yayi_ver_newok">创建</button>
+            </div>
+          ` : ''}
+        </div>
+        <div class="__yayi-ver-vlist" id="__yayi_ver_vlist">${rowsHtml}</div>
+        <div class="__yayi-ver-ft">
+          <label class="__yayi-ver-switch">
+            <span>仅看当前版本改动</span>
+            <input type="checkbox" id="__yayi_ver_only" ${onlyMarked ? 'checked' : ''} />
+          </label>
+          <div style="font-size:11px;color:#8C939E;padding:0 2px;line-height:1.45">${editable ? '点击画板标题前的旗帜标记改动，有标记的页面会在页面列表中高亮' : '评论/只读模式：可切换版本查看并筛选改动'}</div>
+        </div>
+      `;
+
+      const newVerBtn = verPop.querySelector('#__yayi_ver_newbtn');
+      if (newVerBtn) newVerBtn.addEventListener('click', () => {
+        showNewVerForm = !showNewVerForm;
+        editingVerId = '';
+        confirmDelVerId = '';
+        renderVerPop();
+        const inp = verPop.querySelector('#__yayi_ver_newinp');
+        if (inp) { inp.focus(); inp.select(); }
+      });
+
+      const newOk = verPop.querySelector('#__yayi_ver_newok');
+      if (newOk) {
+        const createNewVer = async () => {
+          const inp = verPop.querySelector('#__yayi_ver_newinp');
+          const name = String(inp?.value || '').trim();
+          if (!name) return;
+          const pageIds = (canvasData.pages || []).map((p) => p.id).filter(Boolean);
+          const existing = verState.list.find((v) => v.name === name || v.id === name);
+          if (existing) {
+            verState.current = existing.id;
+          } else {
+            const newId = 'v_' + Date.now().toString(36);
+            verState.list.unshift({
+              id: newId,
+              name,
+              createdAt: new Date().toISOString(),
+              boards: [],
+              newPages: [],
+              removedNewPages: [],
+              baselinePageIds: pageIds,
+              pins: [],
+            });
+            verState.current = newId;
+          }
+          showNewVerForm = false;
+          confirmDelVerId = '';
+          onlyMarked = false;
+          try { sessionStorage.setItem(ONLY_KEY, '0'); } catch (e) {}
+          syncAll();
+          toast(`已开启新版本 ${name}`);
+          await persistVersions();
+        };
+        newOk.addEventListener('click', createNewVer);
+        const inp = verPop.querySelector('#__yayi_ver_newinp');
+        if (inp) inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') createNewVer();
+          else if (e.key === 'Escape') { showNewVerForm = false; renderVerPop(); }
+        });
+      }
+
+      const editOk = verPop.querySelector('#__yayi_ver_editok');
+      const editCancel = verPop.querySelector('#__yayi_ver_editcancel');
+      if (editOk) {
+        const saveRename = async () => {
+          const inp = verPop.querySelector('#__yayi_ver_editinp');
+          const nextName = String(inp?.value || '').trim();
+          if (!nextName) return;
+          const target = verState.list.find((v) => v.id === editingVerId);
+          if (target) target.name = nextName;
+          editingVerId = '';
+          syncAll();
+          toast(`已重命名为 ${nextName}`);
+          await persistVersions();
+        };
+        editOk.addEventListener('click', saveRename);
+        if (editCancel) editCancel.addEventListener('click', () => { editingVerId = ''; renderVerPop(); });
+        const einp = verPop.querySelector('#__yayi_ver_editinp');
+        if (einp) {
+          einp.focus();
+          einp.select();
+          einp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') saveRename();
+            else if (e.key === 'Escape') { editingVerId = ''; renderVerPop(); }
+          });
+        }
+      }
+
+      const delOk = verPop.querySelector('#__yayi_ver_delok');
+      const delCancel = verPop.querySelector('#__yayi_ver_delcancel');
+      if (delOk) {
+        delOk.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          if (verState.list.length <= 1) return;
+          const vid = delOk.getAttribute('data-vid-del') || '';
+          const target = verState.list.find((v) => v.id === vid);
+          verState.list = verState.list.filter((v) => v.id !== vid);
+          if (verState.current === vid) verState.current = verState.list[0].id;
+          confirmDelVerId = '';
+          editingVerId = '';
+          syncAll();
+          toast(`已删除版本 ${target ? target.name : ''}`);
+          await persistVersions();
+        });
+      }
+      if (delCancel) {
+        delCancel.addEventListener('click', (e) => {
+          e.stopPropagation();
+          confirmDelVerId = '';
+          renderVerPop();
+        });
+      }
+
+      verPop.querySelectorAll('[data-vid]').forEach((row) => {
+        row.addEventListener('click', async (e) => {
+          if (e.target.closest && e.target.closest('.__yayi-ver-vacts')) return;
+          const vid = row.getAttribute('data-vid');
+          if (!vid || vid === verState.current) return;
+          verState.current = vid;
+          try { sessionStorage.setItem(VIEW_KEY, vid); } catch (err) {}
+          editingVerId = '';
+          confirmDelVerId = '';
+          const target = verState.list.find((v) => v.id === vid);
+          const cnt = getVerMarkedCount(target);
+          syncAll();
+          toast(`已切换到 ${target ? target.name : vid}（${cnt > 0 ? cnt + ' 张改动' : '暂无标记改动'}）`);
+          if (canEditVersions()) await persistVersions();
+        });
+      });
+
+      verPop.querySelectorAll('[data-vrename]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          editingVerId = btn.getAttribute('data-vrename') || '';
+          confirmDelVerId = '';
+          showNewVerForm = false;
+          renderVerPop();
+        });
+      });
+
+      verPop.querySelectorAll('[data-vdel]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (verState.list.length <= 1) return;
+          confirmDelVerId = btn.getAttribute('data-vdel') || '';
+          editingVerId = '';
+          showNewVerForm = false;
+          renderVerPop();
+        });
+      });
+
+      verPop.querySelector('#__yayi_ver_only').addEventListener('change', (e) => {
+        onlyMarked = !!e.target.checked;
+        try { sessionStorage.setItem(ONLY_KEY, onlyMarked ? '1' : '0'); } catch (err) {}
+        syncAll();
+      });
+    }
+
+    function syncAll() {
+      updateVerBtnLabel();
+      mountVerBtn();
+      applyCanvasVisuals();
+      decoratePagesDropdownWithVer();
+      if (verPop.classList.contains('on')) renderVerPop();
+      if (pinDrawerOpen) renderPinDrawer();
+      if (typeof window.__yayiRefreshPlayUI === 'function') window.__yayiRefreshPlayUI();
+      if (typeof onExternalChange === 'function') onExternalChange();
+    }
+
+    verBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      try {
+        if (verPop.classList.contains('on')) {
+          verPop.classList.remove('on');
+          editingVerId = '';
+          confirmDelVerId = '';
+          return;
+        }
+        editingVerId = '';
+        confirmDelVerId = '';
+        onExternalChange = null;
+        await reloadCanvas(true);
+        renderVerPop();
+        verPop.classList.add('on');
+        positionVerPop();
+      } catch (err) {
+        console.error('yayi-ver-btn click error:', err);
+        toast('打开版本面板失败：' + (err?.message || err));
+      }
+    });
+
+    document.addEventListener('mousedown', (e) => {
+      if (!verPop.classList.contains('on')) return;
+      if (verPop.contains(e.target) || verBtn.contains(e.target) || (e.target.closest && e.target.closest('#__yayi_play_ver_btn'))) return;
+      verPop.classList.remove('on');
+      editingVerId = '';
+      confirmDelVerId = '';
+    }, true);
+
+    async function blobToDataUri(url) {
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) return url;
+        const blob = await resp.blob();
+        return await new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result || url));
+          r.onerror = () => resolve(url);
+          r.readAsDataURL(blob);
+        });
+      } catch (e) {
+        return url;
+      }
+    }
+
+    async function buildStaticBoardDoc(file, componentMap) {
+      const entryName = file.replace(/\.dc\.html$/i, '');
+      const sources = {};
+      const visited = new Set();
+
+      async function collect(name, explicitFile) {
+        if (!name || visited.has(name)) return;
+        visited.add(name);
+        const f = explicitFile || componentMap.get(name) || (name.endsWith('.dc.html') ? name : name + '.dc.html');
+        let src = await getText('project/' + f);
+        if (!src) return;
+        const blobUrls = Array.from(new Set((src.match(/\/_blob\/[A-Za-z0-9_-]+/g) || [])));
+        for (const bu of blobUrls) {
+          const dataUri = await blobToDataUri(bu);
+          src = src.split(bu).join(dataUri);
+        }
+        const parsed = parseComponent(src);
+        sources[name] = {
+          style: parsed.style || '',
+          tpl: parsed.tpl || '',
+          code: parsed.code || '',
+          defaults: parsed.defaults || {},
+        };
+        const impRe = /<dc-import\b[^>]*name=["']([^"']+)["']/gi;
+        const matches = Array.from((parsed.tpl || '').matchAll(impRe));
+        for (const m of matches) {
+          await collect(m[1], null);
+        }
+      }
+
+      await collect(entryName, file);
+      if (!sources[entryName]) {
+        return '<!doctype html><meta charset="utf-8"><body style="padding:24px;font-family:sans-serif">无法读取画板</body>';
+      }
+
+      const allStyles = Object.keys(sources).map((k) => sources[k].style || '').join('\n');
+      const runtimeCall = `(${KIT_RUNTIME.toString()})(${JSON.stringify(sources).replace(/<\/script>/gi, '<\\/script>')},${JSON.stringify(entryName)},{});`;
+      return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;background:#fff}body{overflow:auto}\n${allStyles}</style></head><body><div id="__k"></div><script>${runtimeCall}<\/script></body></html>`;
+    }
+
+    async function exportMarkedHtml() {
+      await reloadCanvas(true);
+      const ver = activeVer();
+      const marked = getMarkedBoardSet();
+      if (!ver || marked.size === 0) {
+        toast('当前版本还没有标记改动的画板');
+        return;
+      }
+      const exps = typeof window.__baoyuExports === 'function' ? window.__baoyuExports() : [];
+      const htmlExp = exps.find((x) => x && x.label === 'HTML' && typeof x.run === 'function');
+      if (htmlExp && !htmlExp.disabled) {
+        toast(`正在打包 ${ver.name}（${marked.size} 张改动画板）…`);
+        window.__yayiExportMarkedSet = marked;
+        try {
+          htmlExp.run();
+        } finally {
+          setTimeout(() => {
+            if (window.__yayiExportMarkedSet === marked) window.__yayiExportMarkedSet = null;
+          }, 3000);
+        }
+        return;
+      }
+      toast('当前页面暂不支持导出 HTML，请切回画布视图后再试');
+    }
+
+    function injectIntoNativeExportMenu() {
+      const items = Array.from(document.querySelectorAll('[role="menuitem"], button')).filter((el) =>
+        /Standalone web page/i.test(el.textContent || '')
+      );
+      items.forEach((htmlItem) => {
+        const menu = htmlItem.parentElement;
+        if (!menu || menu.querySelector('.__yayi-exp-item')) return;
+        const ver = activeVer();
+        const cnt = getMarkedBoardSet().size;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = '__yayi-exp-item';
+        btn.innerHTML = `<b><span>HTML · 仅本次改动</span><span style="font-size:11px;font-weight:500;opacity:.85">(${escH(ver ? ver.name : 'v1.0')} · ${cnt} 张)</span></b><small>${cnt > 0 ? 'Standalone web page · 仅含本次标记画板' : '当前版本暂无标记改动画板'}</small>`;
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+          exportMarkedHtml();
+        });
+        htmlItem.insertAdjacentElement('afterend', btn);
+      });
+    }
+
+    window.__yayiVerApi = {
+      isOnlyMarked: () => onlyMarked,
+      setOnlyMarked: (v) => {
+        onlyMarked = !!v;
+        try { sessionStorage.setItem(ONLY_KEY, onlyMarked ? '1' : '0'); } catch (e) {}
+        syncAll();
+      },
+      togglePopoverAt: async (anchorEl, onChangeCb) => {
+        onExternalChange = onChangeCb || null;
+        if (verPop.classList.contains('on')) {
+          verPop.classList.remove('on');
+          editingVerId = '';
+          confirmDelVerId = '';
+          return;
+        }
+        editingVerId = '';
+        confirmDelVerId = '';
+        await reloadCanvas(true);
+        renderVerPop();
+        verPop.classList.add('on');
+        positionVerPop(anchorEl);
+      },
+      getMarkedBoardSet,
+      isShowPins: () => showPins,
+      toggleShowPins: () => {
+        showPins = !showPins;
+        try { sessionStorage.setItem('yayi-ver-show-pins-v1', showPins ? '1' : '0'); } catch (e) {}
+        if (!showPins) closePinPop();
+        applyCanvasVisuals();
+        if (pinDrawerOpen) renderPinDrawer();
+      },
+      isPinDrawerOpen: () => pinDrawerOpen,
+      togglePinDrawer: async () => {
+        pinDrawerOpen = !pinDrawerOpen;
+        if (pinDrawerOpen) await reloadCanvas(true);
+        updateVerBtnLabel();
+        renderPinDrawer();
+      },
+      getTotalPinCount: () => {
+        const v = activeVer();
+        return (v && Array.isArray(v.pins)) ? v.pins.length : 0;
+      },
+      getBoardPinCount: (file) => {
+        const v = activeVer();
+        if (!v || !Array.isArray(v.pins) || !file) return 0;
+        return v.pins.filter((p) => p.file === file).length;
+      },
+      getSummary: () => {
+        const ver = activeVer();
+        return {
+          version: ver ? ver.name : 'v1.0',
+          markedCount: getMarkedBoardSet().size,
+        };
+      },
+    };
+
+    window.__yayiDecorateShareUrl = (rawUrl) => {
+      try {
+        const u = new URL(String(rawUrl || ''), location.href);
+        const ver = activeVer();
+        if (ver && ver.id) u.searchParams.set('yayiVer', ver.id);
+        if (onlyMarked) u.searchParams.set('yayiOnly', '1');
+        else u.searchParams.delete('yayiOnly');
+        return u.toString();
+      } catch (e) {
+        return rawUrl;
+      }
+    };
+
+    reloadCanvas(true).then(() => {
+      mountVerBtn();
+      syncAll();
+    });
+
+    let rafId = 0;
+    const scheduleSync = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        mountVerBtn();
+        applyCanvasVisuals();
+        decoratePagesDropdownWithVer();
+        injectIntoNativeExportMenu();
+      });
+    };
+
+    // 逐帧跟踪画板标题位置（纯 GPU transform），缩放和平移画布时零漂移
+    const trackLoop = () => {
+      if (canvasData) applyCanvasVisuals();
+      requestAnimationFrame(trackLoop);
+    };
+    requestAnimationFrame(trackLoop);
+
+    const mo = new MutationObserver((records) => {
+      for (const r of records) {
+        if (verPop.contains(r.target) || verStrip.contains(r.target) || verOverlay.contains(r.target)
+          || cpinPop.contains(r.target) || cpinDrawer.contains(r.target)
+          || pinShield.contains(r.target) || pinBanner.contains(r.target) || pinHoverBox.contains(r.target)) continue;
+        scheduleSync();
+        break;
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', scheduleSync);
+  }
+
   function boot() {
     buildUI();
     installFillPersistence();
+    installNativePageSort();
+    installVersionManager();
+    installPlayPageSwitcher();
     window.addEventListener('pointerdown', onPageListPointerDown, true);
     window.addEventListener('mousedown', onPageListPointerDown, true);
     // 编辑器异步挂载 + React 可能重渲染，用 MutationObserver 持续兜底

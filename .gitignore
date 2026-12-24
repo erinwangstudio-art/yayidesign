@@ -1,5 +1,12 @@
 # 系统杂项
 .DS_Store
+__pycache__/
+*.pyc
+*.bak-*
+*.tmp
+
+# 业务画板与本地项目数据（不包含在仓库中）
+designs/
 
 # 运行时状态与锁文件
 .artifact-server.json
@@ -10,12 +17,25 @@ comments.json.lock
 .yayi-workbench.json
 history/
 
-# 临时验证产物
-.chrome-yayi-verify/
+# 临时验证产物与浏览器配置
+.chrome-*/
 _wfout/
 
 # 依赖
 node_modules/
 
-# 嵌套/子仓库（并入上层统一管理，避免嵌套）
-designs/admin-shell/.git/
+# 非 Yayi Design 的个人/业务文件
+.huashu-design/
+artifacts/
+deploy/
+personal-homepage/
+resume_build/
+xhs-why-dsh/
+build_doc.py
+extract_resume.py
+update_call.json
+current-workflow-reference.png
+editor-toolbar-shot.png
+release-version-flow-wireframe.*
+release-workbench-wireframe.*
+王雅一-*

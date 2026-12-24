@@ -234,8 +234,12 @@ canvas: read `make-from-this.md` FIRST.
 
 ## 画板规格
 
-- 桌面端统一 **1440 宽**（高按内容定，如 960/1290）。1440 是行业标准（Ant Design 基于此），不要因"看着小"就改宽度。
-- 画板是固定规格载体，不随浏览器伸缩。真实产品的"满屏撑满"用「内容区 1440 居中 + 背景满宽自适应」实现，写进设计说明交给开发。
+- 桌面端画布默认框宽统一 **1440**（`w: 1440`，高按内容定，如 960/1290）。
+- **页面类画板默认铺满屏幕（Fill）**：所有 Web 页面、B 端后台、工作台等页面画板，在 `project/canvas.json` 的 `boards[file]` 中**必须加上 `"expand": "fill"`**，且画板内根节点采用流式满宽布局（如 `width: 100%; min-height: 100vh`，不写死 `width: 1440px`），确保全屏预览时以 `Fill` 铺满整个屏幕宽度、不留左右白边。（仅纯组件板、固定比例海报/卡片等非页面画板不加 `expand`。）
+- **全局组件单独成页**：全局导航（如 `GlobalNav`、`AdminNav`）、全局顶栏（`GlobalHeader`）、公共弹窗本体（`*Floats*`）及可复用组件画板，**一律放在独立的 `全局组件` Page（`id: "page-global-kit"`，排在 Page 列表末尾）**，不与业务页面混放。编辑器页面列表会自动用分隔线将「全局 / 公共组件」与业务页面隔开。
+- **画板标题命名**：`boards[file].title` 直接写画板本身的功能/视图名称（如「数据筛选节点配置」「任务管理」），**不要重复拼接项目名或 Page 名前缀**（例如不要写「智能开款 · xxx」），模块归属统一用 Page 名称区分。
+- **Antigravity 行内快捷回复条**：在 Antigravity 环境中，当完成一轮画板修改、列出方案选项或等待用户确认时，如 `yayi-design` MCP 已提供 `quick_reply_bar` 工具，可顺手调用它在回复底部渲染一行快捷按钮（`OK`、`继续`、`根据评论修改`、`推Git` 等，读取 `designs/.workbench/shortcuts.json`）。
+- **按评论修改后自动标为已解决**：每次读取 `comments.json` 并按评论改完画板后，必须将已处理的评论线程（`threads[].status`）同步标记为 `"resolved"`（或通过 `artifact.mjs comments <root> resolve <id>` 标记），不要把已改完的评论留在 `open` 状态。
 - 页面可 `is_interactive: true` 开启交互；跨画板跳转用 `<a href="Xxx.dc.html">`（运行时 postMessage `__om_open`，编辑器自动聚焦目标画板）。
 
 ## 复用现成画板（starter）
@@ -272,4 +276,5 @@ canvas: read `make-from-this.md` FIRST.
 1. `server.mjs`：`writeAtomic` 与 `writeFileAtomic` 放弃 tmp+rename，改直接覆盖写（沙箱拦 rename 会 EPERM，导致评论 500）；`updateComments` 锁文件删不掉时降级为进程内串行（`lockBrokenRoots`/`updateQueues`）
 2. `editor/index.html`：Yayi Design 标题；SSE client id 捕获脚本（发布文件带 `X-Deck-Client`，避免自触发整页刷新）
 3. `editor/assets/kit-tab.js`：组件速取面板（官方无此文件）——模板以 `dc-import` 引用、普通组件落地独立副本，带线性 SVG 图标；Yayi 工作台定制：组件卡片增加 `⧉` 复制按钮，复制默认值展开后的独立 HTML（剪贴板走 `copyText`，带 `execCommand` 兜底；展开失败回退 `dc-import` 引用片段），粘贴到画板后可就地改文字/下拉选项，避免整页刷新与全局绑定；备份在 `kit-tab.js.bak-copybtn`
-4. 沙箱注意：本地服务用前台方式起（`node scripts/artifact.mjs serve <root>` 放后台任务），`open` 的 daemonize 在沙箱下读不到 editor 文件会 404
+4. `editor/assets/kit-tab.js`：除组件速取面板外，还包含版本差异深链支持：读取 `yayiFile` / `yayiFocus` 查询参数，在画板播放视图中定位并高亮对应元素，供工作台「版本变更」页右侧预览使用。升级引擎时须重新移植。
+5. 沙箱注意：本地服务用前台方式起（`node scripts/artifact.mjs serve <root>` 放后台任务），`open` 的 daemonize 在沙箱下读不到 editor 文件会 404

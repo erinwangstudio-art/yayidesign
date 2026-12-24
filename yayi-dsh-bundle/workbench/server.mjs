@@ -76,12 +76,117 @@ function isWithin(parent, candidate) {
   return candidate === parent || (candidate.startsWith(parent + sep) && !relative.includes(`..${sep}`))
 }
 
+function summarizeYayiVersions(canvas) {
+  const yv = canvas?.yayiVersions
+  if (!yv || !Array.isArray(yv.list) || !yv.list.length) return null
+  const cur = yv.list.find(v => v.id === yv.current) || yv.list[0]
+  const pages = Array.isArray(canvas.pages) ? canvas.pages : []
+  const firstId = pages[0]?.id || ''
+  const base = new Set(Array.isArray(cur.baselinePageIds) ? cur.baselinePageIds : [])
+  const removed = new Set(Array.isArray(cur.removedNewPages) ? cur.removedNewPages : [])
+  const newPageIdSet = new Set(Array.isArray(cur.newPages) ? cur.newPages : [])
+  for (const p of pages) {
+    if (p?.id && base.size && !base.has(p.id) && !removed.has(p.id)) newPageIdSet.add(p.id)
+  }
+  const newPages = pages.filter(p => p?.id && newPageIdSet.has(p.id)).map(p => p.name || p.id)
+  const boardSet = new Set(Array.isArray(cur.boards) ? cur.boards : [])
+  const boardsMap = canvas.boards || {}
+  for (const file of Object.keys(boardsMap)) {
+    const pid = boardsMap[file]?.page || firstId
+    if (newPageIdSet.has(pid)) boardSet.add(file)
+  }
+  return {
+    versionId: cur.id || cur.name || 'v1.0',
+    version: cur.name || cur.id || 'v1.0',
+    changedBoards: boardSet.size,
+    newPages,
+  }
+}
+
+function buildMinimap(canvas) {
+  const boards = canvas?.boards || {}
+  const pages = Array.isArray(canvas?.pages) ? canvas.pages : []
+  const firstPageId = pages[0]?.id || ''
+  const rawVer = canvas?.yayiVersions
+  const list = Array.isArray(rawVer?.list) ? rawVer.list : []
+  const curVer = list.find(v => v && v.id === rawVer?.current) || list[0] || null
+  const markedSet = new Set(Array.isArray(curVer?.boards) ? curVer.boards : [])
+
+  const items = Object.entries(boards)
+    .map(([file, b]) => ({
+      file,
+      page: b?.page || firstPageId,
+      x: Number(b?.x) || 0,
+      y: Number(b?.y) || 0,
+      w: Math.max(120, Number(b?.w) || 800),
+      h: Math.max(80, Number(b?.h) || 600),
+      marked: markedSet.has(file),
+    }))
+  if (!items.length) return []
+  const primary = items.filter(it => it.page === firstPageId)
+  const chosen = (primary.length ? primary : items).slice(0, 18)
+  const minX = Math.min(...chosen.map(it => it.x))
+  const minY = Math.min(...chosen.map(it => it.y))
+  const maxX = Math.max(...chosen.map(it => it.x + it.w))
+  const maxY = Math.max(...chosen.map(it => it.y + it.h))
+  const spanX = Math.max(1, maxX - minX)
+  const spanY = Math.max(1, maxY - minY)
+  const scale = Math.min(84 / spanX, 68 / spanY)
+  const offX = (100 - spanX * scale) / 2
+  const offY = (100 - spanY * scale) / 2
+  return chosen.map(it => ({
+    x: Number((offX + (it.x - minX) * scale).toFixed(2)),
+    y: Number((offY + (it.y - minY) * scale).toFixed(2)),
+    w: Number(Math.max(4, it.w * scale).toFixed(2)),
+    h: Number(Math.max(5, it.h * scale).toFixed(2)),
+    marked: it.marked,
+  }))
+}
+
+function pickCoverAndBoards(canvas, savedCoverFile) {
+  const boards = canvas?.boards || {}
+  const pages = Array.isArray(canvas?.pages) && canvas.pages.length ? canvas.pages : [{ id: '', name: '默认页面' }]
+  const pageNameById = new Map(pages.map(p => [p.id || '', p.name || '未命名页面']))
+  const firstPageId = pages[0]?.id || ''
+  const order = Array.isArray(canvas?.order) && canvas.order.length
+    ? canvas.order.filter(f => boards[f])
+    : Object.keys(boards)
+  Object.keys(boards).forEach(f => { if (!order.includes(f)) order.push(f) })
+
+  const boardChoices = order
+    .filter(f => f.endsWith('.dc.html') && boards[f])
+    .map(file => {
+      const b = boards[file] || {}
+      const pid = b.page || firstPageId
+      const pageName = pageNameById.get(pid) || '默认页面'
+      return {
+        file,
+        title: b.title || basename(file, '.dc.html'),
+        pageId: pid,
+        pageName,
+        w: Number(b.w) || 1440,
+        h: Number(b.h) || 960,
+        isKit: /全局组件|全局配置|组件库|component|kit/i.test(`${pageName} ${pid}`) || /^(GlobalNav|GlobalHeader|DesignSpecCard)\b/i.test(file),
+      }
+    })
+  const cover = (savedCoverFile && boardChoices.find(b => b.file === savedCoverFile))
+    || boardChoices.find(b => !b.isKit)
+    || boardChoices[0]
+    || null
+  return { coverBoard: cover, boardChoices }
+}
+
 async function canvasFromDir(dir, source) {
   const canvas = await readJson(join(dir, 'project', 'canvas.json'))
   if (!canvas) return null
   const server = await readJson(join(dir, '.artifact-server.json'))
   const workbench = await readJson(join(dir, '.yayi-workbench.json'))
+  const comments = await readJson(join(dir, 'comments.json'))
+  const threads = Array.isArray(comments?.threads) ? comments.threads : (Array.isArray(comments) ? comments : [])
+  const openComments = threads.filter(t => t && t.status !== 'resolved' && t.resolved !== true).length
   const systems = Array.isArray(canvas.designSystems) ? canvas.designSystems : []
+  const pages = Array.isArray(canvas.pages) && canvas.pages.length ? canvas.pages.length : 1
+  const { coverBoard, boardChoices } = pickCoverAndBoards(canvas, typeof workbench?.coverBoard === 'string' ? workbench.coverBoard : '')
   return {
     id: `${source}:${basename(dir)}`,
     slug: basename(dir),
@@ -89,7 +194,12 @@ async function canvasFromDir(dir, source) {
     source,
     title: typeof canvas.title === 'string' && canvas.title ? canvas.title : basename(dir),
     icon: typeof workbench?.icon === 'string' && workbench.icon ? workbench.icon : '',
+    versionSummary: summarizeYayiVersions(canvas),
+    coverBoard,
+    boardChoices,
+    pages,
     boards: Object.keys(canvas.boards || {}).length,
+    openComments,
     systemId: systems[0]?.namespace || '',
     system: systems[0]?.title || systems[0]?.namespace || '',
     editorUrl: typeof workbench?.editorUrl === 'string' ? workbench.editorUrl : (typeof server?.url === 'string' ? server.url : null),
@@ -229,15 +339,26 @@ async function listLibraries() {
       const html = await readFile(join(project.dir, 'project', file), 'utf8').catch(() => '')
       const m = /data-props='([\s\S]*?)'/.exec(html)
       if (m) { try { props = JSON.parse(m[1].replace(/&quot;/g, '"')) } catch {} }
-      const name = typeof props.title === 'string' ? props.title : basename(file, '.dc.html')
+      const importName = basename(file, '.dc.html')
+      const displayName = typeof meta?.title === 'string' && meta.title.trim()
+        ? meta.title.trim()
+        : (typeof props.title === 'string' && props.title.trim() ? props.title.trim() : importName)
+      const cat = /nav|header|side|menu|bar/i.test(file + ' ' + displayName)
+        ? '导航与顶栏'
+        : /float|modal|dialog|pop|drawer/i.test(file + ' ' + displayName)
+          ? '弹窗与浮层'
+          : /spec|token|guide/i.test(file + ' ' + displayName)
+            ? '规范卡片'
+            : '通用组件'
       components.push({
-        name,
+        name: displayName,
+        importName,
         file,
-        category: /nav|side|menu|nav/i.test(file) ? '导航' : '通用',
+        category: cat,
         variants: [],
         status: '画板组件',
-        w: Number(props.$preview?.width) || Number(meta.w) || null,
-        h: Number(props.$preview?.height) || Number(meta.h) || null,
+        w: Number(props.$preview?.width) || Number(meta.w) || 800,
+        h: Number(props.$preview?.height) || Number(meta.h) || 400,
       })
     }
     if (!components.length) continue
@@ -347,6 +468,213 @@ async function createProject(body) {
   }
   await writeFile(join(projectDir, 'canvas.json'), JSON.stringify(canvas, null, 2) + '\n')
   return { id: `workspace:${slug}`, slug, dir: root, source: 'workspace', title: canvas.title, boards: 0, system: '', editorUrl: null, serverPort: null }
+}
+
+const releaseFile = dir => join(dir, 'releases.json')
+
+function releaseId() {
+  return `r_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`
+}
+
+async function readReleases(dir) {
+  const data = await readJson(releaseFile(dir))
+  if (!data || !Array.isArray(data.versions)) return { version: 1, versions: [] }
+  return { version: 1, versions: data.versions }
+}
+
+async function writeReleases(dir, data) {
+  const clean = {
+    version: 1,
+    versions: (data.versions || []).map((item, index) => ({
+      id: String(item.id || releaseId()),
+      title: String(item.title || '').trim() || `版本 ${index + 1}`,
+      status: item.status === 'official' ? 'official' : 'draft',
+      baseVersionId: String(item.baseVersionId || ''),
+      baseHistoryN: Number(item.baseHistoryN) || 0,
+      endHistoryN: Number(item.endHistoryN) || 0,
+      createdAt: String(item.createdAt || new Date().toISOString()),
+      updatedAt: new Date().toISOString(),
+      boards: Array.isArray(item.boards) ? item.boards.slice(0, 200).map(board => ({
+        file: String(board.file || ''),
+        title: String(board.title || ''),
+        selected: board.selected !== false,
+        changes: Array.isArray(board.changes) ? board.changes.slice(0, 40).map(change => ({
+          type: change.type === 'removed' ? 'removed' : 'added',
+          text: String(change.text || '').slice(0, 400),
+          summary: String(change.summary || '').slice(0, 4000),
+        })) : [],
+        summary: String(board.summary ?? board.note ?? '').slice(0, 4000),
+      })).filter(board => board.file.endsWith('.dc.html')) : [],
+    })),
+  }
+  await writeFile(releaseFile(dir), JSON.stringify(clean, null, 2) + '\n')
+  return clean
+}
+
+async function historyIndex(dir) {
+  const data = await readJson(join(dir, 'history', 'index.json'))
+  const versions = Array.isArray(data?.versions) ? data.versions.map(item => ({
+    n: Number(item.n) || 0,
+    at: String(item.at || item.first || ''),
+    by: String(item.by || ''),
+    user: String(item.user?.name || ''),
+    changes: item.changes && typeof item.changes === 'object' ? item.changes : {},
+  })) : []
+  versions.sort((a, b) => a.n - b.n)
+  return versions
+}
+
+async function loadReleases(body) {
+  const dir = await findProject(body.dir)
+  const releases = await readReleases(dir)
+  const history = await historyIndex(dir)
+  const official = releases.versions.filter(version => version.status === 'official')
+  return {
+    dir,
+    releases,
+    history: history.map(item => ({ n: item.n, at: item.at, by: item.by, user: item.user })),
+    lastHistoryN: history.length ? history[history.length - 1].n : 0,
+    defaultBaseVersionId: official.length ? official[official.length - 1].id : '',
+  }
+}
+
+async function saveReleases(body) {
+  const dir = await findProject(body.dir)
+  if (!body.releases || !Array.isArray(body.releases.versions)) throw new Error('版本数据格式不正确')
+  if (body.releases.versions.length > 100) throw new Error('版本数量过多')
+  const releases = await writeReleases(dir, body.releases)
+  return { releases }
+}
+
+function stableAnchorHash(value) {
+  let a = -559038737
+  let b = 1103547991
+  const text = String(value || '')
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i)
+    a = Math.imul(a ^ code, 2654435761)
+    b = Math.imul(b ^ code, 1597334677)
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909)
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909)
+  return ((4294967296 * (2097151 & b)) + (a >>> 0)).toString(16).padStart(14, '0').slice(-12)
+}
+
+async function snapshotFiles(dir, history, n) {
+  const state = new Map()
+  for (const version of history) {
+    if (version.n > n) break
+    for (const [file, sha] of Object.entries(version.changes || {})) state.set(file, sha)
+  }
+  return state
+}
+
+async function fileAtSnapshot(dir, state, file) {
+  const sha = state.get(file)
+  if (!sha || !/^[0-9a-f]{64}$/i.test(sha)) return ''
+  try { return await readFile(join(dir, 'history', 'objects', sha), 'utf8') } catch { return '' }
+}
+
+function cleanDiffLine(line) {
+  return String(line || '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function stripNonVisibleSource(source) {
+  return String(source || '')
+    .replace(/<head\b[^>]*>[\s\S]*?<\/head>/gi, ' ')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+}
+
+function textPieces(line) {
+  const source = String(line || '')
+  if (/^\s*(?:\/\/|\/\*|\*|<!--)/.test(source) || /^\s*<?script\b/i.test(source)) return []
+  const pieces = source
+    .replace(/<head\b[^>]*>[\s\S]*?<\/head>/gi, ' ')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .split(/<[^>]*>/)
+    .map(part => cleanDiffLine(part))
+    .filter(part => part && part.length >= 2 && part.length <= 80)
+    .filter(part => /[\u4e00-\u9fff]/.test(part) || /^[A-Za-z][A-Za-z0-9 ·_-]{2,40}$/.test(part))
+    .filter(part => !/^(?:M\d|L\d|C\d|Z|fill|stroke|viewBox|xmlns)/i.test(part))
+  return [...new Set(pieces)]
+}
+
+function isMeaningfulLine(line) {
+  if (line.length < 2 || line.length > 180) return false
+  if (/^[{}()[\];,]+$/.test(line)) return false
+  if (/^(class|style|data-|aria-|xmlns|viewBox|stroke|fill|width|height|d=)/i.test(line)) return false
+  if (/^(const|let|var|function|return|import|export|=>)/i.test(line)) return false
+  if (/^\/\//.test(line) || /^\/\*/.test(line) || /^\*/.test(line)) return false
+  if (/^@(media|keyframes|font-face)/i.test(line)) return false
+  if (/^[.#][a-z0-9_-]+[^{]*\{$/i.test(line)) return false
+  return /[\u4e00-\u9fffA-Za-z0-9]/.test(line)
+}
+
+function lineChanges(before, after, limit = 12) {
+  const beforeLines = String(before || '').split(/\r?\n/)
+  const afterLines = String(after || '').split(/\r?\n/)
+  const afterSet = new Set(afterLines)
+  const beforeSet = new Set(beforeLines)
+  const changes = []
+  const seen = new Set()
+  const add = (type, text) => {
+    const key = `${type}:${text}`
+    if (!text || seen.has(key)) return
+    seen.add(key)
+    changes.push({ type, text: text.slice(0, 180) })
+  }
+  for (const line of afterLines) {
+    if (beforeSet.has(line)) continue
+    for (const piece of textPieces(line)) add('added', piece)
+    if (changes.length >= limit) return changes
+  }
+  for (const line of beforeLines) {
+    if (afterSet.has(line)) continue
+    for (const piece of textPieces(line)) add('removed', piece)
+    if (changes.length >= limit) return changes
+  }
+  if (!changes.length && String(before || '') !== String(after || '')) {
+    changes.push({ type: 'changed', text: '画板源码发生变化' })
+  }
+  return changes
+}
+
+async function compareHistory(body) {
+  const dir = await findProject(body.dir)
+  const history = await historyIndex(dir)
+  const lastN = history.length ? history[history.length - 1].n : 0
+  const baseN = Math.max(0, Math.min(lastN, Number(body.baseHistoryN) || 0))
+  const endN = Math.max(baseN, Math.min(lastN, Number(body.endHistoryN) || lastN))
+  const baseState = await snapshotFiles(dir, history, baseN)
+  const endState = await snapshotFiles(dir, history, endN)
+  const canvasEnd = JSON.parse((await fileAtSnapshot(dir, endState, 'project/canvas.json')) || '') || await readJson(join(dir, 'project', 'canvas.json')) || {}
+  const boards = Object.keys(canvasEnd.boards || {}).filter(file => file.endsWith('.dc.html'))
+  const output = []
+  for (const file of boards) {
+    const storedFile = file.startsWith('project/') ? file : `project/${file}`
+    const before = await fileAtSnapshot(dir, baseState, storedFile)
+    const after = await fileAtSnapshot(dir, endState, storedFile)
+    if (before === after) continue
+    const changes = lineChanges(stripNonVisibleSource(before), stripNonVisibleSource(after))
+    if (!changes.length) continue
+    output.push({
+      file,
+      title: String(canvasEnd.boards?.[file]?.title || file.replace(/\.dc\.html$/i, '')),
+      anchor: `#artboard-${stableAnchorHash(file)}`,
+      changes,
+    })
+  }
+  return { boards: output, baseHistoryN: baseN, endHistoryN: endN }
 }
 
 async function findProject(dir) {
@@ -463,6 +791,42 @@ const api = {
   '/api/project/delete': async req => deleteProject(await jsonBody(req)),
   '/api/project/rename': async req => renameProject(await jsonBody(req)),
   '/api/project/icon': async req => setProjectIcon(await jsonBody(req)),
+  '/api/project/cover': async req => {
+    const body = await jsonBody(req)
+    const dir = String(body.dir || '')
+    const file = String(body.file || '').trim()
+    const projects = await listProjects()
+    if (!projects.some(p => p.dir === dir)) throw new Error('未找到对应项目')
+    const metaPath = join(dir, '.yayi-workbench.json')
+    const meta = (await readJson(metaPath)) || {}
+    if (file) meta.coverBoard = file
+    else delete meta.coverBoard
+    await writeFile(metaPath, JSON.stringify(meta, null, 2) + '\n')
+    return { ok: true, coverBoard: file }
+  },
+  '/api/releases/load': async req => loadReleases(await jsonBody(req)),
+  '/api/releases/save': async req => saveReleases(await jsonBody(req)),
+  '/api/releases/compare': async req => compareHistory(await jsonBody(req)),
+  '/api/component/source': async req => {
+    const u = new URL(req.url || '/', `http://${host}:${port}`)
+    const dir = u.searchParams.get('dir') || ''
+    const file = u.searchParams.get('file') || ''
+    if (!dir || !file || file.includes('..') || file.includes('/') || file.includes('\\')) throw new Error('参数无效')
+    const projects = await listProjects()
+    if (!projects.some(p => p.dir === dir)) throw new Error('未找到对应项目')
+    const html = await readFile(join(dir, 'project', file), 'utf8')
+    const imports = {}
+    const impRe = /<dc-import\b[^>]*name=["']([^"']+)["']/gi
+    for (const m of html.matchAll(impRe)) {
+      const name = m[1]
+      if (!name || imports[name]) continue
+      const f = name.endsWith('.dc.html') ? name : `${name}.dc.html`
+      if (f.includes('..') || f.includes('/') || f.includes('\\')) continue
+      const c = await readFile(join(dir, 'project', f), 'utf8').catch(() => '')
+      if (c) imports[name] = c
+    }
+    return { html, imports }
+  },
 }
 
 const server = createServer(async (req, res) => {

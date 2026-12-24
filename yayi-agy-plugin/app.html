@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yayi Design</title>
+<style>
+  :root {
+    --font: var(--font-sans, Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif);
+    --bg: var(--color-background-primary, #FAFAFB);
+    --surface: var(--color-background-secondary, #FFFFFF);
+    --surface-2: var(--color-background-tertiary, #F3F4F6);
+    --text: var(--color-text-primary, #111216);
+    --muted: var(--color-text-secondary, #6B707B);
+    --border: var(--color-border-primary, #E5E7EC);
+  }
+  :root[data-theme="dark"] {
+    --bg: var(--color-background-primary, #0B0C0E);
+    --surface: var(--color-background-secondary, #121317);
+    --surface-2: var(--color-background-tertiary, #191B21);
+    --text: var(--color-text-primary, #F2F4F8);
+    --muted: var(--color-text-secondary, #8A91A0);
+    --border: var(--color-border-primary, #23262F);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text); font-family: var(--font);
+    font-size: 13px; overflow: hidden; -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .shell { display: flex; flex-direction: column; width: 100%; height: 100%; }
+
+  /* 仅在打开画布编辑器时显示的极简返回栏，工作台视图零额外导航层 */
+  .ed-bar {
+    display: none; align-items: center; gap: 8px;
+    height: 40px; padding: 0 12px;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    flex: 0 0 auto;
+  }
+  .ed-bar.on { display: flex; }
+  .ed-title {
+    font-size: 13px; font-weight: 600;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .spacer { flex: 1; }
+  .btn {
+    height: 28px; padding: 0 10px; border-radius: 7px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: 12px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-2); }
+
+  .stage { flex: 1; min-height: 0; position: relative; }
+  .frame {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    border: 0; background: var(--bg); display: none;
+  }
+  .frame.on { display: block; }
+
+  .loading {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    color: var(--muted); font-size: 13px;
+  }
+  .loading.off { display: none; }
+
+  .shortcuts {
+    display: none; align-items: center; gap: 6px; padding: 7px 12px;
+    border-top: 1px solid var(--border); background: var(--surface);
+    overflow-x: auto; flex: 0 0 auto;
+  }
+  .shortcuts.on { display: flex; }
+  .sc-chip {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font: 500 12px/1 var(--font); padding: 6px 11px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  }
+  .sc-chip:hover { background: var(--surface-2); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    background: #18181B; color: #fff; padding: 8px 14px; border-radius: 9px;
+    font-size: 12px; display: none; z-index: 999; box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
+  }
+  .toast.on { display: block; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="ed-bar" id="ed-bar">
+    <button type="button" class="btn" id="btn-back">← 返回工作台</button>
+    <span class="ed-title" id="ed-title">画布</span>
+    <div class="spacer"></div>
+    <button type="button" class="btn" id="btn-ext">↗ 浏览器打开</button>
+  </div>
+
+  <div class="stage">
+    <div class="loading" id="loading">
+      <div id="loading-msg">正在连接 Yayi Design 工作台…</div>
+      <button type="button" class="btn" id="btn-retry" style="display:none">重试连接</button>
+    </div>
+    <iframe class="frame" id="wb-frame"></iframe>
+    <iframe class="frame" id="ed-frame"></iframe>
+  </div>
+
+  <div class="shortcuts" id="shortcuts-bar"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  let reqId = 1;
+  const pending = new Map();
+  let hostCapabilities = {};
+  let currentTheme = 'light';
+  let state = {
+    mode: 'workbench', // 'workbench' | 'editor'
+    workbenchUrl: 'http://127.0.0.1:4780',
+    editorUrl: '',
+    editorTitle: '',
+    shortcuts: [],
+    projects: [],
+  };
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('on'), 2200);
+  }
+
+  function rpcRequest(method, params) {
+    return new Promise((resolve, reject) => {
+      const id = reqId++;
+      pending.set(id, { resolve, reject });
+      window.parent.postMessage({ jsonrpc: '2.0', id, method, params: params || {} }, '*');
+      setTimeout(() => {
+        if (pending.has(id)) {
+          pending.delete(id);
+          reject(new Error('Request timeout: ' + method));
+        }
+      }, 20000);
+    });
+  }
+
+  function rpcNotify(method, params) {
+    window.parent.postMessage({ jsonrpc: '2.0', method, params: params || {} }, '*');
+  }
+
+  async function callServerTool(name, args) {
+    const res = await rpcRequest('tools/call', { name, arguments: args || {} });
+    return res && res.structuredContent ? res.structuredContent : res;
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    const isEd = mode === 'editor' && !!state.editorUrl;
+    document.getElementById('ed-bar').classList.toggle('on', isEd);
+    document.getElementById('wb-frame').classList.toggle('on', !isEd);
+    document.getElementById('ed-frame').classList.toggle('on', isEd);
+  }
+
+  function openEditorUrl(url, title) {
+    if (!url) return;
+    state.editorUrl = url;
+    state.editorTitle = title || '画布';
+    document.getElementById('ed-title').textContent = state.editorTitle;
+    document.getElementById('ed-frame').src = url;
+    document.getElementById('loading').classList.add('off');
+    setMode('editor');
+  }
+
+  function applyHostContext(ctx) {
+    if (!ctx) return;
+    if (ctx.theme === 'dark' || ctx.theme === 'light') {
+      currentTheme = ctx.theme;
+      document.documentElement.setAttribute('data-theme', ctx.theme);
+      document.documentElement.style.colorScheme = ctx.theme;
+      const wf = document.getElementById('wb-frame');
+      if (wf && wf.contentWindow) {
+        try { wf.contentWindow.postMessage({ source: 'yayi-agy-host', type: 'set-theme', theme: ctx.theme }, '*'); } catch (_) {}
+      }
+    }
+    const vars = ctx.styles && ctx.styles.variables;
+    if (vars && typeof vars === 'object') {
+      Object.entries(vars).forEach(([k, v]) => {
+        if (typeof v === 'string') document.documentElement.style.setProperty(k, v);
+      });
+    }
+  }
+
+  function renderShortcuts() {
+    const bar = document.getElementById('shortcuts-bar');
+    const canMessage = !!(hostCapabilities && hostCapabilities.message);
+    const items = (state.shortcuts || []).filter((s) => s && s.enabled !== false && (canMessage || s.action === 'open-editor'));
+    if (!items.length || !canMessage) {
+      bar.classList.remove('on');
+      bar.innerHTML = '';
+      return;
+    }
+    bar.innerHTML = '';
+    items.forEach((sc) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sc-chip';
+      b.textContent = `${sc.icon || '⚡'} ${sc.label || sc.id}`;
+      b.addEventListener('click', async () => {
+        if (sc.action === 'open-editor') {
+          if (state.editorUrl) setMode('editor');
+          return;
+        }
+        const text = (sc.prompt || '').trim();
+        if (!text) return;
+        try {
+          await rpcRequest('ui/message', { role: 'user', content: [{ type: 'text', text }] });
+          toast('已发送到当前对话');
+        } catch (e) {
+          toast('发送失败：' + e.message);
+        }
+      });
+      bar.appendChild(b);
+    });
+    bar.classList.add('on');
+  }
+
+  async function mountWorkbench() {
+    const loading = document.getElementById('loading');
+    const msgEl = document.getElementById('loading-msg');
+    const retryBtn = document.getElementById('btn-retry');
+    loading.classList.remove('off');
+    retryBtn.style.display = 'none';
+    msgEl.textContent = '正在连接 Yayi Design 工作台…';
+    try {
+      const res = await callServerTool('yayi_ensure_workbench', {});
+      if (res && res.url) state.workbenchUrl = res.url;
+    } catch (_) {}
+    const wf = document.getElementById('wb-frame');
+    const target = `${state.workbenchUrl}/?theme=${encodeURIComponent(currentTheme)}`;
+    wf.onload = () => {
+      loading.classList.add('off');
+      if (state.mode !== 'editor') setMode('workbench');
+    };
+    wf.src = target;
+    // 兜底：若 onload 未触发或已加载，短延迟后直接显示
+    setTimeout(() => {
+      loading.classList.add('off');
+      if (state.mode !== 'editor') setMode('workbench');
+    }, 900);
+  }
+
+  function applyPayload(data) {
+    if (!data || typeof data !== 'object') return;
+    if (Array.isArray(data.projects)) state.projects = data.projects;
+    if (Array.isArray(data.shortcuts)) state.shortcuts = data.shortcuts;
+    if (data.workbenchUrl) state.workbenchUrl = data.workbenchUrl;
+    renderShortcuts();
+    if (data.opened && data.opened.ok && data.opened.url) {
+      openEditorUrl(data.opened.url, (data.opened.project && data.opened.project.title) || '画布');
+    }
+  }
+
+  window.addEventListener('message', (event) => {
+    const msg = event.data;
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.source === 'yayi-workbench') {
+      if (msg.type === 'open-project' && msg.project && msg.project.editorUrl) {
+        openEditorUrl(msg.project.editorUrl, msg.project.title || msg.project.slug || '画布');
+      } else if (msg.type === 'shortcuts-updated') {
+        callServerTool('yayi_list_projects', {}).then(applyPayload).catch(() => {});
+      }
+      return;
+    }
+    if (msg.jsonrpc !== '2.0') return;
+    if (msg.id != null && pending.has(msg.id)) {
+      const { resolve, reject } = pending.get(msg.id);
+      pending.delete(msg.id);
+      if (msg.error) reject(new Error(msg.error.message || 'RPC error'));
+      else resolve(msg.result);
+      return;
+    }
+    if (msg.method === 'ui/notifications/tool-result' && msg.params) {
+      applyPayload(msg.params.structuredContent);
+    } else if (msg.method === 'ui/notifications/host-context-changed' && msg.params) {
+      applyHostContext(msg.params);
+    } else if (msg.method === 'ping' && msg.id != null) {
+      window.parent.postMessage({ jsonrpc: '2.0', id: msg.id, result: {} }, '*');
+    }
+  });
+
+  document.getElementById('btn-back').addEventListener('click', () => setMode('workbench'));
+  document.getElementById('btn-retry').addEventListener('click', () => mountWorkbench());
+  document.getElementById('btn-ext').addEventListener('click', async () => {
+    const url = state.mode === 'editor' ? state.editorUrl : state.workbenchUrl + '/';
+    if (!url) return;
+    try { await rpcRequest('ui/open-link', { url }); } catch (_) { window.open(url, '_blank'); }
+  });
+
+  async function init() {
+    try {
+      const res = await rpcRequest('ui/initialize', {
+        appInfo: { name: 'Yayi Design', version: '2.0.0' },
+        appCapabilities: {},
+        protocolVersion: '2026-01-26',
+      });
+      hostCapabilities = (res && res.hostCapabilities) || {};
+      applyHostContext(res && res.hostContext);
+      rpcNotify('ui/notifications/initialized', {});
+      callServerTool('yayi_list_projects', {}).then(applyPayload).catch(() => {});
+      await mountWorkbench();
+    } catch (e) {
+      document.getElementById('loading-msg').textContent = '连接工作台失败：' + e.message;
+      document.getElementById('btn-retry').style.display = '';
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

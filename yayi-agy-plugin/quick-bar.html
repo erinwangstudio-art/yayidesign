@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>快捷回复</title>
+<style>
+  :root {
+    --bg: var(--color-background-primary, transparent);
+    --chip-bg: var(--color-background-secondary, #ffffff);
+    --fg: var(--color-text-primary, #18181b);
+    --fg-muted: var(--color-text-secondary, #71717a);
+    --border: var(--color-border-primary, #e4e4e7);
+    --accent: #4f6ef7;
+    --accent-soft: rgba(79, 110, 247, 0.12);
+    --font: var(--font-sans, -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%;
+    background: transparent; color: var(--fg); font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+    padding: 4px 2px;
+  }
+  .chip {
+    border: 1px solid var(--border); background: var(--chip-bg); color: var(--fg);
+    font: 500 12.5px/1 var(--font); padding: 7px 12px; border-radius: 999px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    white-space: nowrap; transition: border-color .14s, background .14s, color .14s;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .chip:active { transform: scale(.97); }
+  .chip:disabled { opacity: .5; cursor: default; }
+  .status { font-size: 11.5px; color: var(--fg-muted); margin-left: 4px; }
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<script>
+(() => {
+  let reqId = 1;
+  const pending = new Map();
+
+  function rpcRequest(method, params) {
+    return new Promise((resolve, reject) => {
+      const id = reqId++;
+      pending.set(id, { resolve, reject });
+      window.parent.postMessage({ jsonrpc: '2.0', id, method, params: params || {} }, '*');
+      setTimeout(() => {
+        if (pending.has(id)) {
+          pending.delete(id);
+          reject(new Error('timeout'));
+        }
+      }, 15000);
+    });
+  }
+
+  function rpcNotify(method, params) {
+    window.parent.postMessage({ jsonrpc: '2.0', method, params: params || {} }, '*');
+  }
+
+  function reportSize() {
+    const h = Math.max(40, Math.ceil(document.body.scrollHeight || 44));
+    rpcNotify('ui/notifications/size-changed', { height: h });
+  }
+
+  function applyHostContext(ctx) {
+    if (!ctx) return;
+    if (ctx.theme === 'dark' || ctx.theme === 'light') {
+      document.documentElement.setAttribute('data-theme', ctx.theme);
+      document.documentElement.style.colorScheme = ctx.theme;
+    }
+    const vars = ctx.styles && ctx.styles.variables;
+    if (vars && typeof vars === 'object') {
+      Object.entries(vars).forEach(([k, v]) => {
+        if (typeof v === 'string') document.documentElement.style.setProperty(k, v);
+      });
+    }
+  }
+
+  function render(shortcuts) {
+    const bar = document.getElementById('bar');
+    bar.innerHTML = '';
+    const items = (shortcuts || []).filter((s) => s && s.enabled !== false && s.action !== 'open-editor' && (s.prompt || '').trim());
+    if (!items.length) {
+      bar.innerHTML = '<span class="status">暂无快捷回复配置</span>';
+      reportSize();
+      return;
+    }
+    items.forEach((sc) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.title = sc.prompt;
+      btn.textContent = `${sc.icon || '⚡'} ${sc.label || sc.prompt}`;
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+          await rpcRequest('ui/message', {
+            role: 'user',
+            content: [{ type: 'text', text: String(sc.prompt).trim() }],
+          });
+        } finally {
+          setTimeout(() => { btn.disabled = false; }, 600);
+        }
+      });
+      bar.appendChild(btn);
+    });
+    reportSize();
+  }
+
+  window.addEventListener('message', (event) => {
+    const msg = event.data;
+    if (!msg || typeof msg !== 'object' || msg.jsonrpc !== '2.0') return;
+    if (msg.id != null && pending.has(msg.id)) {
+      const { resolve, reject } = pending.get(msg.id);
+      pending.delete(msg.id);
+      if (msg.error) reject(new Error(msg.error.message || 'RPC error'));
+      else resolve(msg.result);
+      return;
+    }
+    if (msg.method === 'ui/notifications/tool-result' && msg.params && msg.params.structuredContent) {
+      render(msg.params.structuredContent.shortcuts);
+    } else if (msg.method === 'ui/notifications/host-context-changed' && msg.params) {
+      applyHostContext(msg.params);
+    } else if (msg.method === 'ping' && msg.id != null) {
+      window.parent.postMessage({ jsonrpc: '2.0', id: msg.id, result: {} }, '*');
+    }
+  });
+
+  window.addEventListener('resize', reportSize);
+
+  async function init() {
+    try {
+      const res = await rpcRequest('ui/initialize', {
+        appInfo: { name: 'Yayi Quick Reply', version: '1.5.1' },
+        appCapabilities: {},
+        protocolVersion: '2026-01-26',
+      });
+      applyHostContext(res && res.hostContext);
+      rpcNotify('ui/notifications/initialized', {});
+      const data = await rpcRequest('tools/call', { name: 'yayi_list_projects', arguments: {} });
+      if (data && data.structuredContent && data.structuredContent.shortcuts) {
+        render(data.structuredContent.shortcuts);
+      }
+    } catch (e) {
+      document.getElementById('bar').innerHTML = '<span class="status">加载失败</span>';
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

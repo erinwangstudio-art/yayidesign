@@ -3494,8 +3494,11 @@ var ShareHost = class {
       });
       return true;
     }
+    if ((method === "GET" || method === "HEAD") && p === "/__share/archive") {
+      if (!["owner", "editor", "commenter"].includes(viewer.role)) return sendJson2(response, 403, { code: "not_granted", message: "Only owner, editor, or commenter can download." }), true;
+      return await sendArchive(request, response, this.options.root), true;
+    }
     if (viewer.role !== "owner") return sendJson2(response, 403, { code: "not_granted", message: "Only the owner can do this." }), true;
-    if ((method === "GET" || method === "HEAD") && p === "/__share/archive") return await sendArchive(request, response, this.options.root), true;
     if (method === "POST" && p === "/__share/archive") return await saveArchive(request, response, this.options.root), true;
     if (method === "POST" && p === "/__share/save") return await saveDownload(request, response, this.options.root), true;
     if (p === "/__share") return await this.shareApi(request, response, method), true;
@@ -3584,15 +3587,16 @@ var ShareHost = class {
     const form = method === "POST" ? await readBody(request, 8 << 10).then((body) => body.toString("utf8"), () => "") : "";
     const title = this.options.title();
     if (!role || !local && !this.on) return this.sendPage(response, 404, t.linkGoneTitle, `<h1>${esc2(t.linkGoneTitle)}</h1><p>${esc2(t.linkGone)}</p>`);
+    const search = new URL(request.url ?? "/", "http://local").search;
     if (local) {
       const lan = this.on ? this.network.addresses()[0] : void 0;
-      const there = lan ? `http://${lan}:${this.port}${this.page}s/${token2}` : "";
+      const there = lan ? `http://${lan}:${this.port}${this.page}s/${token2}${search}` : "";
       const tryIt = there ? `<p>${esc2(t.tryRole(t.roles[role]))} <a href="${esc2(there)}">${esc2(there)}</a></p>` : "";
-      return this.sendPage(response, 200, title, `<h1>${esc2(title)}</h1><p>${esc2(t.youOwn)} <a href="${esc2(this.page)}">${esc2(t.openAsOwner)}</a></p>${tryIt}`);
+      return this.sendPage(response, 200, title, `<h1>${esc2(title)}</h1><p>${esc2(t.youOwn)} <a href="${esc2(this.page + search)}">${esc2(t.openAsOwner)}</a></p>${tryIt}`);
     }
     const current = this.sharing.guest(this.cookie(request));
     if (method === "GET" && current && current.link === this.sharing.state.links[role].token) {
-      response.writeHead(303, { Location: this.page, "Cache-Control": "no-store" }).end();
+      response.writeHead(303, { Location: `${this.page}${search}`, "Cache-Control": "no-store" }).end();
       return;
     }
     if (method === "GET") {
@@ -3607,7 +3611,7 @@ var ShareHost = class {
     const guest = this.sharing.join(role, name);
     this.options.log(`share: ${guest.name} joined as ${role} (${request.socket.remoteAddress})`);
     const cookie = `${this.options.cookieName}=${guest.secret}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000`;
-    response.writeHead(303, { Location: this.page, "Set-Cookie": cookie, "Cache-Control": "no-store" }).end();
+    response.writeHead(303, { Location: `${this.page}${search}`, "Set-Cookie": cookie, "Cache-Control": "no-store" }).end();
   }
   /**
    * The links this person may pass on: their own role's and the ones below it that are on (the owner: every one on), at

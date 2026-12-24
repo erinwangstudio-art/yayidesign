@@ -1,0 +1,19 @@
+{
+  "name": "yayi-design",
+  "displayName": "Yayi Design",
+  "version": "1.5.1",
+  "description": "Yayi Design 本地设计工作台与画布编辑器（与 DSH 共用同一份 designs/ 项目、规范、组件、快捷入口与 claude-design-yayi Skill）。支持左侧栏全页查看项目与工作台、对话右侧分屏打开画板并一键发送快捷指令。",
+  "logo": "assets/logo.svg",
+  "keywords": [
+    "yayi",
+    "design",
+    "canvas",
+    "prototype",
+    "workbench",
+    "ui"
+  ],
+  "suggestedPrompts": [
+    "打开 Yayi Design 项目列表",
+    "根据当前画布的评论修改画板"
+  ]
+}

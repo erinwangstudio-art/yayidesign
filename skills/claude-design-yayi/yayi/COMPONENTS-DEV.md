@@ -174,39 +174,37 @@ class Component extends DCLogic { renderVals() { … } }   ← 交互逻辑
 | maxHeight | int | 0 | 0 = 不限；>0 出滚动条 |
 | emptyText | text | 暂无数据 | 空态文案 |
 
-### 12. AdminNav 全局侧边菜单（模板）· `AdminNav-oz79.dc.html`
+### 12. AdminNav 全局侧边菜单（唯一源）· `AdminNav-oz79.dc.html`
 
 | Prop | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| active | enum | home | 当前高亮菜单项，枚举见下表 |
+| active | enum | home | 当前高亮菜单：home / inspire / design / fulfill / records / pattern / layout / pricing / campaign / stock / delist / catalog / products / orders / shop |
+| creditValue | text | 1,280 积分 | 积分余额 |
+| creditRest | text | 剩余额度 320 / 500 | 剩余积分额度 |
+| userInitial | text | 王 | 头像首字 |
+| userName | text | 用户5628 | 用户名 |
 
-菜单枚举映射（active 值 → 菜单项）：
-
-| active | 菜单 | active | 菜单 |
-|---|---|---|---|
-| home | 工作台 | pattern | 图案库 |
-| inspire | 灵感广场 | layout | 版型库 |
-| design | 智能开款 | pricing | 智能核价 |
-| fulfill | 智能履约 | campaign | 活动申报 |
-| records | 生成记录 | stock | 库存同步 |
-| | | delist | 商品下架 |
-| | | catalog | 货盘中心 |
-| | | products | 商品列表 |
-| | | orders | 订单列表 |
-| | | shop | 店铺管理 |
-| | | settings | 设置（底部） |
-
-兼容：legacy 值 `detail` 自动归并到 `orders`；未知值回退 `home`。
-
-用法（页面内引用，改模板全局联动）：
+导航宽 200px。菜单项、顺序、样式、底部积分和用户区只在这张本体画板维护；所有业务页面引用同一个本体，禁止复制侧栏。
 
 ```html
-<dc-import name="AdminNav" active="inspire"></dc-import>
+<dc-import name="AdminNav-oz79" active="inspire" credit-value="1,280 积分" credit-rest="剩余额度 320 / 500" user-initial="王" user-name="用户5628" hint-size="200px,900px"></dc-import>
 ```
 
-> ⚠️ 注意：模板文件当前为 `AdminNav-oz79.dc.html`（画板标题「AdminNav copy」）。页面 `dc-import name="AdminNav"` 的解析名与文件名/标题的对应关系需在改名后重新核对，引用前先用 linkcheck 验证。
+`active` 可为 `home`、`inspire`、`design` 等；只影响当前高亮，不能复制/改写菜单结构。用户区默认值可通过 props 覆盖。
 
-视觉：宽 240px、浅灰底 `#F7F7F8`、选中项深靛紫 `#4F46E5` 白字；分组结构（工作区/资产/运营/经营）与首页侧栏一致。
+### 13. 弹窗与 Toast 本体画板（业务页专用，不是全局模板）
+
+**全站规则：每个需要在交互中出现的弹窗/Toast，都有一张单独的 `.dc.html` 本体画板；业务页使用 `dc-import` 引用本体。**若本体画板已在画布上直接平铺展示，不再额外建重复评审陈列页。
+
+- **模板 tab 只放全局模板**：标题含「全局/模板」且被多处页面引用、改一处全站同步的画板，才属于模板（当前只有 `AdminNav-oz79`）。点模板卡片会切到本体所在页并全屏打开画布，直接编辑本体。弹窗本体标题不含这些词、只服务一个业务页，不进模板 tab。
+- 组件页（页面名含「组件」）不出现在「页面」tab 的页面列表里，只在「组件」「模板」tab 作为数据源；业务页面列表只保留可直接浏览的页面。
+- 本体画板是唯一源：结构、文案、样式、卡片/选项、交互内部状态都在本体画板编辑；任何更新后，业务页交互引用同步得到最新内容。
+- 业务页负责何时打开/关闭、遮罩、提交后业务流程/计时；通过 props 和回调接入本体。不要在业务页另写一份弹窗 DOM 或静态副本。
+- 每个业务浮层本体直接放在所属业务页面旁，作为唯一编辑/展示源，不再额外创建重复的弹窗评审陈列页。
+- 示例（灵感广场）：`InspireCollectModal`、`InspireTagModal`、`InspireExportModal`、`InspireToast`；业务页 `InspirePlaza` 直接引用这四个本体。本体画板本身就是评审展示，不再另放一份手抄副本。
+- 示例（智能开款）：`KaiyuanFloats` 本身就是弹窗本体，`YayiTasks` 引用它。编辑 KaiyuanFloats 即更新业务弹窗。
+
+> 验收：临时修改本体一处可见文案，引用页刷新后应显示新文案；恢复测试文案后再交付。不要只确认文件里有 `<dc-import>`。
 
 ---
 

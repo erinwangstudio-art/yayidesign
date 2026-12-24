@@ -1,177 +1,94 @@
 # Yayi Design
 
-Yayi Design 是一套面向 DeepSeek Harness（DSH）的本地设计工作台：把画布项目、设计规范、组件库和对话快捷入口集中到一个常驻面板里，并自带可离线运行的画布编辑器。
+Yayi Design 是一套面向 **DeepSeek Harness（DSH）** 与 **Antigravity** 的本地设计工作台与离线画布编辑器：把项目管理、版本迭代标记、画板内元素级改动钉、设计规范、组件库与快捷指令整合到同一个本地工作流里，所有数据均保存在本地工作区 `designs/`（本仓库不包含具体业务画板数据）。
 
-插件在 DSH 左侧导航提供固定入口；点击后，主区域直接嵌入本地工作台 `http://127.0.0.1:4780/`。工作台和编辑器都只监听本机地址，数据保存在本地工作区。
+---
 
-![Yayi Design 功能与问题一览](yayi-feature-map.png)
+## 核心能力
 
-> 功能示意图：常驻入口 → 本地工作台 → 项目对话与画板联动；下方分别展示项目管理、设计规范、组件库、快捷指令、画布编辑器，以及评论与说明分离各自解决的问题。
+### 1. 统一项目管理工作台（DSH + Antigravity 共用）
+- **一套服务两端共用**：DSH 插件与 Antigravity 插件共用本地工作台服务（默认 `http://127.0.0.1:4780/`），零重复导航，数据完全一致。
+- **极简极客界面**：点阵画布背景、浅色 / 深色主题切换、`⌘K` 快速搜索、`1–4` 快捷键切换页签。
+- **真实画板封面预览**：项目卡片自动实时渲染业务画板作为封面，支持悬停随时更换封面画板、重命名与删除。
+- **50/50 双入口按钮**：
+  - **`⚑ <当前版本>`**：一键进入画布并自动开启「仅看当前版本改动」筛选模式；
+  - **`打开画布 →`**：进入完整画布视图。
 
-## 主要能力
+### 2. 版本管理与改动筛选
+- **多版本管理**：在编辑器左上角直接新建、切换、重命名、删除迭代版本（数据按版本隔离存在项目 `project/canvas.json` 的 `yayiVersions` 中）。
+- **画板级改动标记（旗帜 `⚑`）**：点击任意画板标题前的旗帜即可纳入/移出当前版本改动；开启「仅看当前版本改动」后，非本次改动页面与画板自动降暗，页面列表同步高亮改动页面。
+- **分享链接自动带版本参数**：复制局域网分享链接时自动附加 `?yayiVer=<id>&yayiOnly=1`，研发/测试打开即直达指定版本的改动范围（服务端 303 跳转自动保留参数）。
+- **原生导出融合「HTML · 仅本次改动」**：直接复用原生 `Standalone web page` 打包管线，仅导出当前版本标记的画板为离线单文件 HTML；支持评论者/编辑者权限下载，并兼容局域网 HTTP 环境。
 
-### 1. 常驻入口与本地工作台
+### 3. 画板内「元素角落吸附改动钉」（`① ② ③`）
+专为迭代后期老页面的局部细微改动设计，评审、交付、验收全程复用：
+- **零打字快速落钉**：开启顶栏 **`📍 落钉`** 模式后，鼠标滑过画板内真实 UI 元素（按钮、筛选框、表头、卡片等）会自动高亮边框并在**元素右上角**预览落钉；连续点击即可无打断落上编号钉，同时自动记录元素文案、CSS 选择器与百分比坐标，并自动将该画板标记为本版本改动。
+- **拖拽微调与气泡编辑**：画布态支持拖拽钉子微调位置；点击钉子随时补充、修改或删除说明；切换版本时老版本钉子自动隐藏隔离。
+- **右侧「改动点清单」与 AI / PRD 联动**：
+  - **`✨ 复制给 AI 补全描述`**：平时只管标位置，定稿时一键复制给 AI，AI 读取 `canvas.json` + `.dc.html` 源码批量写回所有空白钉子描述；
+  - **`📋 复制为 PRD 改动提纲`**：按「页面 → 画板 → ① ② ③」导出结构化 Markdown，直接贴入飞书 PRD 或交由 AI 扩写。
+- **全屏预览（Play 模式）实时贴合**：进入全屏预览或分享给他人只读/评论预览时，改动钉通过实时 DOM 锚点紧贴对应元素右上角（滚动、缩放不漂移），支持顶栏一键显隐与清单跨画板跳转。
 
-- DSH 左侧导航第一项显示「Yayi Design」入口。
-- 点击后主区域直接打开本地工作台，不需要中间跳转页。
-- 插件随 DSH 启动自动拉起本地服务，默认端口 `4780`。
-- 工作台支持浅色 / 深色模式切换，并记住选择。
+### 4. 全局组件页、组件库与设计规范
+- **全局组件页视觉分区**：页面下拉列表中自动识别「全局组件 / 组件库」页并视觉分隔沉底，不与业务页面混排。
+- **组件库**：工作台直接读取各项目「组件」页下的 `.dc.html` 实时缩放渲染，支持一键复制 `<dc-import name="..." />` 或直达编辑；编辑器内置组件速取面板支持拖拽落地。
+- **设计规范工作区**：内置交互式 Live UI Specimen 实时预览、色板在线编辑、一键复制 CSS Variables 以及绑定应用到项目。
 
-### 2. 项目管理
+### 5. 快捷入口与行内快捷回复条
+- 工作台可视化配置常用提示词按钮（新增、编辑、排序、启停），改完即生效。
+- Antigravity 插件内置行内快捷回复条与全局规则，一键发送常用回复指令（如「按评论修改 / 推Git / 继续 / OK」）。
 
-「项目」页用于管理画布项目：
+---
 
-- 搜索、新建、重命名、删除项目。
-- 自定义项目图标（emoji）。
-- 显示项目画板数量、来源路径和设计规范绑定状态。
-- 为每个项目指定或取消设计规范。
-- 将项目设为“当前项目”，供快捷入口使用。
-- 「进入编辑器」会在 DSH 中打开/复用该项目的对话，并在右侧打开对应画板。
-
-项目目录来自工作区 `designs/`，也会读取已有的 WorkBuddy 会话 `designs/`；同名项目优先显示工作区副本。
-
-### 3. 设计规范库
-
-「设计规范」页保存全局设计规范，默认规范来自 `claude-design-yayi/yayi/DESIGN-SPEC.md`。
-
-- 内置靛紫科技规范，包含主色、语义色、中性色、字号、圆角、间距、组件规则和禁止事项。
-- 规范以 `tokens.json` 存储在 `designs/.systems/<id>/`。
-- 项目通过下拉框绑定规范；绑定时会把 `tokens.json` 复制到项目的 `project/ds/<namespace>/`，并在 `canvas.json.designSystems` 写入符合画布编辑器要求的记录。
-- 项目不复制一份独立“规范正文”，只保留画布安装记录和 token 副本。
-
-### 4. 组件库
-
-「组件库」不再维护另一套手工元数据，而是直接读取画布项目里的「组件」页：
-
-- 识别 `canvas.json.pages` 中名称或 id 含“组件 / component / kit”的页面。
-- 列出该页面下的 `.dc.html` 画板作为组件。
-- 与编辑器里的组件速取面板同源，看到的组件就是能拖用的组件。
-- 可直接跳转回对应项目画板。
-
-### 5. 对话快捷入口
-
-「快捷入口」页用于配置 DSH 每条对话输入框上方的按钮，改完立即生效，不需要改代码或重新安装插件。
-
-支持：
-
-- 新增、编辑、删除快捷入口。
-- 启停快捷入口。
-- 上移、下移排序。
-- 自定义名称、图标和提示词。
-- 两种动作：
-  - **发送提示词到当前对话**
-  - **打开指定项目的画板**
-
-配置保存在：
+## 仓库目录结构
 
 ```text
-<工作区>/designs/.workbench/shortcuts.json
+yayidesign/
+├── yayi-dsh-bundle/          # DeepSeek Harness (DSH) 自包含插件包
+│   ├── editor/               # 内置离线画布编辑器（server.mjs / artifact.mjs / kit-tab.js / share-ui.js）
+│   ├── workbench/            # 本地项目管理工作台（server.mjs / index.html）
+│   ├── client.js             # DSH 侧边栏入口与快捷指令注入
+│   └── package.json
+├── yayi-agy-plugin/          # Antigravity 插件（共用 4780 工作台 + MCP 工具 + 行内快捷回复条）
+│   ├── app.html              # 零多余导航壳层，直接嵌入本地工作台
+│   ├── server.py             # MCP Server（open_yayi_design / quick_reply_bar）
+│   ├── quick-bar.html        # 行内快捷回复栏 UI
+│   ├── rules/AGENTS.md       # 行内快捷回复条全局规则
+│   └── plugin.json
+├── skills/
+│   └── claude-design-yayi/   # Yayi Design 画布生成与编辑 Skill（SKILL.md / 脚本 / 靛紫规范 / 起步模板）
+├── yayi-workbench/           # 独立运行的本地工作台副本（与 yayi-dsh-bundle/workbench 同步）
+├── README.md
+├── CHANGELOG.md
+└── LICENSE
 ```
 
-默认提供：
+> 本地业务画板项目默认存放在工作区 `designs/<项目名>/` 目录下，已在 `.gitignore` 中排除，不会随代码提交到仓库。
 
-- 📝 根据评论修改
-- 👌 确认方案
-- 🖥 打开编辑器
+---
 
-### 6. 内置画布编辑器
+## 快速安装
 
-插件包自带画布编辑器运行文件，安装后无需另行安装 `claude-design-yayi` skill。
-
-编辑器能力包括：
-
-- 画板增删改与页面管理。
-- 组件速取面板：组件以独立副本落地，文字、变体等内容可在画板内直接修改。
-- 全局模板/导航等可一处修改、多个画板同步。
-- 弹窗 / Toast 支持本体编辑与评审陈列。
-- 设计规范 token 可供编辑器识别和取用。
-- 评论数据保存在项目根目录 `comments.json`，供 AI 读取和处理。
-
-## 安装
-
-先克隆仓库：
+### 1. 克隆仓库
 
 ```bash
 git clone https://github.com/erinwangstudio-art/yayidesign.git
 ```
 
-然后在 DSH 中打开 **Plugins → Add plugin**，选择：
+### 2. 在 DeepSeek Harness (DSH) 中安装
+打开 **Plugins → Add plugin**，选择目录：
 
 ```text
 <仓库目录>/yayi-dsh-bundle
 ```
 
-启用 `Yayi Design` 插件后刷新 DSH 页面。左侧导航出现「Yayi Design」入口即安装成功。
+启用后左侧导航会出现 **Yayi Design** 入口，自动拉起本地工作台（`http://127.0.0.1:4780/`）。
 
-> 请不要选择仓库根目录，DSH bundle 位于 `yayi-dsh-bundle/` 子目录。
+### 3. 在 Antigravity 中安装
+将 `<仓库目录>/yayi-agy-plugin` 链接或安装到 `~/.gemini/config/plugins/yayi-design`，并根据需要调整 `mcp_config.json` 中的 `YAYI_WORKSPACE_ROOT` 指向你的设计工作区目录。
 
-## 工作区配置
+---
 
-插件按以下顺序确定工作区：
+## License
 
-1. 插件配置里的 `workspaceRoot`
-2. 环境变量 `YAYI_WORKSPACE_ROOT`
-3. 插件目录的上一级
-
-默认工作区下的数据目录：
-
-```text
-<工作区>/designs/
-├── .systems/                 # 全局设计规范
-│   └── <id>/tokens.json
-├── .workbench/               # 工作台配置
-│   └── shortcuts.json
-└── <项目>/
-    ├── comments.json         # 给 AI 看的评论
-    ├── notes.json            # 给开发者看的说明数据
-    └── project/
-        ├── canvas.json       # 页面、画板与设计系统记录
-        ├── *.dc.html         # 画板
-        └── ds/<namespace>/   # 安装到画布的规范文件
-```
-
-工作台服务默认监听：
-
-```text
-http://127.0.0.1:4780
-```
-
-可用 `YAYI_WORKBENCH_PORT` 覆盖端口。
-
-## 仓库结构
-
-```text
-yayi-dsh-bundle/
-├── client.js                 # DSH Web UI：侧栏入口、主面板、对话快捷按钮
-├── index.js                  # Host 插件：启动本地工作台
-├── workbench/
-│   ├── index.html            # 本地工作台页面
-│   └── server.mjs            # 工作台 HTTP API
-├── editor/                   # 自包含画布编辑器运行文件
-├── locale/                   # 插件元数据文案
-├── docs/                     # 插件详情与预览图
-└── package.json              # DSH bundle manifest
-```
-
-## 开发检查
-
-本机如无独立 `node`，可使用 DSH 自带运行时做语法检查：
-
-```bash
-ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --check yayi-dsh-bundle/client.js
-ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --check yayi-dsh-bundle/index.js
-ELECTRON_RUN_AS_NODE=1 "$DSH_NODE_EXECUTABLE" --check yayi-dsh-bundle/workbench/server.mjs
-```
-
-修改 `client.js`、`package.json` 或工作台代码后，需要重新安装 / 启用 bundle，并刷新 DSH 页面加载新 Client 模块。
-
-## 许可与第三方声明
-
-本仓库自有代码按仓库 `LICENSE` 提供。随包分发的画布编辑器包含由 claude.ai Design artifact 类型改编的代码及第三方依赖；相关版权和许可证声明保留在：
-
-```text
-yayi-dsh-bundle/editor/THIRD-PARTY-LICENSES.txt
-yayi-dsh-bundle/editor/editor/third-party-licenses.txt
-```
-
-发布或再分发时请一并遵守。
+参见 [LICENSE](LICENSE) 与 [NOTICE.md](NOTICE.md)。
