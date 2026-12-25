@@ -9,6 +9,72 @@
   if (window.__DC_KIT_PANEL__) return;
   window.__DC_KIT_PANEL__ = true;
 
+  // ------------------------------------------------- 编辑器双语切换（EN / 中文，默认 EN 与原生一致）
+  const LANG_KEY = 'yayi-editor-lang-v1';
+  let curLang = 'en';
+  try {
+    const savedL = localStorage.getItem(LANG_KEY);
+    if (savedL === 'zh' || savedL === 'en') curLang = savedL;
+  } catch (e) {}
+
+  const I18N = {
+    en: {
+      pin: 'Pin', pinning: 'Pinning', changes: 'Changes', pins: 'Pins', list: 'List',
+      versions: 'Versions', switchVer: 'Switch version', newBtn: '+ New',
+      create: 'Create', save: 'Save', cancel: 'Cancel', del: 'Delete', rename: 'Rename',
+      changesOnly: 'Changes only', freeze: 'Freeze snapshot', refreeze: 'Re-freeze',
+      snapshot: 'Snapshot', viewSnap: 'View snapshot', backToCanvas: 'Back to canvas',
+      hidePins: 'Hide pins', showPins: 'Show pins', close: 'Close',
+      aiFill: 'AI fill descriptions', copyPrd: 'Copy PRD outline',
+      globalDiv: 'Global / Components', htmlVerOnly: 'HTML · Version only',
+      snapDesc: 'frozen snapshot', markedDesc: 'marked boards only', noMarkedDesc: 'No marked boards in this version',
+      pinBanner: 'Click any element on an artboard to drop a change pin (Esc to exit)', done: 'Done',
+      noPinsEdit: 'No change pins in this version yet.<br/>Click "Pin" in the top bar and pick elements on artboards.',
+      noPinsRead: 'No change pins in this version.',
+      pendingAi: 'Pending AI description…',
+      notePh: 'Optional note — leave blank to let AI fill later…',
+      saveHint: '⌘/Ctrl + Enter to save',
+      verHintSnap: 'trunk edits stay isolated',
+      verHintEdit: 'Flag artboards to mark changes; freeze snapshot on handoff',
+      verHintRead: 'Read-only: switch versions or filter changes',
+      changedShort: 'changed', changedStrong: 'Changed',
+      moveUp: 'Move up', moveDown: 'Move down', more: 'More actions',
+      verPh: 'Version name, e.g. v3.5',
+    },
+    zh: {
+      pin: '落钉', pinning: '落钉中', changes: '改动点', pins: '改动钉', list: '清单',
+      versions: '版本管理', switchVer: '切换版本', newBtn: '+ 新版本',
+      create: '创建', save: '保存', cancel: '取消', del: '删除', rename: '重命名',
+      changesOnly: '仅看当前版本改动', freeze: '冻结快照', refreeze: '重新冻结',
+      snapshot: '查看快照', viewSnap: '查看快照', backToCanvas: '返回画布',
+      hidePins: '隐藏钉子', showPins: '显示钉子', close: '关闭',
+      aiFill: 'AI 补全空白描述', copyPrd: '复制 PRD 改动提纲',
+      globalDiv: '全局 / 公共组件', htmlVerOnly: 'HTML · 仅本次改动',
+      snapDesc: '冻结快照', markedDesc: '仅含本次标记画板', noMarkedDesc: '当前版本暂无标记画板',
+      pinBanner: '点击画板内任意元素即可在右上角落钉（按 Esc 退出）', done: '完成',
+      noPinsEdit: '当前版本还没有改动钉。<br/>点左上角「落钉」后点选画板元素即可标记。',
+      noPinsRead: '当前版本暂无画板内改动点。',
+      pendingAi: '待定稿后由 AI 补全描述…',
+      notePh: '选填说明，留空可定稿时让 AI 统一补全…',
+      saveHint: '⌘/Ctrl + Enter 保存',
+      verHintSnap: '主干继续迭代不影响旧快照',
+      verHintEdit: '点击画板旗帜标记改动，定稿后可冻结只读快照',
+      verHintRead: '只读模式：可切换版本并筛选改动',
+      changedShort: '改动', changedStrong: '有改动',
+      moveUp: '上移', moveDown: '下移', more: '更多操作',
+      verPh: '新版本号，如 v3.5',
+    },
+  };
+  const tr = (k) => (I18N[curLang] && I18N[curLang][k]) || I18N.en[k] || k;
+  const langListeners = [];
+  function setEditorLang(next) {
+    curLang = next === 'zh' ? 'zh' : 'en';
+    try { localStorage.setItem(LANG_KEY, curLang); } catch (e) {}
+    langListeners.forEach((fn) => { try { fn(); } catch (e) {} });
+    // 刷新以同步 share-ui.js（Here now / History / Share / Export 等）的语言
+    setTimeout(() => { try { location.reload(); } catch (e) {} }, 30);
+  }
+
   // ---------------------------------------------------------------- 基础
   const M = /^\/design\/([^/]+)\//.exec(location.pathname);
   if (!M) return;
@@ -155,7 +221,7 @@
     var seq = 0;
     var scheduled = false;
     var instances = {};
-    var VOID = { br: 1, img: 1, input: 1, hr: 1, meta: 1, link: 1, path: 1, circle: 1, rect: 1, line: 1, polyline: 1, polygon: 1, use: 1, stop: 1, ellipse: 1, source: 1, area: 1, col: 1 };
+    var VOID = { br: 1, img: 1, input: 1, hr: 1, meta: 1, link: 1, source: 1, area: 1, col: 1 };
 
     function esc(s) {
       return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -457,12 +523,23 @@ ${style}
 .__kit-btn b{color:#2a78d6;font-weight:600}
 /* ---------- 顶部左上角弹出面板 ---------- */
 .__kit-panel{position:fixed;left:12px;top:52px;z-index:2147483000;width:300px;height:min(560px,72vh);display:flex;flex-direction:column;background:#fff;border:1px solid #E4E8EE;border-radius:10px;box-shadow:0 12px 40px rgba(16,18,22,.16),0 2px 8px rgba(16,18,22,.08);opacity:0;transform:translateY(-6px) scale(.985);transform-origin:12px 0;pointer-events:none;transition:opacity .16s ease,transform .16s ease;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+/* 全局统一靛紫主题色（覆盖原生编辑器 --cds-blue-* 蓝色，消除鼠标/抓手/选框蓝紫混用） */
+:root,.cds-root,html[data-theme="light"],html[data-theme="dark"]{
+  --cds-blue-10:#fafaff!important;--cds-blue-20:#f5f6ff!important;--cds-blue-30:#f0f2ff!important;
+  --cds-blue-40:#eef2ff!important;--cds-blue-50:#e8edff!important;--cds-blue-60:#e0e7ff!important;
+  --cds-blue-70:#d8e0ff!important;--cds-blue-80:#cfd9fe!important;--cds-blue-90:#c7d2fe!important;
+  --cds-blue-100:#c7d2fe!important;--cds-blue-150:#b4c3fd!important;--cds-blue-200:#a5b4fc!important;
+  --cds-blue-250:#93a3fb!important;--cds-blue-300:#818cf8!important;--cds-blue-350:#727bf6!important;
+  --cds-blue-400:#6366f1!important;--cds-blue-450:#4f46e5!important;--cds-blue-500:#4f46e5!important;
+  --cds-blue-550:#4338ca!important;--cds-blue-600:#3730a3!important;--cds-blue-650:#312e81!important;
+  --cds-blue-700:#2b2770!important;--cds-blue-750:#24205e!important;--cds-blue-800:#1e1b4b!important;
+}
 .__kit-panel.on{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
 .__kit-tabs{display:flex;align-items:center;gap:22px;height:54px;padding:0 16px;flex:0 0 auto;border-bottom:1px solid #EDEFF3}
 .__kit-tab{border:0;background:none;padding:0;height:54px;font:400 14px/1 inherit;color:#8C939E;cursor:pointer;position:relative;white-space:nowrap}
 .__kit-tab:hover{color:#3A4048}
-.__kit-tab.on{color:#2a78d6;font-weight:600}
-.__kit-tab.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#2a78d6;border-radius:2px 2px 0 0}
+.__kit-tab.on{color:#4F46E5;font-weight:600}
+.__kit-tab.on::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#4F46E5;border-radius:2px 2px 0 0}
 .__kit-x{margin-left:auto;width:26px;height:26px;flex:0 0 auto;border:0;border-radius:6px;background:none;color:#8C939E;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .__kit-x svg{width:12px;height:12px;display:block}
 .__kit-x:hover{background:#F4F6F9;color:#3A4048}
@@ -497,8 +574,8 @@ ${style}
 .__kit-page{display:block}
 .__kit-page>.row{display:flex;align-items:center;gap:6px;min-height:32px;padding:0 8px 0 4px;border-radius:6px;cursor:pointer;position:relative}
 .__kit-page>.row:hover{background:#F5F7FA}
-.__kit-page.on>.row{background:#e6f0fa}
-.__kit-page.on>.row .__kit-name{color:#2a78d6;font-weight:600}
+.__kit-page.on>.row{background:#EEF2FF}
+.__kit-page.on>.row .__kit-name{color:#4F46E5;font-weight:600}
 .__kit-page .__kit-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto;font:400 13px/1 inherit;color:#3A4048}
 .__kit-page .__kit-name mark{background:#FCE49A;color:#7A4A00;padding:0 1px;border-radius:2px}
 .__kit-page .__kit-rename-input{min-width:0;flex:1 1 auto;height:24px;padding:0 6px;border:1px solid #2a78d6;border-radius:4px;font:400 13px/1 inherit;color:#3A4048;outline:none;box-sizing:border-box}
@@ -514,14 +591,14 @@ ${style}
 .__kit-new:hover{border-color:#2a78d6;color:#2a78d6;background:#f4f8fd}
 .__kit-grip{display:none}
 .__kit-handle{position:fixed;left:12px;top:12px;z-index:2147482999;width:32px;height:32px;border:1px solid #E1E5EB;border-radius:8px;background:#fff;box-shadow:0 1px 3px rgba(16,18,22,.06);color:#5C636D;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:background .12s,border-color .12s,color .12s}
-.__kit-handle:hover{background:#F4F6F9;color:#2a78d6;border-color:#d0e1f6}
-.__kit-handle.on{background:#e6f0fa;color:#2a78d6;border-color:#cadcf5}
+.__kit-handle:hover{background:#F4F6F9;color:#4F46E5;border-color:#C7D2FE}
+.__kit-handle.on{background:#EEF2FF;color:#4F46E5;border-color:#C7D2FE}
 .__kit-handle svg{width:16px;height:16px;display:block}
 /* 嵌入编辑器工具栏时：随图标排列，不再浮在图标上 */
 .__kit-handle.in-toolbar{position:static;left:auto;top:auto;width:24px;height:24px;border:0;border-radius:5px;background:transparent;box-shadow:none;color:#141413;flex:0 0 auto;margin:0 4px 0 0;padding:0}
 .__kit-handle.in-toolbar svg{width:15px;height:15px}
 .__kit-handle.in-toolbar:hover{background:#ededeb;color:#141413}
-.__kit-handle.in-toolbar.on{background:#dfebf9;color:#2a78d6}
+.__kit-handle.in-toolbar.on{background:#EEF2FF;color:#4F46E5}
 /* 暗色主题：工具栏变深色，把手图标改用浅色，避免黑底黑图标看不见（!important 确保覆盖编辑器工具栏样式） */
 html[data-theme="dark"] .__kit-handle,html[data-mode="dark"] .__kit-handle{background:#23252C;border-color:rgba(255,255,255,.16);color:#E5E7EB}
 html[data-theme="dark"] .__kit-handle:hover,html[data-mode="dark"] .__kit-handle:hover{background:#2E313B;border-color:rgba(255,255,255,.26);color:#fff}
@@ -602,11 +679,11 @@ html[data-theme="dark"] .__kit-handle.in-toolbar.on,html[data-mode="dark"] .__ki
 .__yayi-page-tag.new{background:#ECFDF5;color:#059669;border:1px solid #A7F3D0}
 .__yayi-page-tag.cnt{background:#EEF2FF;color:#4F46E5;border:1px solid #C7D2FE}
 [data-testid="dc-pages-count"]{display:none!important}
-.__yayi-ver-btn{position:fixed;left:12px;top:12px;z-index:2147483110;display:none;align-items:center;gap:6px;height:36px;padding:0 10px;border-radius:10px;border:1px solid rgba(16,18,22,.10);background:#fff;box-shadow:0 1px 2px rgba(16,18,22,.05);color:#141413;font:500 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,color .12s}
+.__yayi-ver-btn{position:fixed;left:12px;top:12px;z-index:2147483110;display:none;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:9px;border:1px solid rgba(16,18,22,.11);background:rgba(255,255,255,.94);box-shadow:0 1px 2px rgba(16,18,22,.05);color:#141413;font:500 12.5px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s,color .12s;backdrop-filter:blur(10px)}
 .__yayi-ver-btn.on{display:inline-flex}
-.__yayi-ver-btn:hover{background:#F5F5F4}
+.__yayi-ver-btn:hover{background:#fff;border-color:rgba(16,18,22,.2)}
 .__yayi-ver-btn.filtering{background:#EEF2FF;border-color:#818CF8;color:#4F46E5}
-.__yayi-ver-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#F4F4F5;color:#52525B;font-size:11px;font-weight:500;line-height:1}
+.__yayi-ver-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:rgba(16,18,22,.06);color:#52525B;font-size:11px;font-weight:600;line-height:1}
 .__yayi-ver-btn.filtering .__yayi-ver-cnt{background:#4F46E5;color:#fff}
 .__yayi-ver-pop{position:fixed;left:12px;top:48px;z-index:2147483120;width:280px;max-height:min(460px,74vh);display:none;flex-direction:column;border-radius:12px;border:1px solid rgba(16,18,22,.12);background:rgba(255,255,255,.98);backdrop-filter:blur(12px);box-shadow:0 14px 40px rgba(16,18,22,.18);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;color:#1B2028;overflow:hidden}
 .__yayi-ver-pop.on{display:flex}
@@ -653,14 +730,16 @@ html[data-theme="dark"] .__kit-handle.in-toolbar.on,html[data-mode="dark"] .__ki
 [data-yayi-ver]{outline:2px solid #6366F1!important;outline-offset:2px}
 [data-mega-chrome="title"]{padding-left:24px!important}
 .__yayi-ver-overlay{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
-.__yayi-ver-strip{position:fixed;left:12px;top:12px;z-index:2147483060;display:none;align-items:center;gap:6px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif}
+.__yayi-ver-strip{position:fixed;left:12px;top:12px;z-index:2147483060;display:none;align-items:center;gap:2px;padding:3px 4px;box-sizing:border-box;border-radius:12px;border:1px solid rgba(16,18,22,.10);background:rgba(255,255,255,.94);box-shadow:0 1px 3px rgba(16,18,22,.06);backdrop-filter:blur(12px);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif}
 .__yayi-ver-strip.on{display:inline-flex}
-.__yayi-ver-strip .__yayi-ver-btn{position:static!important;left:auto!important;top:auto!important;display:inline-flex!important}
-.__yayi-pin-tbtn{height:32px;padding:0 9px;border-radius:8px;border:1px solid rgba(16,18,22,.12);background:rgba(255,255,255,.92);color:#1B2028;font:500 12px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;display:inline-flex;align-items:center;gap:5px;cursor:pointer;box-shadow:0 1px 3px rgba(16,18,22,.06);backdrop-filter:blur(10px);transition:background .12s,border-color .12s,color .12s;white-space:nowrap}
-.__yayi-pin-tbtn:hover{background:#fff;border-color:rgba(16,18,22,.22)}
-.__yayi-pin-tbtn.on{background:#4F46E5;border-color:#4F46E5;color:#fff;box-shadow:0 2px 10px rgba(79,70,229,.35)}
-.__yayi-pin-tbtn .__yayi-pin-tcnt{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:rgba(79,70,229,.12);color:#4F46E5;font-size:10.5px;font-weight:700}
-.__yayi-pin-tbtn.on .__yayi-pin-tcnt{background:rgba(255,255,255,.24);color:#fff}
+.__yayi-ver-strip .__yayi-ver-btn{position:static!important;left:auto!important;top:auto!important;display:inline-flex!important;height:100%!important;padding:0 8px;border:1px solid transparent;border-radius:8px;background:transparent;box-shadow:none;backdrop-filter:none}
+.__yayi-ver-strip .__yayi-ver-btn:hover{background:rgba(16,18,22,.05);border-color:transparent}
+.__yayi-ver-strip .__yayi-ver-btn.filtering{background:#EEF2FF;border-color:transparent;color:#4F46E5}
+.__yayi-pin-tbtn{height:100%;padding:0 8px;border-radius:8px;border:1px solid transparent;background:transparent;color:#141413;font:500 12.5px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;display:inline-flex;align-items:center;gap:5px;cursor:pointer;box-shadow:none;transition:background .12s,color .12s;white-space:nowrap}
+.__yayi-pin-tbtn:hover{background:rgba(16,18,22,.05)}
+.__yayi-pin-tbtn.on{background:#EEF2FF;border-color:transparent;color:#4F46E5}
+.__yayi-pin-tbtn .__yayi-pin-tcnt{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:rgba(16,18,22,.06);color:#52525B;font-size:11px;font-weight:600;line-height:1}
+.__yayi-pin-tbtn.on .__yayi-pin-tcnt{background:#4F46E5;color:#fff}
 .__yayi-pin-shield{position:fixed;left:0;right:0;top:56px;bottom:0;z-index:6;cursor:crosshair;background:transparent;display:none}
 .__yayi-pin-shield.on{display:block}
 .__yayi-pin-banner{position:fixed;left:50%;top:62px;transform:translateX(-50%);z-index:2147483075;display:none;align-items:center;gap:10px;padding:6px 12px;border-radius:999px;background:rgba(24,24,27,.92);color:#FAFAFA;font:500 12px/1.3 -apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.22);backdrop-filter:blur(8px);white-space:nowrap}
@@ -692,13 +771,17 @@ html[data-theme="dark"] .__kit-handle.in-toolbar.on,html[data-mode="dark"] .__ki
 .__yayi-cpin-actbtn:hover{background:#F1F5F9}
 .__yayi-cpin-actbtn.pri{background:#4F46E5;border-color:#4F46E5;color:#fff}
 .__yayi-cpin-actbtn.pri:hover{opacity:.92}
-html[data-theme="dark"] .__yayi-pin-tbtn,html[data-mode="dark"] .__yayi-pin-tbtn{background:#23252C;border-color:rgba(255,255,255,.16);color:#F4F4F5}
-html[data-theme="dark"] .__yayi-pin-tbtn:hover,html[data-mode="dark"] .__yayi-pin-tbtn:hover{background:#2E313B;border-color:rgba(255,255,255,.26);color:#FFFFFF}
-html[data-theme="dark"] .__yayi-pin-tbtn.on,html[data-mode="dark"] .__yayi-pin-tbtn.on{background:#6366F1;border-color:#6366F1;color:#FFFFFF}
-html[data-theme="dark"] .__yayi-pin-tbtn .__yayi-pin-tcnt,html[data-mode="dark"] .__yayi-pin-tbtn .__yayi-pin-tcnt{background:rgba(129,140,248,.28);color:#E0E7FF}
-html[data-theme="dark"] .__yayi-pin-tbtn.on .__yayi-pin-tcnt,html[data-mode="dark"] .__yayi-pin-tbtn.on .__yayi-pin-tcnt{background:rgba(255,255,255,.24);color:#FFFFFF}
+html[data-theme="dark"] .__yayi-ver-strip,html[data-mode="dark"] .__yayi-ver-strip{background:#23252C;border-color:rgba(255,255,255,.12);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+html[data-theme="dark"] .__yayi-ver-strip .__yayi-ver-btn,html[data-mode="dark"] .__yayi-ver-strip .__yayi-ver-btn{background:transparent;border-color:transparent;color:#F4F4F5}
+html[data-theme="dark"] .__yayi-ver-strip .__yayi-ver-btn:hover,html[data-mode="dark"] .__yayi-ver-strip .__yayi-ver-btn:hover{background:rgba(255,255,255,.08);border-color:transparent}
+html[data-theme="dark"] .__yayi-ver-strip .__yayi-ver-btn.filtering,html[data-mode="dark"] .__yayi-ver-strip .__yayi-ver-btn.filtering{background:rgba(99,102,241,.26);border-color:transparent;color:#C7D2FE}
+html[data-theme="dark"] .__yayi-pin-tbtn,html[data-mode="dark"] .__yayi-pin-tbtn{background:transparent;border-color:transparent;color:#F4F4F5}
+html[data-theme="dark"] .__yayi-pin-tbtn:hover,html[data-mode="dark"] .__yayi-pin-tbtn:hover{background:rgba(255,255,255,.08);color:#FFFFFF}
+html[data-theme="dark"] .__yayi-pin-tbtn.on,html[data-mode="dark"] .__yayi-pin-tbtn.on{background:rgba(99,102,241,.28);border-color:transparent;color:#C7D2FE}
+html[data-theme="dark"] .__yayi-pin-tbtn .__yayi-pin-tcnt,html[data-mode="dark"] .__yayi-pin-tbtn .__yayi-pin-tcnt{background:rgba(255,255,255,.14);color:#E4E4E7}
+html[data-theme="dark"] .__yayi-pin-tbtn.on .__yayi-pin-tcnt,html[data-mode="dark"] .__yayi-pin-tbtn.on .__yayi-pin-tcnt{background:#6366F1;color:#FFFFFF}
 html[data-theme="dark"] .__yayi-cpin.draft{background:#1E2028;color:#A5B4FC;border-color:#818CF8}
-html[data-theme="dark"] .__yayi-cpin-pop,html[data-theme="dark"] .__yayi-cpin-drawer{background:rgba(24,26,32,.97);border-color:rgba(255,255,255,.12);color:#EAECEF;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+html[data-theme="dark"] .__yayi-cpin-pop,html[data-theme="dark"] .__yayi-cpin-drawer{background:rgba(28,30,38,.97);border-color:rgba(255,255,255,.12);color:#EAECEF;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 html[data-theme="dark"] .__yayi-cpin-pop textarea{background:#181A20;border-color:rgba(255,255,255,.14);color:#EAECEF}
 html[data-theme="dark"] .__yayi-cpin-dhd,html[data-theme="dark"] .__yayi-cpin-dft{background:rgba(18,20,26,.9);border-color:rgba(255,255,255,.08)}
 html[data-theme="dark"] .__yayi-cpin-drow{background:rgba(32,35,44,.9);border-color:rgba(255,255,255,.08);color:#EAECEF}
@@ -706,6 +789,54 @@ html[data-theme="dark"] .__yayi-cpin-drow:hover{border-color:#818CF8;background:
 html[data-theme="dark"] .__yayi-cpin-drow.on{border-color:#818CF8;background:rgba(99,102,241,.24)}
 html[data-theme="dark"] .__yayi-cpin-actbtn{background:#23262F;border-color:rgba(255,255,255,.14);color:#EAECEF}
 html[data-theme="dark"] .__yayi-cpin-actbtn.pri{background:#6366F1;border-color:#6366F1;color:#fff}
+.__yayi-ver-lock{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:0;border-radius:5px;background:transparent;font-size:11.5px;opacity:.85;flex:0 0 18px;line-height:1;cursor:pointer;padding:0;transition:background .12s,transform .12s}
+.__yayi-ver-lock:hover{opacity:1;background:rgba(99,102,241,.16);transform:scale(1.06)}
+.__yayi-ver-lock-ph{display:inline-block;width:18px;height:18px;flex:0 0 18px}
+.__yayi-ver-more-wrap{position:relative;display:inline-flex;align-items:center}
+.__yayi-ver-more-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;min-width:104px;padding:4px;border-radius:8px;border:1px solid rgba(16,18,22,.12);background:#fff;box-shadow:0 8px 24px rgba(16,18,22,.16);display:flex;flex-direction:column;gap:2px}
+.__yayi-ver-more-item{display:flex;align-items:center;gap:6px;width:100%;height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:#1B2028;font:500 12px/1 inherit;cursor:pointer;text-align:left;white-space:nowrap}
+.__yayi-ver-more-item:hover{background:rgba(16,18,22,.06)}
+.__yayi-ver-more-item.del{color:#E11D48}
+.__yayi-ver-more-item.del:hover{background:#FFF1F2}
+.__yayi-ver-more-item:disabled{opacity:.35;cursor:not-allowed;background:transparent}
+html[data-theme="dark"] .__yayi-ver-more-menu,html[data-mode="dark"] .__yayi-ver-more-menu{background:#23262F;border-color:rgba(255,255,255,.14);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+html[data-theme="dark"] .__yayi-ver-more-item,html[data-mode="dark"] .__yayi-ver-more-item{color:#EAECEF}
+html[data-theme="dark"] .__yayi-ver-more-item:hover,html[data-mode="dark"] .__yayi-ver-more-item:hover{background:rgba(255,255,255,.08)}
+html[data-theme="dark"] .__yayi-ver-more-item.del,html[data-mode="dark"] .__yayi-ver-more-item.del{color:#FB7185}
+html[data-theme="dark"] .__yayi-ver-more-item.del:hover,html[data-mode="dark"] .__yayi-ver-more-item.del:hover{background:rgba(244,63,94,.16)}
+.__yayi-snap-bar{display:flex;align-items:center;gap:6px}
+.__yayi-snap-bar button{flex:1;height:30px;padding:0 9px;border-radius:8px;border:1px solid #DDE1E8;background:#fff;color:#1B2028;font:500 12px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.__yayi-snap-bar button:hover{border-color:#6366F1;color:#4F46E5}
+.__yayi-snap-bar button.pri{background:#4F46E5;border-color:#4F46E5;color:#fff}
+.__yayi-snap-bar button.pri:hover{background:#4338CA;color:#fff}
+.__yayi-snap-bar button.sub{flex:0 0 auto}
+.__yayi-snap-bar button:disabled{opacity:.55;cursor:wait}
+html[data-theme="dark"] .__yayi-snap-bar button{background:#23262F;border-color:rgba(255,255,255,.16);color:#EAECEF}
+html[data-theme="dark"] .__yayi-snap-bar button:hover{border-color:#818CF8;color:#fff}
+html[data-theme="dark"] .__yayi-snap-bar button.pri{background:#6366F1;border-color:#6366F1;color:#fff}
+.__yayi-snap-modal{position:fixed;inset:0;z-index:2147483500;display:none;flex-direction:column;background:#F4F6FA;color:#1B2028;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif}
+.__yayi-snap-modal.on{display:flex}
+.__yayi-snap-hd{height:48px;flex:0 0 48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;background:#fff;border-bottom:1px solid rgba(16,18,22,.1);box-shadow:0 1px 4px rgba(16,18,22,.05)}
+.__yayi-snap-hd-l,.__yayi-snap-hd-r{display:flex;align-items:center;gap:8px;min-width:0}
+.__yayi-snap-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:#EEF2FF;color:#4338CA;font-size:11.5px;font-weight:600;white-space:nowrap}
+.__yayi-snap-sel{height:30px;max-width:300px;border:1px solid #DDE1E8;border-radius:7px;background:#fff;color:inherit;padding:0 8px;font:500 12px/1 inherit;outline:none}
+.__yayi-snap-btn{height:30px;padding:0 10px;border:1px solid #DDE1E8;border-radius:7px;background:#fff;color:inherit;font:500 12px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.__yayi-snap-btn:hover{border-color:#6366F1;color:#4F46E5}
+.__yayi-snap-btn.on{background:#EEF2FF;border-color:#818CF8;color:#4F46E5}
+.__yayi-snap-btn.cls{background:#111216;border-color:#111216;color:#fff}
+.__yayi-snap-btn.cls:hover{opacity:.9;color:#fff}
+.__yayi-snap-stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#F4F6FA}
+.__yayi-snap-stage iframe{width:100%;height:100%;border:0;background:#fff;display:block}
+.__yayi-snap-pins{position:absolute;inset:0;pointer-events:none;z-index:10;overflow:hidden}
+.__yayi-snap-pop{position:absolute;z-index:20;width:264px;border-radius:10px;border:1px solid rgba(16,18,22,.12);background:rgba(255,255,255,.98);box-shadow:0 12px 32px rgba(16,18,22,.2);padding:10px 12px;display:none}
+.__yayi-snap-pop.on{display:block}
+html[data-theme="dark"] .__yayi-snap-modal,html[data-mode="dark"] .__yayi-snap-modal{background:#121318;color:#EAECEF}
+html[data-theme="dark"] .__yayi-snap-hd,html[data-mode="dark"] .__yayi-snap-hd{background:#1C1E26;border-color:rgba(255,255,255,.1)}
+html[data-theme="dark"] .__yayi-snap-tag,html[data-mode="dark"] .__yayi-snap-tag{background:rgba(99,102,241,.26);color:#C7D2FE}
+html[data-theme="dark"] .__yayi-snap-sel,html[data-theme="dark"] .__yayi-snap-btn,html[data-mode="dark"] .__yayi-snap-sel,html[data-mode="dark"] .__yayi-snap-btn{background:#23262F;border-color:rgba(255,255,255,.16);color:#EAECEF}
+html[data-theme="dark"] .__yayi-snap-btn.on,html[data-mode="dark"] .__yayi-snap-btn.on{background:rgba(99,102,241,.28);border-color:#818CF8;color:#E0E7FF}
+html[data-theme="dark"] .__yayi-snap-btn.cls,html[data-mode="dark"] .__yayi-snap-btn.cls{background:#F4F4F5;border-color:#F4F4F5;color:#111216}
+html[data-theme="dark"] .__yayi-snap-pop,html[data-mode="dark"] .__yayi-snap-pop{background:rgba(24,26,32,.97);border-color:rgba(255,255,255,.14);color:#EAECEF}
 .__yayi-ver-pin{position:fixed;left:0;top:0;pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border-radius:5px;border:1px solid transparent;background:transparent;color:#8C939E;cursor:pointer;will-change:transform;transition:background .12s,color .12s,border-color .12s,opacity .12s;opacity:.75}
 .__yayi-ver-pin:hover{opacity:1;border-color:#C7D2FE;color:#4F46E5;background:#EEF2FF}
 .__yayi-ver-pin.on{opacity:1;background:#EEF2FF;border-color:#818CF8;color:#4F46E5}
@@ -747,11 +878,21 @@ html[data-theme="dark"] .__yayi-ver-item:hover{background:rgba(255,255,255,.06)}
 html[data-theme="dark"] .__yayi-play-filter{border-color:rgba(255,255,255,.16)}
 html[data-theme="dark"] .__yayi-play-filter.on{background:rgba(99,102,241,.25);border-color:#818CF8;color:#C7D2FE}
 html[data-theme="dark"] .__yayi-exp-item b{color:#A5B4FC}
-.__yayi-native-sort{display:inline-flex;align-items:center;gap:2px;margin-left:auto;padding-left:6px;opacity:0;transition:opacity .12s}
-[data-dc-pages-list] button:hover .__yayi-native-sort,.__yayi-native-sort:focus-within{opacity:1}
-.__yayi-sort-btn{width:18px;height:18px;border:0;border-radius:4px;background:transparent;color:inherit;opacity:.65;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;padding:0}
-.__yayi-sort-btn:hover{opacity:1;background:rgba(128,128,128,.16)}
-.__yayi-sort-btn:disabled{opacity:.22;cursor:default;background:transparent}
+.__yayi-native-sort{display:inline-flex;align-items:center;gap:2px;margin-left:auto;padding-left:6px;opacity:0;transition:opacity .12s;flex:0 0 auto}
+[data-dc-pages-list] button:hover .__yayi-native-sort,[data-dc-pages-list] button[aria-pressed="true"] .__yayi-native-sort,[data-dc-pages-list] button[aria-current="true"] .__yayi-native-sort,.__yayi-native-sort:focus-within{opacity:1}
+.__yayi-sort-btn{width:22px;height:22px;border:0;border-radius:5px;background:transparent;color:#71717A;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:12px;line-height:1;padding:0;transition:background .12s,color .12s}
+.__yayi-sort-btn:hover{background:rgba(16,18,22,.08);color:#18181B}
+.__yayi-sort-btn[aria-disabled="true"],.__yayi-sort-btn:disabled{opacity:.25!important;cursor:default;background:transparent!important}
+/* 页面管理下拉与版本管理下拉保持完全一致的视觉与选中态（去掉选中前打勾） */
+[data-dc-pages-list]{padding:6px!important;border-radius:12px!important}
+[data-dc-pages-list] button{border-radius:8px!important;min-height:32px!important;font-size:12.5px!important;transition:background .12s,color .12s!important}
+[data-dc-pages-list] button:hover{background:rgba(16,18,22,.045)!important}
+[data-dc-pages-list] button[aria-pressed="true"],[data-dc-pages-list] button[aria-current="true"],[data-dc-pages-list] [data-active="true"]{background:#EEF2FF!important;color:#4338CA!important;font-weight:600!important}
+[data-dc-pages-list] span[style*="cds-fill-accent"]{display:none!important}
+html[data-theme="dark"] .__yayi-sort-btn,html[data-mode="dark"] .__yayi-sort-btn{color:#A1A1AA}
+html[data-theme="dark"] .__yayi-sort-btn:hover,html[data-mode="dark"] .__yayi-sort-btn:hover{background:rgba(255,255,255,.12);color:#FFFFFF}
+html[data-theme="dark"] [data-dc-pages-list] button:hover,html[data-mode="dark"] [data-dc-pages-list] button:hover{background:rgba(255,255,255,.06)!important}
+html[data-theme="dark"] [data-dc-pages-list] button[aria-pressed="true"],html[data-theme="dark"] [data-dc-pages-list] button[aria-current="true"],html[data-theme="dark"] [data-dc-pages-list] [data-active="true"],html[data-mode="dark"] [data-dc-pages-list] button[aria-pressed="true"],html[data-mode="dark"] [data-dc-pages-list] button[aria-current="true"],html[data-mode="dark"] [data-dc-pages-list] [data-active="true"]{background:rgba(99,102,241,.24)!important;color:#C7D2FE!important}
 .__yayi-play-nav{display:none;align-items:center;gap:2px;height:26px;padding:0 4px;margin:0 4px;border-radius:7px;border:1px solid rgba(16,18,22,.12);background:rgba(255,255,255,.72);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif;color:#1B2028;flex:0 1 auto;min-width:0;max-width:min(680px,68vw);overflow:hidden}
 .__yayi-play-nav.floating{position:fixed;left:12px;top:12px;z-index:2147483100;margin:0;backdrop-filter:blur(10px);box-shadow:0 4px 18px rgba(16,18,22,.12)}
 .__yayi-play-nav.on{display:inline-flex}
@@ -769,10 +910,10 @@ html[data-theme="dark"] .__yayi-exp-item b{color:#A5B4FC}
 .__yayi-play-grp:last-child{margin-bottom:0}
 .__yayi-play-phead{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-radius:7px;background:transparent;color:#5C636D;font:600 11.5px/1.2 inherit;padding:6px 8px;cursor:pointer;text-align:left}
 .__yayi-play-phead:hover{background:rgba(16,18,22,.05);color:#1B2028}
-.__yayi-play-phead.on{color:#2a78d6}
+.__yayi-play-phead.on{color:#4F46E5}
 .__yayi-play-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:0;border-radius:7px;background:transparent;color:#2A3038;font:400 12.5px/1.3 inherit;padding:6px 10px 6px 18px;cursor:pointer;text-align:left}
 .__yayi-play-item:hover{background:rgba(16,18,22,.05)}
-.__yayi-play-item.on{background:#e8f1fc;color:#1e62b8;font-weight:500}
+.__yayi-play-item.on{background:#EEF2FF;color:#4338CA;font-weight:500}
 .__yayi-play-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html[data-theme="dark"] .__yayi-play-nav{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#EAECEF}
 html[data-theme="dark"] .__yayi-play-nav.floating,html[data-theme="dark"] .__yayi-play-pop{background:rgba(28,30,36,.96);border-color:rgba(255,255,255,.12);color:#EAECEF;box-shadow:0 12px 34px rgba(0,0,0,.45)}
@@ -2924,9 +3065,25 @@ ${html}
       }
     }
 
+    function alignPagesPopLeft(pop) {
+      const anchor = document.querySelector('.tb-card-start') || document.querySelector('[data-testid="dc-pages"]');
+      if (!anchor || !pop) return;
+      const ar = anchor.getBoundingClientRect();
+      const pr = pop.getBoundingClientRect();
+      if (ar.width <= 0 || pr.width <= 0) return;
+      const curMl = parseFloat(pop.style.marginLeft || '0') || 0;
+      const dx = pr.left - ar.left;
+      if (Math.abs(dx) > 0.5) {
+        const nextMl = Math.round(curMl - dx);
+        if (Math.abs(nextMl) < 600) pop.style.marginLeft = nextMl + 'px';
+      }
+    }
+
     function decorateList() {
       const pop = document.querySelector('[data-dc-pages-list]');
       if (!pop) return;
+      alignPagesPopLeft(pop);
+      requestAnimationFrame(() => alignPagesPopLeft(pop));
       const isGlobalKit = (name) => /全局组件|全局配置|组件库|component|kit/i.test(name);
       const allBtns = Array.from(pop.querySelectorAll('button')).filter((b) => !b.closest('.__yayi-native-sort'));
       const newPageBtn = allBtns.find((b) => /new page|新建页面|添加页面/i.test(pageItemName(b)));
@@ -2981,9 +3138,9 @@ ${html}
         if (!div) {
           div = document.createElement('div');
           div.className = '__yayi-page-divider';
-          div.textContent = '全局 / 公共组件';
           listContainer.appendChild(div);
         }
+        if (div.textContent !== tr('globalDiv')) div.textContent = tr('globalDiv');
         div.style.order = '9000';
         kitBtns.forEach((kb, j) => {
           const kr = rowOf(kb);
@@ -3057,9 +3214,9 @@ ${html}
       nav.id = '__yayi_play_nav';
       nav.className = '__yayi-play-nav tb-yields';
       nav.innerHTML = `
-        <button type="button" class="__yayi-play-btn" data-act="toggle-ver-pop" id="__yayi_play_ver_btn" title="切换版本或仅看本次改动">
-          <span class="__yayi-ver-cnt" id="__yayi_play_ver_cnt">0</span>
+        <button type="button" class="__yayi-play-btn" data-act="toggle-ver-pop" id="__yayi_play_ver_btn" title="Switch version or filter changes">
           <span class="__yayi-play-label" id="__yayi_play_ver_lbl" style="max-width:90px">v1.0</span>
+          <span class="__yayi-ver-cnt" id="__yayi_play_ver_cnt">0</span>
           <span style="opacity:.55;font-size:10px">▾</span>
         </button>
         <span class="__yayi-play-sep">/</span>
@@ -3075,11 +3232,11 @@ ${html}
         </button>
         <button type="button" class="__yayi-play-btn icon" data-act="next" title="当前 Page 下一张画板">›</button>
         <span class="__yayi-play-sep" id="__yayi_play_pin_sep" style="display:none">|</span>
-        <button type="button" class="__yayi-play-btn" data-act="toggle-play-pins" id="__yayi_play_pins_btn" title="显示 / 隐藏当前画板的改动钉（① ② ③）" style="display:none">
+        <button type="button" class="__yayi-play-btn" data-act="toggle-play-pins" id="__yayi_play_pins_btn" title="Show / hide change pins" style="display:none">
           <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><path d="M9.5 2.5l4 4-3.5 3.5-1.5 3.5-2-2-3.5 3.5M6 6.5L2.5 8l3.5 1.5"></path></svg>
-          <span id="__yayi_play_pins_lbl">改动钉</span>
+          <span id="__yayi_play_pins_lbl">Pins</span>
         </button>
-        <button type="button" class="__yayi-play-btn" data-act="toggle-play-drawer" id="__yayi_play_drawer_btn" title="打开 / 收起本版本改动点清单" style="display:none">清单</button>
+        <button type="button" class="__yayi-play-btn" data-act="toggle-play-drawer" id="__yayi_play_drawer_btn" title="Toggle change list" style="display:none">List</button>
       `;
       document.body.appendChild(nav);
     }
@@ -3325,21 +3482,20 @@ ${html}
         const pinLbl = document.getElementById('__yayi_play_pins_lbl');
         const drawerBtn = document.getElementById('__yayi_play_drawer_btn');
         const totalPins = typeof verApi.getTotalPinCount === 'function' ? verApi.getTotalPinCount() : 0;
-        const boardPins = (curBoard && typeof verApi.getBoardPinCount === 'function') ? verApi.getBoardPinCount(curBoard.file) : 0;
-        const hasPins = totalPins > 0;
-        if (pinSep) pinSep.style.display = hasPins ? '' : 'none';
+        if (pinSep) pinSep.style.display = '';
         if (pinBtn) {
-          pinBtn.style.display = hasPins ? '' : 'none';
+          pinBtn.style.display = '';
           const pinsOn = typeof verApi.isShowPins === 'function' ? verApi.isShowPins() : true;
-          pinBtn.style.background = pinsOn ? '#EEF2FF' : '';
-          pinBtn.style.color = pinsOn ? '#4F46E5' : '';
-          if (pinLbl) pinLbl.textContent = '改动钉';
+          pinBtn.style.background = (pinsOn && totalPins > 0) ? '#EEF2FF' : '';
+          pinBtn.style.color = (pinsOn && totalPins > 0) ? '#4F46E5' : '';
+          if (pinLbl) pinLbl.textContent = tr('pins');
         }
         if (drawerBtn) {
-          drawerBtn.style.display = hasPins ? '' : 'none';
+          drawerBtn.style.display = '';
           const dOpen = typeof verApi.isPinDrawerOpen === 'function' ? verApi.isPinDrawerOpen() : false;
           drawerBtn.style.background = dOpen ? '#EEF2FF' : '';
           drawerBtn.style.color = dOpen ? '#4F46E5' : '';
+          drawerBtn.textContent = tr('list');
         }
       }
       nav.classList.add('on');
@@ -3486,6 +3642,7 @@ ${html}
     let showNewVerForm = false;
     let editingVerId = '';
     let confirmDelVerId = '';
+    let openVerMenuId = '';
     let saving = false;
     let pendingSave = false;
     let pinMode = false;
@@ -3524,6 +3681,27 @@ ${html}
             note: String(p.note || ''),
             ...(p.customPos ? { customPos: true } : {}),
           })) : [],
+        snapshot: (v.snapshot && typeof v.snapshot === 'object' && Array.isArray(v.snapshot.boards)) ? {
+          frozenAt: String(v.snapshot.frozenAt || ''),
+          boards: v.snapshot.boards.filter((b) => b && b.file && b.path).map((b) => ({
+            file: String(b.file),
+            title: String(b.title || b.file.replace(/\.dc\.html$/i, '')),
+            path: String(b.path),
+            w: Number(b.w) || 1440,
+            h: Number(b.h) || 960,
+          })),
+          pins: Array.isArray(v.snapshot.pins) ? v.snapshot.pins.map((p) => ({
+            id: String(p.id || ''),
+            file: String(p.file || ''),
+            x: Number(p.x) || 50,
+            y: Number(p.y) || 50,
+            elTag: String(p.elTag || ''),
+            elText: String(p.elText || ''),
+            selector: String(p.selector || ''),
+            note: String(p.note || ''),
+            ...(p.customPos ? { customPos: true } : {}),
+          })) : [],
+        } : null,
       })) : [];
       if (!list.length) {
         list = [{
@@ -3635,6 +3813,7 @@ ${html}
                 note: p.note || '',
                 ...(p.customPos ? { customPos: true } : {}),
               })) : [],
+              ...(v.snapshot ? { snapshot: v.snapshot } : {}),
             })),
           };
           await pubVerify('project/canvas.json', JSON.stringify(fresh, null, 2) + '\n', { quiet: true });
@@ -3668,8 +3847,8 @@ ${html}
       verBtn.type = 'button';
       verBtn.id = '__yayi_ver_btn';
       verBtn.className = '__yayi-ver-btn';
-      verBtn.title = '切换版本或筛选本次改动（版本 → 页面 → 画板）';
-      verBtn.innerHTML = `<span class="__yayi-ver-cnt" id="__yayi_ver_cnt">0</span><span id="__yayi_ver_lbl">v1.0</span><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" style="opacity:.55;flex:0 0 auto"><path d="M4.5 6.5L8 10l3.5-3.5"></path></svg>`;
+      verBtn.title = 'Switch version or filter changes';
+      verBtn.innerHTML = `<span id="__yayi_ver_lbl">v1.0</span><span class="__yayi-ver-cnt" id="__yayi_ver_cnt">0</span><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" style="opacity:.55;flex:0 0 auto"><path d="M4.5 6.5L8 10l3.5-3.5"></path></svg>`;
       verBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
       verBtn.addEventListener('mousedown', (e) => { e.stopPropagation(); });
       verStrip.appendChild(verBtn);
@@ -3683,8 +3862,8 @@ ${html}
       pinModeBtn.type = 'button';
       pinModeBtn.id = '__yayi_pin_mode_btn';
       pinModeBtn.className = '__yayi-pin-tbtn';
-      pinModeBtn.title = '开启后点选画板内的元素，自动在元素右上角落改动钉（无需打字）';
-      pinModeBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5l4 4-3.5 3.5-1.5 3.5-2-2-3.5 3.5M6 6.5L2.5 8l3.5 1.5"></path></svg><span id="__yayi_pin_mode_lbl">落钉</span>`;
+      pinModeBtn.title = 'Click elements on artboards to drop change pins';
+      pinModeBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5l4 4-3.5 3.5-1.5 3.5-2-2-3.5 3.5M6 6.5L2.5 8l3.5 1.5"></path></svg><span id="__yayi_pin_mode_lbl">Pin</span>`;
       pinModeBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
       pinModeBtn.addEventListener('mousedown', (e) => { e.stopPropagation(); });
       verStrip.appendChild(pinModeBtn);
@@ -3696,8 +3875,8 @@ ${html}
       pinListBtn.type = 'button';
       pinListBtn.id = '__yayi_pin_list_btn';
       pinListBtn.className = '__yayi-pin-tbtn';
-      pinListBtn.title = '查看当前版本改动点清单 / 一键复制给 AI 补全描述';
-      pinListBtn.innerHTML = `<span>改动点</span><span class="__yayi-pin-tcnt" id="__yayi_pin_list_cnt">0</span>`;
+      pinListBtn.title = 'View change pins & export PRD outline';
+      pinListBtn.innerHTML = `<span id="__yayi_pin_list_lbl">${tr('changes')}</span><span class="__yayi-pin-tcnt" id="__yayi_pin_list_cnt">0</span>`;
       pinListBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
       pinListBtn.addEventListener('mousedown', (e) => { e.stopPropagation(); });
       verStrip.appendChild(pinListBtn);
@@ -3734,17 +3913,18 @@ ${html}
       const ver = activeVer();
       const pinCnt = (ver && Array.isArray(ver.pins)) ? ver.pins.length : 0;
       pinModeBtn.style.display = editable ? 'inline-flex' : 'none';
-      pinListBtn.style.display = (editable || pinCnt > 0) ? 'inline-flex' : 'none';
+      pinListBtn.style.display = 'inline-flex';
       verStrip.classList.add('on');
       verBtn.classList.add('on');
       const r = startCard.getBoundingClientRect();
       if (r.height > 0) {
-        const h = Math.round(r.height) + 'px';
-        verBtn.style.height = h;
-        pinModeBtn.style.height = h;
-        pinListBtn.style.height = h;
+        const cs = getComputedStyle(startCard);
+        verStrip.style.height = Math.round(r.height) + 'px';
         verStrip.style.left = '12px';
         verStrip.style.top = Math.round(r.top) + 'px';
+        if (cs.borderRadius && cs.borderRadius !== '0px') verStrip.style.borderRadius = cs.borderRadius;
+        if (cs.boxShadow && cs.boxShadow !== 'none') verStrip.style.boxShadow = cs.boxShadow;
+        if (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') verStrip.style.backgroundColor = cs.backgroundColor;
       }
       const stripW = verStrip.offsetWidth || verBtn.offsetWidth || 86;
       const desiredMargin = (12 + stripW + 8) + 'px';
@@ -3762,10 +3942,16 @@ ${html}
       const cntEl = document.getElementById('__yayi_ver_cnt');
       const pinCntEl = document.getElementById('__yayi_pin_list_cnt');
       const pinModeLbl = document.getElementById('__yayi_pin_mode_lbl');
+      const pinListLbl = document.getElementById('__yayi_pin_list_lbl');
       if (lbl) lbl.textContent = ver ? ver.name : 'v1.0';
       if (cntEl) cntEl.textContent = String(cnt);
       if (pinCntEl) pinCntEl.textContent = String(pinCnt);
-      if (pinModeLbl) pinModeLbl.textContent = pinMode ? '落钉中' : '落钉';
+      if (pinModeLbl) pinModeLbl.textContent = tr('pin');
+      if (pinListLbl) pinListLbl.textContent = tr('changes');
+      const bannerSpan = pinBanner && pinBanner.querySelector('span');
+      const bannerBtn = pinBanner && pinBanner.querySelector('#__yayi_pin_exit');
+      if (bannerSpan) bannerSpan.textContent = tr('pinBanner');
+      if (bannerBtn) bannerBtn.textContent = tr('done');
       verBtn.classList.toggle('filtering', !!onlyMarked);
       pinModeBtn.classList.toggle('on', !!pinMode);
       pinListBtn.classList.toggle('on', !!pinDrawerOpen);
@@ -3804,7 +3990,7 @@ ${html}
       pinBanner = document.createElement('div');
       pinBanner.id = '__yayi_pin_banner';
       pinBanner.className = '__yayi-pin-banner';
-      pinBanner.innerHTML = `<span>🎯 选元素落钉：点击画板内任意元素即可在右上角落钉（无需打字，按 Esc 退出）</span><button type="button" id="__yayi_pin_exit">完成落钉</button>`;
+      pinBanner.innerHTML = `<span>🎯 Pin mode: click any element on an artboard to drop a change pin (Esc to exit)</span><button type="button" id="__yayi_pin_exit">Done</button>`;
       pinBanner.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
       pinBanner.addEventListener('mousedown', (e) => { e.stopPropagation(); });
       document.body.appendChild(pinBanner);
@@ -4016,18 +4202,18 @@ ${html}
             <span class="__yayi-cpin-dnum ${pin.note.trim() ? '' : 'draft'}" style="margin-top:0">${idx + 1}</span>
             <span style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escH(label)}">${escH(label)}</span>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto">
-            ${editable ? `<button type="button" id="__yayi_cpin_del" style="border:0;background:transparent;color:#EF4444;font-size:11.5px;cursor:pointer;padding:0">删除</button>` : ''}
-            <button type="button" id="__yayi_cpin_cls" style="border:0;background:transparent;color:inherit;opacity:.6;font-size:13px;cursor:pointer;padding:0">✕</button>
+          <div style="display:flex;align-items:center;gap:4px;flex:0 0 auto">
+            ${editable ? `<button type="button" id="__yayi_cpin_del" class="__yayi-ver-ibtn del" title="Delete pin"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M6 4.5V3h4v1.5M5 4.5l.6 8.5h4.8l.6-8.5"></path></svg></button>` : ''}
+            <button type="button" id="__yayi_cpin_cls" class="__yayi-ver-ibtn" title="Close"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
           </div>
         </div>
         ${editable
-          ? `<textarea id="__yayi_cpin_ta" placeholder="留空也可以，定稿时点「复制给 AI 补全描述」统一生成…">${escH(pin.note || '')}</textarea>
+          ? `<textarea id="__yayi_cpin_ta" placeholder="${escH(tr('notePh'))}">${escH(pin.note || '')}</textarea>
              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
-               <span style="font-size:11px;opacity:.58">⌘/Ctrl + Enter 保存</span>
-               <button type="button" id="__yayi_cpin_save" class="__yayi-ver-sbtn pri">保存</button>
+               <span style="font-size:11px;opacity:.58">${escH(tr('saveHint'))}</span>
+               <button type="button" id="__yayi_cpin_save" class="__yayi-ver-sbtn pri">${escH(tr('save'))}</button>
              </div>`
-          : `<div style="font-size:12.5px;line-height:1.55;white-space:pre-wrap">${pin.note.trim() ? escH(pin.note) : '<span style="opacity:.55">（待补充改动说明）</span>'}</div>`
+          : `<div style="font-size:12.5px;line-height:1.55;white-space:pre-wrap">${pin.note.trim() ? escH(pin.note) : `<span style="opacity:.55">${escH(tr('pendingAi'))}</span>`}</div>`
         }
       `;
 
@@ -4147,20 +4333,20 @@ ${html}
 
       let listHtml = '';
       if (!pins.length) {
-        listHtml = `<div style="padding:28px 12px;text-align:center;font-size:12px;opacity:.6;line-height:1.6">${editable ? '当前版本还没有改动钉。<br/>点左上角「落钉」后，点选画板里的元素即可标记。' : '当前版本暂无画板内改动点。'}</div>`;
+        listHtml = `<div style="padding:28px 12px;text-align:center;font-size:12px;opacity:.6;line-height:1.6">${editable ? tr('noPinsEdit') : tr('noPinsRead')}</div>`;
       } else {
         byBoard.forEach((items, file) => {
           listHtml += `<div class="__yayi-cpin-dgrp" title="${escH(file)}">${escH(boardDisplayTitle(file))}</div>`;
           items.forEach(({ p, idx }) => {
             const isDraft = !p.note.trim();
             const isOn = activePinId === p.id;
-            const label = p.elText || p.elTag || '画板位置';
+            const label = p.elText || p.elTag || 'Artboard pin';
             listHtml += `
               <div class="__yayi-cpin-drow ${isOn ? 'on' : ''}" data-cpin-row="${escH(p.id)}">
                 <span class="__yayi-cpin-dnum ${isDraft ? 'draft' : ''}">${idx + 1}</span>
                 <div style="flex:1;min-width:0">
                   <div style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(label)}</div>
-                  <div style="font-size:11.5px;margin-top:2px;line-height:1.45;opacity:${isDraft ? '.55' : '.82'};${isDraft ? 'font-style:italic' : ''}">${isDraft ? '待定稿后由 AI 补全描述…' : escH(p.note)}</div>
+                  <div style="font-size:11.5px;margin-top:2px;line-height:1.45;opacity:${isDraft ? '.55' : '.82'};${isDraft ? 'font-style:italic' : ''}">${isDraft ? escH(tr('pendingAi')) : escH(p.note)}</div>
                 </div>
               </div>
             `;
@@ -4168,21 +4354,27 @@ ${html}
         });
       }
 
+      const eyeSvg = showPins
+        ? '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8s2.4-4 6.5-4 6.5 4 6.5 4-2.4 4-6.5 4-6.5-4-6.5-4z"></path><circle cx="8" cy="8" r="1.8"></circle></svg>'
+        : '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l12 12M6.7 6.7a1.8 1.8 0 0 0 2.6 2.6M4.3 4.8C2.6 5.9 1.5 8 1.5 8s2.4 4 6.5 4c1.3 0 2.5-.3 3.5-.9M11.7 11.2c1.7-1.1 2.8-3.2 2.8-3.2s-2.4-4-6.5-4c-.6 0-1.2.1-1.7.2"></path></svg>';
+      const sparkSvg = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.8l1.3 3.7L13 6.8l-3.7 1.3L8 11.8 6.7 8.1 3 6.8l3.7-1.3L8 1.8zM12.5 11.2l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5.5-1.3z"></path></svg>';
+      const clipSvg = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="8" height="11" rx="1.5"></rect><path d="M6 3V2h4v1M6.5 7h3M6.5 10h3"></path></svg>';
+
       cpinDrawer.innerHTML = `
         <div class="__yayi-cpin-dhd">
           <div style="display:flex;align-items:center;gap:6px;min-width:0">
-            <span style="font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(ver ? ver.name : 'v1.0')} 改动点</span>
-            <span style="font-size:11px;opacity:.6">(${pins.length})</span>
+            <span style="font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(ver ? ver.name : 'v1.0')} ${escH(tr('changes'))}</span>
+            <span class="__yayi-ver-cnt">${pins.length}</span>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;flex:0 0 auto">
-            <button type="button" id="__yayi_cpin_eye" class="__yayi-ver-sbtn">${showPins ? '隐藏钉子' : '显示钉子'}</button>
-            <button type="button" id="__yayi_cpin_dcls" style="border:0;background:transparent;color:inherit;opacity:.6;font-size:14px;cursor:pointer;padding:0 2px">✕</button>
+          <div style="display:flex;align-items:center;gap:4px;flex:0 0 auto">
+            <button type="button" id="__yayi_cpin_eye" class="__yayi-ver-ibtn" title="${escH(showPins ? tr('hidePins') : tr('showPins'))}">${eyeSvg}</button>
+            <button type="button" id="__yayi_cpin_dcls" class="__yayi-ver-ibtn" title="${escH(tr('close'))}"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
           </div>
         </div>
         <div class="__yayi-cpin-dlist">${listHtml}</div>
         <div class="__yayi-cpin-dft">
-          ${editable && emptyCount > 0 ? `<button type="button" id="__yayi_cpin_ai" class="__yayi-cpin-actbtn pri">✨ 复制给 AI 补全 ${emptyCount} 处空白描述</button>` : ''}
-          ${pins.length > 0 ? `<button type="button" id="__yayi_cpin_prd" class="__yayi-cpin-actbtn">📋 复制为 PRD 改动提纲</button>` : ''}
+          ${editable && emptyCount > 0 ? `<button type="button" id="__yayi_cpin_ai" class="__yayi-cpin-actbtn pri">${sparkSvg}<span>${escH(tr('aiFill'))} (${emptyCount})</span></button>` : ''}
+          ${pins.length > 0 ? `<button type="button" id="__yayi_cpin_prd" class="__yayi-cpin-actbtn">${clipSvg}<span>${escH(tr('copyPrd'))}</span></button>` : ''}
         </div>
       `;
       cpinDrawer.classList.add('on');
@@ -4216,39 +4408,56 @@ ${html}
       });
 
       cpinDrawer.querySelectorAll('[data-cpin-row]').forEach((row) => {
-        row.addEventListener('click', () => {
+        row.addEventListener('click', async () => {
           const pid = row.getAttribute('data-cpin-row');
           if (!pid) return;
           showPins = true;
           try { sessionStorage.setItem('yayi-ver-show-pins-v1', '1'); } catch (e) {}
           const curV = activeVer();
           const targetPin = curV && Array.isArray(curV.pins) ? curV.pins.find((x) => x.id === pid) : null;
+          if (!targetPin) return;
+
+          const openAtPin = () => {
+            applyCanvasVisuals();
+            const btn = cpinMap.get(pid);
+            if (btn && btn.style.display !== 'none') {
+              const br = btn.getBoundingClientRect();
+              openPinPop(pid, br.left + br.width / 2, br.top + br.height / 2);
+            } else {
+              openPinPop(pid, window.innerWidth - 340, 120);
+            }
+          };
+
           const isPlayNow = /^#play-/.test(location.hash || '') && !document.querySelector('[data-testid="dc-pages"]');
-          if (isPlayNow && targetPin && targetPin.file) {
+          if (isPlayNow && targetPin.file) {
             const wantHash = '#play-' + stableAnchorHash(targetPin.file);
             if (location.hash !== wantHash) {
               location.hash = wantHash;
+              try { window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) {}
               setTimeout(() => {
-                applyCanvasVisuals();
-                const btn2 = cpinMap.get(pid);
-                if (btn2 && btn2.style.display !== 'none') {
-                  const br2 = btn2.getBoundingClientRect();
-                  openPinPop(pid, br2.left + br2.width / 2, br2.top + br2.height / 2);
-                } else {
-                  openPinPop(pid, window.innerWidth - 340, 120);
-                }
-              }, 160);
+                if (typeof window.__yayiRefreshPlayUI === 'function') window.__yayiRefreshPlayUI();
+              }, 60);
+              setTimeout(openAtPin, 260);
+              return;
+            }
+            openAtPin();
+            return;
+          }
+
+          // 画布态：若该改动点在别的页面，自动切过去再弹出气泡
+          if (targetPin.file && canvasData && canvasData.boards) {
+            const pages = Array.isArray(canvasData.pages) ? canvasData.pages : [];
+            const firstId = (pages[0] && pages[0].id) || '';
+            const pidOfBoard = (canvasData.boards[targetPin.file] && canvasData.boards[targetPin.file].page) || firstId;
+            const pg = pages.find((p) => p && p.id === pidOfBoard);
+            const curPageName = (document.querySelector('[data-dc-page-name]')?.textContent || '').trim();
+            if (pg && pg.name && curPageName !== pg.name) {
+              try { await switchPage(pg.name); } catch (e) {}
+              setTimeout(openAtPin, 220);
               return;
             }
           }
-          applyCanvasVisuals();
-          const btn = cpinMap.get(pid);
-          if (btn && btn.style.display !== 'none') {
-            const br = btn.getBoundingClientRect();
-            openPinPop(pid, br.left + br.width / 2, br.top + br.height / 2);
-          } else {
-            openPinPop(pid, window.innerWidth - 340, 120);
-          }
+          openAtPin();
         });
       });
     }
@@ -4322,10 +4531,47 @@ ${html}
       await persistVersions();
     });
 
+    function exitFullscreenPlay() {
+      if (!/^#play-/.test(location.hash || '') || document.querySelector('[data-testid="dc-pages"]')) return false;
+      const backBtn = document.querySelector('[data-testid="mega-collapse"]');
+      if (backBtn) {
+        backBtn.click();
+        return true;
+      }
+      location.hash = '';
+      return true;
+    }
+
+    const escBoundDocs = new WeakSet();
+    function bindPlayIframeEsc(ifr) {
+      if (!ifr) return;
+      try {
+        const doc = ifr.contentDocument;
+        if (!doc || escBoundDocs.has(doc)) return;
+        escBoundDocs.add(doc);
+        doc.addEventListener('keydown', (ev) => {
+          if (ev.key !== 'Escape') return;
+          if (snapModal && snapModal.classList.contains('on')) { closeSnapshotViewer(); return; }
+          if (cpinPop && cpinPop.classList.contains('on')) { closePinPop(); return; }
+          if (verPop && verPop.classList.contains('on')) { verPop.classList.remove('on'); return; }
+          const pp = document.getElementById('__yayi_play_pop');
+          if (pp && pp.classList.contains('on')) { pp.classList.remove('on'); return; }
+          exitFullscreenPlay();
+        });
+      } catch (e) {}
+    }
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (pinMode) setPinMode(false);
+        if (snapModal.classList.contains('on')) closeSnapshotViewer();
+        else if (pinMode) setPinMode(false);
         else if (cpinPop.classList.contains('on')) closePinPop();
+        else if (verPop.classList.contains('on')) { verPop.classList.remove('on'); editingVerId = ''; confirmDelVerId = ''; }
+        else {
+          const pp = document.getElementById('__yayi_play_pop');
+          if (pp && pp.classList.contains('on')) pp.classList.remove('on');
+          else exitFullscreenPlay();
+        }
       }
     });
 
@@ -4398,12 +4644,129 @@ ${html}
       await persistVersions();
     }
 
+    function syncInlineSnapshots(ver, isPlay) {
+      const hasSnap = !!(onlyMarked && ver && ver.snapshot && Array.isArray(ver.snapshot.boards) && ver.snapshot.boards.length > 0);
+      const snapByFile = new Map();
+      if (hasSnap) {
+        ver.snapshot.boards.forEach((b) => {
+          if (b && b.file && b.path) snapByFile.set(b.file, b);
+        });
+      }
+      const verKey = hasSnap ? `${ver.id}@${ver.snapshot.frozenAt || ''}` : '';
+
+      // 1) 画布态：原地覆盖在 mega-artboard-frame-* 上
+      document.querySelectorAll('[data-testid^="mega-artboard-frame-"]').forEach((frame) => {
+        const file = (frame.getAttribute('data-testid') || '').replace(/^mega-artboard-frame-/, '');
+        const existing = frame.querySelector(':scope > iframe.__yayi-snap-inline-ifr');
+        const sb = (!isPlay && file) ? snapByFile.get(file) : null;
+        if (!sb) {
+          if (existing) existing.remove();
+          return;
+        }
+        const key = verKey + '|' + sb.path;
+        if (existing && existing.dataset.snapKey === key) return;
+        const ifr = existing || document.createElement('iframe');
+        ifr.className = '__yayi-snap-inline-ifr';
+        ifr.dataset.snapKey = key;
+        ifr.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;z-index:4;background:#fff;pointer-events:none';
+        if (!existing) frame.appendChild(ifr);
+        cache.delete(sb.path);
+        getText(sb.path).then((html) => {
+          if (ifr.isConnected && ifr.dataset.snapKey === key && html) {
+            ifr.srcdoc = html;
+          }
+        });
+      });
+
+      // 2) 全屏预览态（#play-）：按是否勾选「仅看当前版本改动」原地覆盖在前景 Play iframe 上（保留交互）
+      const existingPlay = document.getElementById('__yayi_snap_play_ifr');
+      if (!isPlay || !hasSnap) {
+        if (existingPlay) existingPlay.remove();
+        return;
+      }
+      const hm = /^#play-([0-9a-f]{12})/.exec(location.hash || '');
+      const activeHash = hm ? hm[1] : '';
+      const playFile = (activeHash && canvasData && canvasData.boards)
+        ? (Object.keys(canvasData.boards).find((f) => stableAnchorHash(f) === activeHash) || '')
+        : '';
+      const sbPlay = playFile ? snapByFile.get(playFile) : null;
+      if (!sbPlay) {
+        if (existingPlay) existingPlay.remove();
+        return;
+      }
+      let baseIfr = null;
+      let bestArea = 0;
+      const pickLargestIfr = (skipFrames) => {
+        let found = null;
+        let maxA = 0;
+        document.querySelectorAll('iframe').forEach((ifr) => {
+          if (ifr.id === '__yayi_snap_play_ifr' || ifr.classList.contains('__yayi-snap-inline-ifr')) return;
+          if (ifr.closest && ifr.closest('#__kit_mask')) return;
+          if (skipFrames && ifr.closest && ifr.closest('[data-testid^="mega-artboard-frame-"]')) return;
+          const r = ifr.getBoundingClientRect();
+          if (r.width < 120 || r.height < 80) return;
+          if (r.right < 0 || r.left > window.innerWidth || r.bottom < 48 || r.top > window.innerHeight) return;
+          const area = r.width * r.height;
+          if (area > maxA) {
+            maxA = area;
+            found = ifr;
+          }
+        });
+        return found;
+      };
+      baseIfr = pickLargestIfr(true) || pickLargestIfr(false);
+      const key = verKey + '|' + sbPlay.path;
+      let pIfr = existingPlay;
+      const mountHost = baseIfr && baseIfr.parentElement;
+      if (mountHost) {
+        if (getComputedStyle(mountHost).position === 'static') mountHost.style.position = 'relative';
+        if (!pIfr || pIfr.parentElement !== mountHost) {
+          if (pIfr) pIfr.remove();
+          pIfr = document.createElement('iframe');
+          pIfr.id = '__yayi_snap_play_ifr';
+          pIfr.className = '__yayi-snap-play-ifr';
+          pIfr.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:2;display:block';
+          mountHost.appendChild(pIfr);
+        }
+      } else {
+        const hdr = document.querySelector('header.tb-root') || document.querySelector('header');
+        const hdrBottom = hdr ? Math.max(44, Math.ceil(hdr.getBoundingClientRect().bottom)) : 48;
+        if (!pIfr || pIfr.parentElement !== document.body) {
+          if (pIfr) pIfr.remove();
+          pIfr = document.createElement('iframe');
+          pIfr.id = '__yayi_snap_play_ifr';
+          pIfr.className = '__yayi-snap-play-ifr';
+          pIfr.style.cssText = 'position:fixed;border:0;background:#fff;z-index:2;display:block';
+          document.body.appendChild(pIfr);
+        }
+        pIfr.style.left = '0px';
+        pIfr.style.top = hdrBottom + 'px';
+        pIfr.style.width = window.innerWidth + 'px';
+        pIfr.style.height = Math.max(200, window.innerHeight - hdrBottom) + 'px';
+      }
+      if (pIfr.dataset.snapKey !== key) {
+        pIfr.dataset.snapKey = key;
+        cache.delete(sbPlay.path);
+        getText(sbPlay.path).then((html) => {
+          if (pIfr.isConnected && pIfr.dataset.snapKey === key && html) {
+            pIfr.srcdoc = withSnapNavScript(html);
+          }
+        });
+      }
+    }
+
     function applyCanvasVisuals() {
       if (!canvasData) return;
       const ver = activeVer();
       const marked = getMarkedBoardSet();
       const isPlay = /^#play-/.test(location.hash || '') && !document.querySelector('[data-testid="dc-pages"]');
       const seenFiles = new Set();
+      syncInlineSnapshots(ver, isPlay);
+      if (isPlay) {
+        document.querySelectorAll('iframe').forEach((f) => {
+          if (!f.closest || !f.closest('#__kit_mask')) bindPlayIframeEsc(f);
+        });
+      }
 
       document.querySelectorAll('[data-testid^="mega-artboard-frame-"]').forEach((frame) => {
         const tid = frame.getAttribute('data-testid') || '';
@@ -4495,19 +4858,30 @@ ${html}
             let best = null;
             let bestIfr = null;
             let bestArea = 0;
-            // 全屏预览态优先找前景 Play iframe（排除背景画布里的 mega-artboard-frame- 与组件库面板）
-            document.querySelectorAll('iframe').forEach((ifr) => {
-              if (ifr.closest && (ifr.closest('#__kit_mask') || ifr.closest('[data-testid^="mega-artboard-frame-"]'))) return;
-              const r = ifr.getBoundingClientRect();
-              if (r.width < 120 || r.height < 80) return;
-              if (r.right < 0 || r.left > window.innerWidth || r.bottom < 48 || r.top > window.innerHeight) return;
-              const area = r.width * r.height;
-              if (area > bestArea) {
-                bestArea = area;
-                best = r;
-                bestIfr = ifr;
+            // 全屏预览态优先找前景快照 iframe，其次前景 Play iframe（排除背景画布与组件库面板）
+            const snapPlayIfr = document.getElementById('__yayi_snap_play_ifr');
+            if (snapPlayIfr && snapPlayIfr.isConnected) {
+              const sr = snapPlayIfr.getBoundingClientRect();
+              if (sr.width >= 120 && sr.height >= 80) {
+                best = sr;
+                bestIfr = snapPlayIfr;
               }
-            });
+            }
+            if (!bestIfr) {
+              document.querySelectorAll('iframe').forEach((ifr) => {
+                if (ifr.classList.contains('__yayi-snap-inline-ifr')) return;
+                if (ifr.closest && (ifr.closest('#__kit_mask') || ifr.closest('[data-testid^="mega-artboard-frame-"]'))) return;
+                const r = ifr.getBoundingClientRect();
+                if (r.width < 120 || r.height < 80) return;
+                if (r.right < 0 || r.left > window.innerWidth || r.bottom < 48 || r.top > window.innerHeight) return;
+                const area = r.width * r.height;
+                if (area > bestArea) {
+                  bestArea = area;
+                  best = r;
+                  bestIfr = ifr;
+                }
+              });
+            }
             if (best && bestIfr) {
               playRect = best;
               playIfr = bestIfr;
@@ -4523,6 +4897,7 @@ ${html}
               }
             }
             if (playRect) frameRectMap.set(playFile, playRect);
+            if (playIfr) bindPlayIframeEsc(playIfr);
           }
         } else {
           document.querySelectorAll('[data-testid^="mega-artboard-frame-"]').forEach((fr) => {
@@ -4730,7 +5105,7 @@ ${html}
             if (sortBox) btn.insertBefore(badge, sortBox);
             else btn.appendChild(badge);
           }
-          const nextText = onlyMarked ? `有改动 · ${cnt}` : `改动 ${cnt}`;
+          const nextText = onlyMarked ? `${tr('changedStrong')} · ${cnt}` : (curLang === 'zh' ? `${tr('changedShort')} ${cnt}` : `${cnt} ${tr('changedShort')}`);
           if (badge.textContent !== nextText) badge.textContent = nextText;
           badge.classList.toggle('strong', !!onlyMarked);
         } else if (badge) {
@@ -4755,6 +5130,46 @@ ${html}
       return set.size;
     }
 
+    async function jumpToFirstChangedTarget() {
+      if (!canvasData) return;
+      const marked = getMarkedBoardSet();
+      if (!marked.size) return;
+      const pages = Array.isArray(canvasData.pages) && canvasData.pages.length
+        ? canvasData.pages
+        : [{ id: '', name: '默认页面' }];
+      const firstPageId = pages[0].id || '';
+      const boardsMap = canvasData.boards || {};
+      const order = Array.isArray(canvasData.order) && canvasData.order.length
+        ? canvasData.order.filter((f) => boardsMap[f])
+        : Object.keys(boardsMap);
+      Object.keys(boardsMap).forEach((f) => { if (!order.includes(f)) order.push(f); });
+
+      let targetPage = null;
+      let targetBoard = '';
+      for (const pg of pages) {
+        const pid = pg.id || '';
+        const hit = order.find((f) => marked.has(f) && ((boardsMap[f]?.page || firstPageId) === pid));
+        if (hit) {
+          targetPage = pg;
+          targetBoard = hit;
+          break;
+        }
+      }
+      if (!targetPage || !targetBoard) return;
+
+      const isPlayNow = /^#play-/.test(location.hash || '') && !document.querySelector('[data-testid="dc-pages"]');
+      if (isPlayNow) {
+        const wantHash = '#play-' + stableAnchorHash(targetBoard);
+        if (location.hash !== wantHash) location.hash = wantHash;
+        return;
+      }
+      const curPageName = (document.querySelector('[data-dc-page-name]')?.textContent || '').trim();
+      if (targetPage.name && curPageName !== targetPage.name) {
+        verPop.classList.remove('on');
+        try { await switchPage(targetPage.name); } catch (e) {}
+      }
+    }
+
     function renderVerPop() {
       if (!canvasData || !verState) return;
       const ver = activeVer();
@@ -4762,70 +5177,108 @@ ${html}
       const canDel = editable && verState.list.length > 1;
 
       const nextMinorName = () => {
-        const m = /^v?(\d+)\.(\d+)$/i.exec(ver.name || 'v1.0');
-        return m ? `v${m[1]}.${Number(m[2]) + 1}` : `v1.${verState.list.length}`;
+        let best = null;
+        (verState.list || []).forEach((v) => {
+          const m = /^(v?)(\d+)\.(\d+)/i.exec(String(v?.name || '').trim());
+          if (!m) return;
+          const maj = Number(m[2]);
+          const min = Number(m[3]);
+          if (!best || maj > best.maj || (maj === best.maj && min > best.min)) {
+            best = { prefix: m[1] || 'v', maj, min };
+          }
+        });
+        return best ? `${best.prefix}${best.maj}.${best.min + 1}` : '';
       };
 
-      const rowsHtml = verState.list.map((v) => {
+      const rowsHtml = verState.list.map((v, idx) => {
         const isOn = v.id === ver.id;
         const cnt = getVerMarkedCount(v);
+        const canUp = idx > 0;
+        const canDown = idx < verState.list.length - 1;
         if (editable && editingVerId === v.id) {
           return `
             <div class="__yayi-ver-row" style="padding:4px 4px">
-              <input type="text" class="__yayi-ver-inp" id="__yayi_ver_editinp" value="${escH(v.name)}" placeholder="输入版本名称" />
-              <button type="button" class="__yayi-ver-sbtn pri" id="__yayi_ver_editok">保存</button>
-              <button type="button" class="__yayi-ver-sbtn" id="__yayi_ver_editcancel">取消</button>
+              <input type="text" class="__yayi-ver-inp" id="__yayi_ver_editinp" value="${escH(v.name)}" placeholder="Version name" />
+              <button type="button" class="__yayi-ver-sbtn pri" id="__yayi_ver_editok">Save</button>
+              <button type="button" class="__yayi-ver-sbtn" id="__yayi_ver_editcancel">Cancel</button>
             </div>
           `;
         }
         if (editable && confirmDelVerId === v.id) {
           return `
             <div class="__yayi-ver-row" style="padding:5px 8px;border-radius:8px;background:#FFF1F2;border:1px solid #FECDD3">
-              <span style="flex:1;min-width:0;font-size:12px;color:#BE123C;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">删除「${escH(v.name)}」？</span>
-              <button type="button" class="__yayi-ver-sbtn" id="__yayi_ver_delok" data-vid-del="${escH(v.id)}" style="background:#E11D48;border-color:#E11D48;color:#fff">确认</button>
-              <button type="button" class="__yayi-ver-sbtn" id="__yayi_ver_delcancel">取消</button>
+              <span style="flex:1;min-width:0;font-size:12px;color:#BE123C;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Delete "${escH(v.name)}"?</span>
+              <button type="button" class="__yayi-ver-sbtn" id="__yayi_ver_delok" data-vid-del="${escH(v.id)}" style="background:#E11D48;border-color:#E11D48;color:#fff">Delete</button>
+              <button type="button" class="__yayi-ver-sbtn" id="__yayi_ver_delcancel">Cancel</button>
             </div>
           `;
         }
+        const hasRowSnap = !!(v.snapshot && v.snapshot.boards && v.snapshot.boards.length);
+        const menuOpen = editable && openVerMenuId === v.id;
+        const lockSvg = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path></svg>';
+        const upSvg = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V4M4.5 7.5L8 4l3.5 3.5"></path></svg>';
+        const dnSvg = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v8M4.5 8.5L8 12l3.5-3.5"></path></svg>';
+        const moreSvg = '<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8" r="1.2"></circle><circle cx="8" cy="8" r="1.2"></circle><circle cx="12.5" cy="8" r="1.2"></circle></svg>';
         return `
-          <div class="__yayi-ver-vrow ${isOn ? 'on' : ''}" data-vid="${escH(v.id)}">
-            <span class="__yayi-ver-vchk">${isOn ? '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-6.5"></path></svg>' : ''}</span>
+          <div class="__yayi-ver-vrow ${isOn ? 'on' : ''}" data-vid="${escH(v.id)}" style="${menuOpen ? 'position:relative;z-index:10' : ''}">
+            ${hasRowSnap
+              ? `<button type="button" class="__yayi-ver-lock" data-vsnap="${escH(v.id)}" title="View frozen snapshot (${v.snapshot.boards.length} boards · ${escH(formatSnapTime(v.snapshot.frozenAt))})">${lockSvg}</button>`
+              : `<span class="__yayi-ver-lock-ph" aria-hidden="true"></span>`}
             <span class="__yayi-ver-vname" title="${escH(v.name)}">${escH(v.name)}</span>
             ${cnt > 0 ? `<span class="__yayi-ver-vcnt">${cnt}</span>` : ''}
-            ${editable ? `<span class="__yayi-ver-vacts">
-              <button type="button" class="__yayi-ver-ibtn" data-vrename="${escH(v.id)}" title="重命名">
-                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.5 2.5l2 2L5.5 12.5 3 13l.5-2.5 8-8z"></path></svg>
-              </button>
-              <button type="button" class="__yayi-ver-ibtn del" data-vdel="${escH(v.id)}" ${canDel ? 'title="删除版本"' : 'disabled title="至少保留 1 个版本" style="opacity:.3;cursor:not-allowed"'}>
-                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M6 4.5V3h4v1.5M5 4.5l.6 8.5h4.8l.6-8.5"></path></svg>
-              </button>
+            ${editable ? `<span class="__yayi-ver-vacts" style="${menuOpen ? 'opacity:1' : ''}">
+              ${verState.list.length > 1 ? `<button type="button" class="__yayi-ver-ibtn" data-vmove="up" data-vid-move="${escH(v.id)}" ${canUp ? 'title="Move up"' : 'disabled style="opacity:.25;cursor:default"'}>${upSvg}</button>
+              <button type="button" class="__yayi-ver-ibtn" data-vmove="down" data-vid-move="${escH(v.id)}" ${canDown ? 'title="Move down"' : 'disabled style="opacity:.25;cursor:default"'}>${dnSvg}</button>` : ''}
+              <span class="__yayi-ver-more-wrap">
+                <button type="button" class="__yayi-ver-ibtn" data-vmore="${escH(v.id)}" title="More actions">${moreSvg}</button>
+                ${menuOpen ? `<div class="__yayi-ver-more-menu" style="${idx === verState.list.length - 1 && verState.list.length > 1 ? 'top:auto;bottom:calc(100% + 4px)' : ''}">
+                  <button type="button" class="__yayi-ver-more-item" data-vrename="${escH(v.id)}">Rename</button>
+                  <button type="button" class="__yayi-ver-more-item del" data-vdel="${escH(v.id)}" ${canDel ? '' : 'disabled title="Keep at least 1 version"'}>Delete</button>
+                </div>` : ''}
+              </span>
             </span>` : ''}
           </div>
         `;
       }).join('');
 
+      const hasSnap = !!(ver && ver.snapshot && Array.isArray(ver.snapshot.boards) && ver.snapshot.boards.length);
+      const eyeBtnSvg = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8s2.4-4 6.5-4 6.5 4 6.5 4-2.4 4-6.5 4-6.5-4-6.5-4z"></path><circle cx="8" cy="8" r="1.8"></circle></svg>';
+      const lockBtnSvg = '<svg width="12.5" height="12.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path></svg>';
       verPop.innerHTML = `
         <div class="__yayi-ver-hd">
           <div class="__yayi-ver-row">
-            <span class="__yayi-ver-title">${editable ? '版本管理' : '切换查看版本'}</span>
-            ${editable ? '<button type="button" class="__yayi-ver-sbtn" id="__yayi_ver_newbtn">+ 新版本</button>' : ''}
+            <span class="__yayi-ver-title">${escH(editable ? tr('versions') : tr('switchVer'))}</span>
+            <button type="button" class="__yayi-ver-sbtn" id="__yayi_lang_btn" title="Switch language (EN / 中文)" style="padding:0 7px;min-width:34px">${curLang === 'en' ? '中' : 'EN'}</button>
+            ${editable ? `<button type="button" class="__yayi-ver-sbtn" id="__yayi_ver_newbtn">${escH(tr('newBtn'))}</button>` : ''}
           </div>
           ${editable && showNewVerForm ? `
             <div class="__yayi-ver-row">
-              <input type="text" class="__yayi-ver-inp" id="__yayi_ver_newinp" value="${escH(nextMinorName())}" placeholder="新版本号，如 v1.1" />
-              <button type="button" class="__yayi-ver-sbtn pri" id="__yayi_ver_newok">创建</button>
+              <input type="text" class="__yayi-ver-inp" id="__yayi_ver_newinp" value="${escH(nextMinorName())}" placeholder="${escH(tr('verPh'))}" />
+              <button type="button" class="__yayi-ver-sbtn pri" id="__yayi_ver_newok">${escH(tr('create'))}</button>
             </div>
           ` : ''}
         </div>
         <div class="__yayi-ver-vlist" id="__yayi_ver_vlist">${rowsHtml}</div>
         <div class="__yayi-ver-ft">
           <label class="__yayi-ver-switch">
-            <span>仅看当前版本改动</span>
+            <span>${escH(tr('changesOnly'))}</span>
             <input type="checkbox" id="__yayi_ver_only" ${onlyMarked ? 'checked' : ''} />
           </label>
-          <div style="font-size:11px;color:#8C939E;padding:0 2px;line-height:1.45">${editable ? '点击画板标题前的旗帜标记改动，有标记的页面会在页面列表中高亮' : '评论/只读模式：可切换版本查看并筛选改动'}</div>
+          ${(hasSnap || editable) ? `
+            <div class="__yayi-snap-bar">
+              ${hasSnap ? `<button type="button" class="pri" id="__yayi_ver_viewsnap" title="${escH(tr('viewSnap'))} (${escH(formatSnapTime(ver.snapshot.frozenAt))})">${eyeBtnSvg}<span>${escH(tr('snapshot'))} (${ver.snapshot.boards.length})</span></button>` : ''}
+              ${editable ? `<button type="button" class="${hasSnap ? 'sub' : ''}" id="__yayi_ver_freeze" title="${escH(hasSnap ? tr('refreeze') : tr('freeze'))}">${hasSnap ? escH(tr('refreeze')) : `${lockBtnSvg}<span>${escH(tr('freeze'))}</span>`}</button>` : ''}
+            </div>
+          ` : ''}
+          <div style="font-size:11px;color:#8C939E;padding:0 2px;line-height:1.45">${hasSnap ? `${escH(formatSnapTime(ver.snapshot.frozenAt))} · ${escH(tr('verHintSnap'))}` : escH(editable ? tr('verHintEdit') : tr('verHintRead'))}</div>
         </div>
       `;
+
+      const langBtn = verPop.querySelector('#__yayi_lang_btn');
+      if (langBtn) langBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setEditorLang(curLang === 'en' ? 'zh' : 'en');
+      });
 
       const newVerBtn = verPop.querySelector('#__yayi_ver_newbtn');
       if (newVerBtn) newVerBtn.addEventListener('click', () => {
@@ -4912,6 +5365,7 @@ ${html}
           if (verState.list.length <= 1) return;
           const vid = delOk.getAttribute('data-vid-del') || '';
           const target = verState.list.find((v) => v.id === vid);
+          const oldSnapBoards = (target && target.snapshot && Array.isArray(target.snapshot.boards)) ? target.snapshot.boards.slice() : [];
           verState.list = verState.list.filter((v) => v.id !== vid);
           if (verState.current === vid) verState.current = verState.list[0].id;
           confirmDelVerId = '';
@@ -4919,6 +5373,12 @@ ${html}
           syncAll();
           toast(`已删除版本 ${target ? target.name : ''}`);
           await persistVersions();
+          // 联动清理该版本的旧快照文件，不留残留
+          for (const sb of oldSnapBoards) {
+            if (sb && sb.path) {
+              try { await pubOne(sb.path, null, { quiet: true }); } catch (err) {}
+            }
+          }
         });
       }
       if (delCancel) {
@@ -4931,7 +5391,7 @@ ${html}
 
       verPop.querySelectorAll('[data-vid]').forEach((row) => {
         row.addEventListener('click', async (e) => {
-          if (e.target.closest && e.target.closest('.__yayi-ver-vacts')) return;
+          if (e.target.closest && (e.target.closest('.__yayi-ver-vacts') || e.target.closest('[data-vsnap]'))) return;
           const vid = row.getAttribute('data-vid');
           if (!vid || vid === verState.current) return;
           verState.current = vid;
@@ -4943,6 +5403,44 @@ ${html}
           syncAll();
           toast(`已切换到 ${target ? target.name : vid}（${cnt > 0 ? cnt + ' 张改动' : '暂无标记改动'}）`);
           if (canEditVersions()) await persistVersions();
+          if (cnt > 0) await jumpToFirstChangedTarget();
+        });
+      });
+
+      verPop.querySelectorAll('[data-vsnap]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const vid = btn.getAttribute('data-vsnap') || '';
+          const target = verState.list.find((v) => v.id === vid);
+          if (!target) return;
+          verPop.classList.remove('on');
+          openSnapshotViewer(target);
+        });
+      });
+
+      verPop.querySelectorAll('[data-vmove]').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const vid = btn.getAttribute('data-vid-move') || '';
+          const dir = btn.getAttribute('data-vmove');
+          const idx = verState.list.findIndex((v) => v.id === vid);
+          if (idx < 0) return;
+          const nextIdx = dir === 'up' ? idx - 1 : idx + 1;
+          if (nextIdx < 0 || nextIdx >= verState.list.length) return;
+          const tmp = verState.list[idx];
+          verState.list[idx] = verState.list[nextIdx];
+          verState.list[nextIdx] = tmp;
+          syncAll();
+          await persistVersions();
+        });
+      });
+
+      verPop.querySelectorAll('[data-vmore]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const vid = btn.getAttribute('data-vmore') || '';
+          openVerMenuId = openVerMenuId === vid ? '' : vid;
+          renderVerPop();
         });
       });
 
@@ -4951,6 +5449,7 @@ ${html}
           e.stopPropagation();
           editingVerId = btn.getAttribute('data-vrename') || '';
           confirmDelVerId = '';
+          openVerMenuId = '';
           showNewVerForm = false;
           renderVerPop();
         });
@@ -4962,6 +5461,7 @@ ${html}
           if (verState.list.length <= 1) return;
           confirmDelVerId = btn.getAttribute('data-vdel') || '';
           editingVerId = '';
+          openVerMenuId = '';
           showNewVerForm = false;
           renderVerPop();
         });
@@ -4972,6 +5472,32 @@ ${html}
         try { sessionStorage.setItem(ONLY_KEY, onlyMarked ? '1' : '0'); } catch (err) {}
         syncAll();
       });
+
+      const viewSnapBtn = verPop.querySelector('#__yayi_ver_viewsnap');
+      if (viewSnapBtn) {
+        viewSnapBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          verPop.classList.remove('on');
+          openSnapshotViewer(ver);
+        });
+      }
+
+      const freezeBtn = verPop.querySelector('#__yayi_ver_freeze');
+      if (freezeBtn) {
+        freezeBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          if (freezeBtn.disabled) return;
+          freezeBtn.disabled = true;
+          const origTxt = freezeBtn.textContent;
+          freezeBtn.textContent = '冻结中…';
+          try {
+            await freezeCurrentVersionSnapshot();
+          } finally {
+            freezeBtn.disabled = false;
+            freezeBtn.textContent = origTxt;
+          }
+        });
+      }
     }
 
     function syncAll() {
@@ -5069,12 +5595,436 @@ ${html}
 
       const allStyles = Object.keys(sources).map((k) => sources[k].style || '').join('\n');
       const runtimeCall = `(${KIT_RUNTIME.toString()})(${JSON.stringify(sources).replace(/<\/script>/gi, '<\\/script>')},${JSON.stringify(entryName)},{});`;
-      return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;background:#fff}body{overflow:auto}\n${allStyles}</style></head><body><div id="__k"></div><script>${runtimeCall}<\/script></body></html>`;
+      return withSnapNavScript(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;background:#fff}body{overflow:auto}\n${allStyles}</style></head><body><div id="__k"></div><script>${runtimeCall}<\/script></body></html>`);
+    }
+
+    function formatSnapTime(iso) {
+      if (!iso) return '';
+      try {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    const SNAP_NAV_MARKER = '/*__yayi_snap_nav__*/';
+    const SNAP_NAV_SCRIPT = `<script>${SNAP_NAV_MARKER}(function(){document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';if(!h||h==='#'||/^javascript:/i.test(h))return;if(/\\.dc\\.html([?#]|$)/i.test(h)||!/^(https?:|mailto:|tel:|data:|blob:)/i.test(h)){e.preventDefault();try{window.parent.postMessage({type:'__yayi_snap_nav',href:h},'*');}catch(err){}}},true);document.addEventListener('keydown',function(e){if(e.key==='Escape'){try{window.parent.postMessage({type:'__yayi_exit_play'},'*');}catch(err){}}});})();<\/script>`;
+
+    function withSnapNavScript(html) {
+      const s = String(html || '');
+      if (!s || s.includes(SNAP_NAV_MARKER)) return s;
+      if (/<\/body>/i.test(s)) return s.replace(/<\/body>/i, SNAP_NAV_SCRIPT + '</body>');
+      return s + SNAP_NAV_SCRIPT;
+    }
+
+    // 拦截快照 iframe 内的跨画板 <a href="*.dc.html"> 跳转，避免 srcdoc 导航成白屏
+    let snapModalGoToFile = null;
+    window.addEventListener('message', (e) => {
+      const msg = e && e.data;
+      if (!msg) return;
+      if (msg.type === '__yayi_exit_play') {
+        if (snapModal && snapModal.classList.contains('on')) closeSnapshotViewer();
+        else exitFullscreenPlay();
+        return;
+      }
+      if (msg.type !== '__yayi_snap_nav' || !msg.href) return;
+      const raw = String(msg.href).trim().split('#')[0].split('?')[0].replace(/^\.\//, '');
+      const targetFile = raw.split('/').pop() || '';
+      if (!targetFile) return;
+      if (snapModal && snapModal.classList.contains('on') && typeof snapModalGoToFile === 'function') {
+        snapModalGoToFile(targetFile);
+        return;
+      }
+      const isPlayNow = /^#play-/.test(location.hash || '') && !document.querySelector('[data-testid="dc-pages"]');
+      if (isPlayNow && canvasData && canvasData.boards) {
+        const match = Object.keys(canvasData.boards).find((f) => f === targetFile || f.toLowerCase() === targetFile.toLowerCase());
+        if (match) {
+          location.hash = '#play-' + stableAnchorHash(match);
+        } else {
+          toast('目标画板不在当前项目中：' + targetFile);
+        }
+      }
+    });
+
+    // 冻结快照专用：内联展开 <dc-import> 与样式，但保留 /_blob/ 原路径（图片零重复存储）
+    async function buildSnapshotBoardDoc(file, componentMap) {
+      const entryName = file.replace(/\.dc\.html$/i, '');
+      const sources = {};
+      const visited = new Set();
+
+      async function collect(name, explicitFile) {
+        if (!name || visited.has(name)) return;
+        visited.add(name);
+        const f = explicitFile || componentMap.get(name) || (name.endsWith('.dc.html') ? name : name + '.dc.html');
+        cache.delete('project/' + f);
+        const src = await getText('project/' + f);
+        if (!src) return;
+        const parsed = parseComponent(src);
+        sources[name] = {
+          style: parsed.style || '',
+          tpl: parsed.tpl || '',
+          code: parsed.code || '',
+          defaults: parsed.defaults || {},
+        };
+        const impRe = /<dc-import\b[^>]*name=["']([^"']+)["']/gi;
+        const matches = Array.from((parsed.tpl || '').matchAll(impRe));
+        for (const m of matches) {
+          await collect(m[1], null);
+        }
+      }
+
+      await collect(entryName, file);
+      if (!sources[entryName]) {
+        return '<!doctype html><meta charset="utf-8"><body style="padding:24px;font-family:sans-serif">无法读取画板</body>';
+      }
+      const allStyles = Object.keys(sources).map((k) => sources[k].style || '').join('\n');
+      const runtimeCall = `(${KIT_RUNTIME.toString()})(${JSON.stringify(sources).replace(/<\/script>/gi, '<\\/script>')},${JSON.stringify(entryName)},{});`;
+      return withSnapNavScript(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;background:#fff}body{overflow:auto}\n${allStyles}</style></head><body><div id="__k"></div><script>${runtimeCall}<\/script></body></html>`);
+    }
+
+    async function freezeCurrentVersionSnapshot() {
+      if (!canEditVersions()) return;
+      await reloadCanvas(true);
+      const ver = activeVer();
+      if (!ver || !canvasData) return;
+      const marked = getMarkedBoardSet();
+      const files = Array.from(marked);
+      if (!files.length) {
+        toast('请先用画板旗帜标记本次改动的画板，再冻结快照');
+        return;
+      }
+      const boardsMap = canvasData.boards || {};
+      const order = Array.isArray(canvasData.order) && canvasData.order.length ? canvasData.order : Object.keys(boardsMap);
+      files.sort((a, b) => {
+        const ia = order.indexOf(a);
+        const ib = order.indexOf(b);
+        return (ia < 0 ? 9999 : ia) - (ib < 0 ? 9999 : ib);
+      });
+
+      const compMap = new Map();
+      Object.keys(boardsMap).forEach((f) => {
+        compMap.set(f.replace(/\.dc\.html$/i, ''), f);
+      });
+
+      const safeVerId = String(ver.id || 'v1').replace(/[^A-Za-z0-9._-]/g, '_');
+      const oldPaths = new Set(((ver.snapshot && ver.snapshot.boards) || []).map((b) => b.path).filter(Boolean));
+      const nextBoards = [];
+
+      toast(`正在冻结「${ver.name}」快照（${files.length} 张画板）…`);
+      for (const file of files) {
+        const docHtml = await buildSnapshotBoardDoc(file, compMap);
+        const snapName = String(file).replace(/\.dc\.html$/i, '') + '.snap.html';
+        const snapPath = `project/snapshots/${safeVerId}/${snapName}`;
+        await pubVerify(snapPath, docHtml, { quiet: true });
+        oldPaths.delete(snapPath);
+        const b = boardsMap[file] || {};
+        nextBoards.push({
+          file,
+          title: b.title || file.replace(/\.dc\.html$/i, ''),
+          path: snapPath,
+          w: Number(b.w) || 1440,
+          h: Number(b.h) || 960,
+        });
+      }
+      // 清理本次不再包含的旧快照文件
+      for (const stalePath of oldPaths) {
+        try { await pubOne(stalePath, null, { quiet: true }); } catch (e) {}
+      }
+
+      ver.snapshot = {
+        frozenAt: new Date().toISOString(),
+        boards: nextBoards,
+        pins: Array.isArray(ver.pins) ? ver.pins.map((p) => ({
+          id: p.id,
+          file: p.file,
+          x: p.x,
+          y: p.y,
+          elTag: p.elTag || '',
+          elText: p.elText || '',
+          selector: p.selector || '',
+          note: p.note || '',
+          ...(p.customPos ? { customPos: true } : {}),
+        })) : [],
+      };
+      syncAll();
+      await persistVersions();
+      toast(`已冻结「${ver.name}」只读快照（${nextBoards.length} 张画板）`);
+    }
+
+    let snapModal = document.getElementById('__yayi_snap_modal');
+    if (!snapModal) {
+      snapModal = document.createElement('div');
+      snapModal.id = '__yayi_snap_modal';
+      snapModal.className = '__yayi-snap-modal';
+      snapModal.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+      snapModal.addEventListener('mousedown', (e) => { e.stopPropagation(); });
+      document.body.appendChild(snapModal);
+    }
+    let snapRaf = 0;
+
+    function closeSnapshotViewer() {
+      if (snapRaf) { cancelAnimationFrame(snapRaf); snapRaf = 0; }
+      snapModal.classList.remove('on');
+      snapModal.innerHTML = '';
+    }
+
+    function openSnapshotViewer(ver) {
+      const snap = ver && ver.snapshot;
+      if (!snap || !Array.isArray(snap.boards) || !snap.boards.length) {
+        toast('该版本尚未冻结快照');
+        return;
+      }
+      let curIdx = 0;
+      let snapShowPins = true;
+      let snapActivePinId = '';
+      const snapPins = Array.isArray(snap.pins) ? snap.pins : [];
+
+      snapModal.innerHTML = `
+        <div class="__yayi-snap-hd">
+          <div class="__yayi-snap-hd-l">
+            <span class="__yayi-snap-tag">🔒 ${escH(ver.name)} Snapshot (Read-only)</span>
+            <span style="font-size:11.5px;opacity:.6;white-space:nowrap">Frozen ${escH(formatSnapTime(snap.frozenAt))}</span>
+            <button type="button" class="__yayi-snap-btn" id="__yayi_snap_prev" ${snap.boards.length < 2 ? 'disabled' : ''}>‹</button>
+            <select class="__yayi-snap-sel" id="__yayi_snap_sel">
+              ${snap.boards.map((b, i) => `<option value="${i}">${escH(b.title)}</option>`).join('')}
+            </select>
+            <button type="button" class="__yayi-snap-btn" id="__yayi_snap_next" ${snap.boards.length < 2 ? 'disabled' : ''}>›</button>
+          </div>
+          <div class="__yayi-snap-hd-r">
+            ${snapPins.length ? `<button type="button" class="__yayi-snap-btn on" id="__yayi_snap_pins_btn">Pins (${snapPins.length})</button>` : ''}
+            <button type="button" class="__yayi-snap-btn cls" id="__yayi_snap_close">Back to canvas</button>
+          </div>
+        </div>
+        <div class="__yayi-snap-stage" id="__yayi_snap_stage">
+          <iframe id="__yayi_snap_ifr"></iframe>
+          <div class="__yayi-snap-pins" id="__yayi_snap_pins"></div>
+          <div class="__yayi-snap-pop" id="__yayi_snap_pop"></div>
+        </div>
+      `;
+      snapModal.classList.add('on');
+
+      const sel = snapModal.querySelector('#__yayi_snap_sel');
+      const prevBtn = snapModal.querySelector('#__yayi_snap_prev');
+      const nextBtn = snapModal.querySelector('#__yayi_snap_next');
+      const pinsBtn = snapModal.querySelector('#__yayi_snap_pins_btn');
+      const clsBtn = snapModal.querySelector('#__yayi_snap_close');
+      const ifr = snapModal.querySelector('#__yayi_snap_ifr');
+      const stage = snapModal.querySelector('#__yayi_snap_stage');
+      const pinsLayer = snapModal.querySelector('#__yayi_snap_pins');
+      const popEl = snapModal.querySelector('#__yayi_snap_pop');
+      const pinEls = new Map();
+
+      const hideSnapPop = () => {
+        snapActivePinId = '';
+        popEl.classList.remove('on');
+      };
+
+      const openSnapPop = (pin, num, px, py) => {
+        snapActivePinId = pin.id;
+        const label = pin.elText || pin.elTag || '改动说明';
+        popEl.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0">
+              <span class="__yayi-cpin-dnum" style="margin-top:0">${num}</span>
+              <span style="font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(label)}</span>
+            </div>
+            <button type="button" id="__yayi_snappop_cls" style="border:0;background:transparent;color:inherit;opacity:.6;cursor:pointer;padding:0">✕</button>
+          </div>
+          <div style="font-size:12px;line-height:1.55;white-space:pre-wrap">${pin.note && pin.note.trim() ? escH(pin.note) : '<span style="opacity:.55">（无补充说明）</span>'}</div>
+        `;
+        popEl.classList.add('on');
+        const sr = stage.getBoundingClientRect();
+        const pw = popEl.offsetWidth || 264;
+        const ph = popEl.offsetHeight || 110;
+        let left = px + 16;
+        let top = py - 12;
+        if (left + pw > sr.width - 12) left = Math.max(12, px - pw - 16);
+        if (top + ph > sr.height - 12) top = Math.max(12, sr.height - ph - 12);
+        if (top < 12) top = 12;
+        popEl.style.left = Math.round(left) + 'px';
+        popEl.style.top = Math.round(top) + 'px';
+        popEl.querySelector('#__yayi_snappop_cls')?.addEventListener('click', hideSnapPop);
+      };
+
+      const loadBoard = async (idx) => {
+        curIdx = (idx + snap.boards.length) % snap.boards.length;
+        if (sel) sel.value = String(curIdx);
+        hideSnapPop();
+        pinEls.forEach((el) => el.remove());
+        pinEls.clear();
+        const b = snap.boards[curIdx];
+        if (b && ifr) {
+          cache.delete(b.path);
+          const html = await getText(b.path);
+          if (html) {
+            ifr.removeAttribute('src');
+            ifr.srcdoc = withSnapNavScript(html);
+          } else {
+            ifr.srcdoc = '<!doctype html><meta charset="utf-8"><body style="padding:24px;font-family:sans-serif;color:#666">未能读取该快照画板，请重新冻结后再试</body>';
+          }
+        }
+      };
+
+      snapModalGoToFile = (file) => {
+        const idx = snap.boards.findIndex((b) => b.file === file || b.file.toLowerCase() === file.toLowerCase());
+        if (idx >= 0) loadBoard(idx);
+        else toast('该画板未包含在此版本的冻结快照中');
+      };
+
+      const syncSnapPins = () => {
+        if (!snapModal.classList.contains('on')) return;
+        const b = snap.boards[curIdx];
+        const sr = stage.getBoundingClientRect();
+        let doc = null;
+        try { doc = ifr.contentDocument; } catch (e) {}
+        const ir = ifr.getBoundingClientRect();
+        const seen = new Set();
+
+        if (b && snapShowPins && doc && doc.body && ir.width > 0 && ir.height > 0) {
+          const ow = ifr.offsetWidth || ir.width;
+          const oh = ifr.offsetHeight || ir.height;
+          const sx = ir.width / ow;
+          const sy = ir.height / oh;
+          snapPins.forEach((p, idx) => {
+            if (p.file !== b.file) return;
+            let el = p._snapEl && p._snapEl.doc === doc && p._snapEl.el && p._snapEl.el.isConnected ? p._snapEl.el : null;
+            if (!el && !p.customPos && p.selector) {
+              try {
+                const wantText = String(p.elText || '').replace(/…$/, '').trim();
+                const cands = Array.from(doc.querySelectorAll(p.selector));
+                el = (cands.length > 1 && wantText)
+                  ? (cands.find((c) => extractElLabel(c).includes(wantText)) || cands[0])
+                  : (cands[0] || null);
+                if (el) p._snapEl = { doc, el };
+              } catch (e) {}
+            }
+            let px, py;
+            if (el) {
+              const er = el.getBoundingClientRect();
+              if (er.width <= 0 && er.height <= 0) return;
+              px = (ir.left - sr.left) + er.right * sx;
+              py = (ir.top - sr.top) + er.top * sy;
+            } else {
+              const scX = (doc.documentElement && doc.documentElement.scrollLeft) || doc.body.scrollLeft || 0;
+              const scY = (doc.documentElement && doc.documentElement.scrollTop) || doc.body.scrollTop || 0;
+              px = (ir.left - sr.left) + ((b.w * p.x) / 100 - scX) * sx;
+              py = (ir.top - sr.top) + ((b.h * p.y) / 100 - scY) * sy;
+            }
+            if (py < 6 || py > sr.height - 6 || px < 6 || px > sr.width - 6) return;
+            seen.add(p.id);
+            let btn = pinEls.get(p.id);
+            if (!btn) {
+              btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = '__yayi-cpin';
+              btn.style.position = 'absolute';
+              btn.textContent = String(idx + 1);
+              btn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                if (snapActivePinId === p.id) hideSnapPop();
+                else openSnapPop(p, idx + 1, px, py);
+              });
+              pinsLayer.appendChild(btn);
+              pinEls.set(p.id, btn);
+            }
+            btn.classList.toggle('draft', !String(p.note || '').trim());
+            btn.classList.toggle('active', snapActivePinId === p.id);
+            btn.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+            btn.style.display = '';
+          });
+        }
+        pinEls.forEach((btn, id) => {
+          if (!seen.has(id)) btn.style.display = 'none';
+        });
+        snapRaf = requestAnimationFrame(syncSnapPins);
+      };
+
+      sel?.addEventListener('change', () => loadBoard(Number(sel.value) || 0));
+      prevBtn?.addEventListener('click', () => loadBoard(curIdx - 1));
+      nextBtn?.addEventListener('click', () => loadBoard(curIdx + 1));
+      pinsBtn?.addEventListener('click', () => {
+        snapShowPins = !snapShowPins;
+        pinsBtn.classList.toggle('on', snapShowPins);
+        if (!snapShowPins) hideSnapPop();
+      });
+      clsBtn?.addEventListener('click', closeSnapshotViewer);
+      stage?.addEventListener('click', hideSnapPop);
+
+      loadBoard(0);
+      snapRaf = requestAnimationFrame(syncSnapPins);
+    }
+
+    async function inlineBlobsInHtml(html) {
+      let out = String(html || '');
+      const blobUrls = Array.from(new Set((out.match(/\/_blob\/[A-Za-z0-9_-]+/g) || [])));
+      for (const bu of blobUrls) {
+        const dataUri = await blobToDataUri(bu);
+        out = out.split(bu).join(dataUri);
+      }
+      return out;
+    }
+
+    function triggerHtmlDownload(filename, htmlText) {
+      const blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        a.remove();
+        URL.revokeObjectURL(url);
+      }, 1000);
+    }
+
+    async function exportFrozenSnapshotHtml(ver) {
+      const snap = ver && ver.snapshot;
+      if (!snap || !Array.isArray(snap.boards) || !snap.boards.length) return false;
+      toast(`正在打包「${ver.name}」冻结快照（${snap.boards.length} 张画板）…`);
+      const docs = [];
+      for (const b of snap.boards) {
+        cache.delete(b.path);
+        const raw = await getText(b.path);
+        if (!raw) continue;
+        const inlined = withSnapNavScript(await inlineBlobsInHtml(raw));
+        docs.push({
+          file: b.file,
+          title: b.title || b.file.replace(/\.dc\.html$/i, ''),
+          w: Number(b.w) || 1440,
+          h: Number(b.h) || 960,
+          html: inlined,
+        });
+      }
+      if (!docs.length) {
+        toast('未读取到冻结快照文件，请重新冻结后再试');
+        return true;
+      }
+      const projTitle = (canvasData && canvasData.title) || 'Yayi-Design';
+      const safeName = `${projTitle}-${ver.name}`.replace(/[\\/:*?"<>|]/g, '_') + '.html';
+      if (docs.length === 1) {
+        triggerHtmlDownload(safeName, docs[0].html);
+        toast(`已导出「${ver.name}」冻结快照 HTML`);
+        return true;
+      }
+      // 多张快照画板按原 Standalone 风格垂直平铺往下排列，无顶部导航条，点击画板间链接自动滚动定位
+      const payload = JSON.stringify(docs).replace(/<\/script>/gi, '<\\/script>');
+      const bundleHtml = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escH(projTitle)} · ${escH(ver.name)}</title><style>*{box-sizing:border-box}html,body{margin:0;padding:0;background:#F4F5F7;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',system-ui,sans-serif}.stack{display:flex;flex-direction:column;align-items:center;gap:32px;padding:32px 24px}.board{width:100%;max-width:1440px;background:#fff;border-radius:10px;box-shadow:0 4px 20px rgba(15,23,42,.08);overflow:hidden}.board iframe{display:block;width:100%;border:0;background:#fff}</style></head><body><div class="stack" id="stack"></div><script>const D=${payload};const stack=document.getElementById('stack');const nodes=[];D.forEach((d,k)=>{const wrap=document.createElement('section');wrap.className='board';wrap.id='b-'+k;wrap.dataset.file=d.file;const fr=document.createElement('iframe');fr.style.height=(d.h||960)+'px';fr.srcdoc=d.html;fr.onload=function(){try{const doc=fr.contentDocument;const h=Math.max(d.h||960,(doc&&doc.body&&doc.body.scrollHeight)||0,(doc&&doc.documentElement&&doc.documentElement.scrollHeight)||0);if(h>0)fr.style.height=h+'px';}catch(e){}};wrap.appendChild(fr);stack.appendChild(wrap);nodes.push({file:d.file,el:wrap});});window.addEventListener('message',function(e){var m=e&&e.data;if(!m||m.type!=='__yayi_snap_nav'||!m.href)return;var f=String(m.href).trim().split('#')[0].split('?')[0].replace(/^\\.\\//,'').split('/').pop()||'';var hit=nodes.find(function(n){return n.file===f||n.file.toLowerCase()===f.toLowerCase()});if(hit)hit.el.scrollIntoView({behavior:'smooth',block:'start'});});<\/script></body></html>`;
+      triggerHtmlDownload(safeName, bundleHtml);
+      toast(`已导出「${ver.name}」冻结快照 HTML（${docs.length} 张画板）`);
+      return true;
     }
 
     async function exportMarkedHtml() {
       await reloadCanvas(true);
       const ver = activeVer();
+      if (ver && ver.snapshot && Array.isArray(ver.snapshot.boards) && ver.snapshot.boards.length > 0) {
+        await exportFrozenSnapshotHtml(ver);
+        return;
+      }
       const marked = getMarkedBoardSet();
       if (!ver || marked.size === 0) {
         toast('当前版本还没有标记改动的画板');
@@ -5097,6 +6047,20 @@ ${html}
       toast('当前页面暂不支持导出 HTML，请切回画布视图后再试');
     }
 
+    window.__yayiGetVerExportItem = () => {
+      const ver = activeVer();
+      if (!ver) return null;
+      const hasSnap = !!(ver.snapshot && Array.isArray(ver.snapshot.boards) && ver.snapshot.boards.length);
+      const cnt = hasSnap ? ver.snapshot.boards.length : getMarkedBoardSet().size;
+      return {
+        label: tr('htmlVerOnly'),
+        description: hasSnap
+          ? `${ver.name} · ${tr('snapDesc')}`
+          : (cnt > 0 ? `${ver.name} · ${tr('markedDesc')}` : tr('noMarkedDesc')),
+        run: () => void exportMarkedHtml(),
+      };
+    };
+
     function injectIntoNativeExportMenu() {
       const items = Array.from(document.querySelectorAll('[role="menuitem"], button')).filter((el) =>
         /Standalone web page/i.test(el.textContent || '')
@@ -5105,11 +6069,12 @@ ${html}
         const menu = htmlItem.parentElement;
         if (!menu || menu.querySelector('.__yayi-exp-item')) return;
         const ver = activeVer();
-        const cnt = getMarkedBoardSet().size;
+        const hasSnap = !!(ver && ver.snapshot && Array.isArray(ver.snapshot.boards) && ver.snapshot.boards.length);
+        const cnt = hasSnap ? ver.snapshot.boards.length : getMarkedBoardSet().size;
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = '__yayi-exp-item';
-        btn.innerHTML = `<b><span>HTML · 仅本次改动</span><span style="font-size:11px;font-weight:500;opacity:.85">(${escH(ver ? ver.name : 'v1.0')} · ${cnt} 张)</span></b><small>${cnt > 0 ? 'Standalone web page · 仅含本次标记画板' : '当前版本暂无标记改动画板'}</small>`;
+        btn.innerHTML = `<b>${escH(tr('htmlVerOnly'))}</b><small>${hasSnap ? `${escH(ver.name)} · ${escH(tr('snapDesc'))}` : (cnt > 0 ? `${escH(ver ? ver.name : 'v1.0')} · ${escH(tr('markedDesc'))}` : escH(tr('noMarkedDesc')))}</small>`;
         btn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -5189,6 +6154,7 @@ ${html}
       }
     };
 
+    langListeners.push(() => syncAll());
     reloadCanvas(true).then(() => {
       mountVerBtn();
       syncAll();
@@ -5216,7 +6182,8 @@ ${html}
     const mo = new MutationObserver((records) => {
       for (const r of records) {
         if (verPop.contains(r.target) || verStrip.contains(r.target) || verOverlay.contains(r.target)
-          || cpinPop.contains(r.target) || cpinDrawer.contains(r.target)
+          || cpinPop.contains(r.target) || cpinDrawer.contains(r.target) || snapModal.contains(r.target)
+          || (r.target && r.target.id === '__yayi_snap_play_ifr')
           || pinShield.contains(r.target) || pinBanner.contains(r.target) || pinHoverBox.contains(r.target)) continue;
         scheduleSync();
         break;
